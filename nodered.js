@@ -92,7 +92,9 @@ class RED {
 		static registerType(id, Node) {
 			(compatibilityClasses ?? nodeClasses).set(id, Node);
 		}
-		static createNode() {		// nothing to do: initialization done in class
+		static createNode(node, config) {		// most initialization done in class
+			if (config?.credentials)
+				node.credentials = config.credentials;
 		}
 		static getNode(id) {
 			for (let flow of globalThis.flows.values()) {

@@ -804,7 +804,7 @@ class FunctionNode extends Node {
 			context: {value: new Context(id)}
 		});
 		Object.defineProperties(this.context, {
-			global: {value: globalContext},
+			global: {value: globalThis.globalContext},
 			flow: {value: flow.context}
 		});
 	}

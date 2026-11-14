@@ -36,7 +36,7 @@ class Clock extends Node {
 	}
 	onMessage(msg, done) {
 		if (!this.#clock)
-			return;
+			return void done?.();
 
 		if (msg.configuration) {
 			this.#clock.configure(msg.configuration);

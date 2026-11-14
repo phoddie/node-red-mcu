@@ -58,7 +58,7 @@ class Sensor extends Node {
 	onMessage(msg, done) {
 		const sensor = this.#sensor;
 		if (!sensor)
-			return;
+			return void done?.();
 
 		if (msg.configuration) {
 			sensor.configure(msg.configuration);

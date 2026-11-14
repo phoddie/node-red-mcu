@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023  Moddable Tech, Inc.
+ * Copyright (c) 2023-2026  Moddable Tech, Inc.
  *
  *   This file is part of the Moddable SDK Runtime.
  *
@@ -83,7 +83,7 @@ class I2CInNode extends Node {
 	}
 	onMessage(msg, done) {
 		let options = this.#options;
-		if (undefined !== msg.address) {
+		if ((undefined === options.address) && (undefined !== msg.address)) {
 			options = {
 				...options,
 				address: msg.address
@@ -91,21 +91,28 @@ class I2CInNode extends Node {
 		}
 
 		try {
+			if (undefined === options.address)
+				throw new Error("address not set");
 			const i2c = getI2C(options);
 			if (!i2c)
 				return void done();
 
-			const command = this.#command ?? msg.command;
-			if (undefined != command) {		// null or undefined
-				i2c.write(Uint8Array.of(command), false);
-				msg.command = command;
-			}
+			const bytes = this.#bytes ?? parseInt(msg.bytes);
+			if (!(bytes > 0))
+				throw new Error("number of bytes to read not set");
 
-			msg.payload = new Uint8Array(i2c.read(this.#bytes));
+			const command = this.#command ?? msg.command;
+			if (undefined != command)		// null or undefined
+				i2c.write(Uint8Array.of(command), false);
+
+			const payload = new Uint8Array(i2c.read(bytes));
+			msg.payload = (1 === bytes) ? payload[0] : payload;		// one byte is a number in the message
 			msg.address = options.address;
+			msg.command = command ?? NaN;
+			msg.size = payload.length;
 
 			done();
-			this.status({fill: "green", shape: "dot", text: "node-red:common.status.connected"});
+			this.status({});
 
 			return msg;
 		}
@@ -149,7 +156,7 @@ class I2COutNode extends Node {
 	}
 	onMessage(msg, done) {
 		let options = this.#options;
-		if (undefined !== msg.address) {
+		if ((undefined === options.address) && (undefined !== msg.address)) {
 			options = {
 				...options,
 				address: msg.address
@@ -157,39 +164,51 @@ class I2COutNode extends Node {
 		}
 
 		try {
+			if (undefined === options.address)
+				throw new Error("address not set");
 			const i2c = getI2C(options);
 			if (!i2c)
 				return void done();
 
-			const command = this.#command ?? msg.command;
-			if (undefined != command)		// null or undefined
-				i2c.write(Uint8Array.of(command), false);
-
-			let payload = this.#getter(msg);
+			let payload = this.#getter(msg), data;
 			switch (typeof payload) {
 				case "number": {
-					const buffer = new Uint8Array(this.#bytes);
-					let i = 0;
-					payload = payload | 0;
-					while (payload) {
-						buffer[i++] = payload;
-						payload >>= 8;
+					const bytes = this.#bytes ?? parseInt(msg.bytes);
+					if (!(bytes >= 0))
+						throw new Error("number of bytes to send not set");
+					if (!bytes)		// as Node-RED: only the command
+						break;
+					data = new Uint8Array(bytes);
+					payload >>>= 0;
+					for (let i = 0; i < bytes; i++) {
+						data[i] = payload;
+						payload >>>= 8;
 					}
-					i2c.write(buffer);
 					} break;
 				case "string":
-					i2c.write(ArrayBuffer.fromString(payload));
+					data = new Uint8Array(ArrayBuffer.fromString(payload));
 					break;
 				case "object":
 					if (Array.isArray(payload))
-						i2c.write(Uint8Array.from(payload));
+						data = Uint8Array.from(payload);
 					else if (payload instanceof Uint8Array)
-						i2c.write(payload);
+						data = payload;
 					break;
 			}
 
+			const command = this.#command ?? msg.command;
+			if (undefined != command) {
+				const block = new Uint8Array(1 + (data?.length ?? 0));
+				block[0] = command;
+				if (data)
+					block.set(data, 1);
+				data = block;
+			}
+			if (data)
+				i2c.write(data);
+
 			done();
-			this.status({fill: "green", shape: "dot", text: "node-red:common.status.connected"});
+			this.status({});
 
 			return msg;
 		}

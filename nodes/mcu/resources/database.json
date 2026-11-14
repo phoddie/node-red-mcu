@@ -589,7 +589,7 @@
 				"embedded:RTC/PCF8563": {
 					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/real-time-clocks/NXP-PCF8563.md",
 					"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf8563/manifest.json",
-					"reference": "device.peripheral.RTC"
+					"reference": "device.rtc"
 				}
 			}
 		},
@@ -612,7 +612,7 @@
 				"embedded:RTC/PCF8563": {
 					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/real-time-clocks/NXP-PCF8563.md",
 					"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf8563/manifest.json",
-					"reference": "device.peripheral.RTC"
+					"reference": "device.rtc"
 				}
 			}
 		}

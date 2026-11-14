@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2023  Moddable Tech, Inc.
+ * Copyright (c) 2022-2026  Moddable Tech, Inc.
  *
  *   This file is part of the Moddable SDK Runtime.
  *
@@ -34,7 +34,9 @@ class PulseWidthInNode extends Node {
 			mode: PulseWidth[config.mode],
 			edges: PulseWidth[config.edges],
 			onReadable() {
-				node.send({payload: this.read()});
+				const payload = this.read();
+				if (undefined !== payload)
+					node.send({payload});
 			}
 		});
 	}

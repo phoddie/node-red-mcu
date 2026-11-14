@@ -119,12 +119,14 @@ class DigitalOutNode extends Node {
 		}
 		else {
 			try {
-				this.#io = io = new device.io.Digital({
+				const options = {
 					pin: config.pin,
 					mode: device.io.Digital[config.mode],
-					activeLow: config.invert ?? 0,
-					initialValue: config.initial ?? 0
-				});
+					activeLow: config.invert ?? 0
+				};
+				if (undefined !== config.initial)
+					options.initialValue = config.initial;
+				this.#io = io = new device.io.Digital(options);
 
 				io.mode = config.mode;
 				cache.set(config.pin, io);

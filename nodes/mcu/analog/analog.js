@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2023  Moddable Tech, Inc.
+ * Copyright (c) 2022-2026  Moddable Tech, Inc.
  *
  *   This file is part of the Moddable SDK Runtime.
  *
@@ -32,7 +32,9 @@ class AnalogIn extends Node {
 		if (Analog) {
 			cache ??= new Map;
 			let io = cache.get(config.pin);
-			if (!io) {
+			if (io)
+				this.#io = io;
+			else {
 				const options = {
 					pin: config.pin
 				};
@@ -50,14 +52,15 @@ class AnalogIn extends Node {
 		if (!this.#io)
 			this.status({fill: "red", shape: "dot", text: "node-red:common.status.error"});
 	}
-	onMessage(msg) {
+	onMessage(msg, done) {
 		const io = this.#io;
 		if (!io)
-			return;
+			return void done();
 
 		msg.resolution = io.resolution;
 		msg.payload = io.read() / ((1 << msg.resolution) - 1);
 		this.status({fill: "green", shape: "dot", text: msg.payload.toFixed(3)});
+		done();
 		return msg;
 	}
 

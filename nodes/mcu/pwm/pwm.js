@@ -24,9 +24,12 @@ let cache;		// support multiple nodes sharing the same pin, like the RPi impleme
 
 class PWMOutNode extends Node {
 	#io;
+	#scale;
 
 	onStart(config) {
 		super.onStart(config);
+
+		this.#scale = config.scale ?? 1;		// 0.01 for rpi-gpio out
 
 		if (!globalThis.device?.io?.PWM)
 			return void this.status({fill: "red", shape: "dot", text: "node-red:common.status.error"});
@@ -54,7 +57,7 @@ class PWMOutNode extends Node {
 	}
 	onMessage(msg, done) {
 		if (this.#io) {
-			this.#io.write(msg.payload * ((1 << this.#io.resolution) - 1));
+			this.#io.write(msg.payload * this.#scale * ((1 << this.#io.resolution) - 1));
 			this.status({fill:"green", shape:"dot", text: msg.payload.toString()});
 		}
 		done();

@@ -40,7 +40,7 @@ function getI2C(options, done) {
 	cache = null;
 
 	if (options.bus) {
-		const o = globalThis.device.I2C?.[options.bus];
+		const o = globalThis.device.i2c?.[options.bus];
 		if (!o) return; 
 
 		cache = new (o.io)({

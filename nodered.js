@@ -137,7 +137,7 @@ class RED {
 				delete current._next; 
 				delete current._target; 
 				try {
-				target.receive(current, target.makeDone(current));
+					target.receive(current, target.makeDone(current));
 				}
 				catch (e) {
 					target.error(e, current);
@@ -456,10 +456,10 @@ export class Node {
 			status: {
 				...status,
 				source: {
-				id: this.id,
-				type: this.constructor.type,
-				name: this.name
-			}
+					id: this.id,
+					type: this.constructor.type,
+					name: this.name
+				}
 			}
 		};
 
@@ -488,10 +488,13 @@ export class Node {
 			trace.left(JSON.stringify({warn: {warn}}), this.id);
 		this.trace(`(warning: ${warn})`);
 	}
-	error(error, msg = {}) {
+	error(error, msg) {
 		if (config.noderedmcu?.editor)
 			trace.left(JSON.stringify({error: {error: String(error)}}), this.id);
-		this.makeDone(msg)(error);
+		if (msg && ("object" === typeof msg))		// only error with message goes to Catch nodes
+			this.makeDone(msg)(error);
+		else
+			this.trace(`(error: ${error})`);
 	}
 	debug(msg) {
 		this.trace(msg);
@@ -817,38 +820,27 @@ class FunctionNode extends Node {
 		this.#func = config.func ?? nop;
 		this.#doDone = config.doDone;
 
-		try {
-			const context = this.context;
-			const initialize = config.initialize;
-			initialize?.(this, context, context.flow, context.global, this.#libs, {get: name => this.getSetting(name)});
-		}
-		catch (e) {
-			this.error(e);		//@@ what's the right way to handle this?
-		}
+		const context = this.context;
+		config.initialize?.(this, context, context.flow, context.global, this.#libs, {get: name => this.getSetting(name)});		// an exception disables the node (see start in nodered2mcu)
 	}
 	onMessage(msg, done) {
-			const context = this.context;
-			const func = this.#func;
-			const _msgid = msg._msgid;
-			const node = Object.create(this, {
-				done: {value: done},
-				error: {value: (error, msg) => {
-					if (msg)
-						this.error(error, msg);		// report to Catch nodes with msg
-					else
-						this.debug(error.toString());
-				}},
-				send: {value: msg => {
-					this.send(msg, _msgid);
-				}},
-				status: {value: status => this.status(status)}
-			});
-			msg = func(msg, node, context, context.flow, context.global, this.#libs, {get: name => this.getSetting(name)});
-			if (this.#doDone)
-				done();
-			if (msg)
+		const context = this.context;
+		const func = this.#func;
+		const _msgid = msg._msgid;
+		const node = Object.create(this, {
+			done: {value: done},
+			error: {value: (error, msg) => this.error(error, msg)},
+			send: {value: msg => {
 				this.send(msg, _msgid);
-		}
+			}},
+			status: {value: status => this.status(status)}
+		});
+		msg = func(msg, node, context, context.flow, context.global, this.#libs, {get: name => this.getSetting(name)});
+		if (this.#doDone)
+			done();
+		if (msg)
+			this.send(msg, _msgid);
+	}
 	send(msg, _msgid) {
 		_msgid ??= generateId();
 		if (Array.isArray(msg)) {
@@ -1202,10 +1194,10 @@ class JSONNode extends Node {
 		if (("string" === type) || (value instanceof Uint8Array)) {		// Node-RED requires a Buffer
 			if ("str" === this.#action)
 				return msg;
-				if ("string" !== type)
-					value = String.fromArrayBuffer(value.buffer, value.byteOffset, value.byteLength);
-				value = JSON.parse(value);
-			}
+			if ("string" !== type)
+				value = String.fromArrayBuffer(value.buffer, value.byteOffset, value.byteLength);
+			value = JSON.parse(value);
+		}
 		else if (("object" === type) || ("boolean" === type) || ("number" === type)) {
 			if ("obj" === this.#action)
 				return msg;

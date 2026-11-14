@@ -34,9 +34,9 @@ import {GAPClient, GATTClient} from "embedded:io/bluetoothle/central"
 import Timer from "timer";
 
 class BLENode extends Node {
-	error(error, status) {
-		super.error(error);
-		this.status({fill: "red", shape: "dot", text: status ?? error});
+	error(error, msg, status) {		// msg: the message being handled, so the error goes to Catch nodes
+		super.error(error, msg);
+		this.status({fill: "red", shape: "dot", text: status ?? String(error)});
 	}
 }
 
@@ -237,7 +237,7 @@ class BLEDevice extends BLENode {
 						});
 					}
 					this.target.#connected = false;
-					this.target.error(`GATT error: ${e}`, "disconnected");
+					this.target.error(`GATT error: ${e}`, undefined, "disconnected");
 					state.devices.delete(peripheral, this);
 
 					state.scanner?.onMessage({topic: "resume"});
@@ -246,7 +246,7 @@ class BLEDevice extends BLENode {
 		}
 		catch (e) {
 			state.scanner?.onMessage({topic: "resume"});
-			this.error(`GATT error: ${e}`, "disconnected");
+			this.error(`GATT error: ${e}`, undefined, "disconnected");
 		}
 	}
 	getCharacteristic(uuid) {
@@ -305,15 +305,15 @@ class BLEIn extends BLENode {
 	onMessage(msg, done) {
 		const device = state.devices?.get(msg.peripheral);
 		if (!device)
-			return void this.error("invalid peripheral id");
+			return void this.error("invalid peripheral id", msg);
 
 		let characteristic = this.#characteristic ?? msg.characteristic?.toLowerCase();
 		if (!characteristic)
-			return void this.error("missing characteristic UUID");
+			return void this.error("missing characteristic UUID", msg);
 
 		characteristic = device.getCharacteristic(characteristic);
 		if (!characteristic)
-			return void this.error("invalid characteristic");
+			return void this.error("invalid characteristic", msg);
 
 		const topic = this.#topic ?? msg.topic;
 		switch (topic) {
@@ -335,7 +335,7 @@ class BLEIn extends BLENode {
 				device.unsubscribe(this, characteristic);
 				break;
 			default:
-				this.error("Invalid characteristic");
+				this.error("invalid topic", msg);
 				break;
 		}
 	}
@@ -357,25 +357,25 @@ class BLEOut extends BLENode {
 	onMessage(msg, done) {
 		const device = state.devices?.get(msg.peripheral);
 		if (!device)
-			return void this.error("invalid peripheral id");
+			return void this.error("invalid peripheral id", msg);
 
 		let characteristic = this.#characteristic ?? msg.characteristic?.toLowerCase();
 		if (!characteristic)
-			return void this.error("missing characteristic UUID");
+			return void this.error("missing characteristic UUID", msg);
 
 		characteristic = device.getCharacteristic(characteristic);
 		if (!characteristic)
-			return void this.error("invalid characteristic");
+			return void this.error("invalid characteristic", msg);
 
 		let payload = msg.payload;
 		if (!payload)
-			return void this.error("missing payload");
+			return void this.error("missing payload", msg);
 		if ("string" === typeof payload)
 			payload = ArrayBuffer.fromString(payload);
 		else if (ArrayBuffer.isView(payload) || (payload instanceof ArrayBuffer))
 			;
 		else
-			return void this.error("invalid payload");
+			return void this.error("invalid payload", msg);
 		device.write(characteristic, payload, error => {
 			done(error);
 			if (error)

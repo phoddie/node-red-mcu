@@ -160,6 +160,7 @@ class RED {
 		if (this.#compatibility.length) {
 			compatibilityClasses ??= new Map;
 			this.#compatibility.forEach(f => f(RED));
+			this.#compatibility.length = 0;
 		}
 
 		builder.build(

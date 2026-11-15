@@ -24,19 +24,11 @@ class PulseCountNode extends Node {
 	onStart(config) {
 		super.onStart(config);
 
-		if (!globalThis.device?.io?.PulseCount)
-			return void this.status({fill: "red", shape: "dot", text: "node-red:common.status.error"});
-
-		try {
-			const io = new device.io.PulseCount({
-				signal: config.signal,
-				control: config.control,
-				onReadable: () => this.send({payload: io.read()})
-			});
-		}
-		catch {
-			this.status({fill: "red", shape: "dot", text: "node-red:common.status.error"});
-		}
+		const io = new device.io.PulseCount({
+			signal: config.signal,
+			control: config.control,
+			onReadable: () => this.send({payload: io.read()})
+		});
 	}
 
 	static type = "mcu_pulse_count";

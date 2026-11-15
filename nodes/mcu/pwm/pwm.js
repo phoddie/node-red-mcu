@@ -31,35 +31,23 @@ class PWMOutNode extends Node {
 
 		this.#scale = config.scale ?? 1;		// 0.01 for rpi-gpio out
 
-		if (!globalThis.device?.io?.PWM)
-			return void this.status({fill: "red", shape: "dot", text: "node-red:common.status.error"});
-
 		cache ??= new Map;
 		let io = cache.get(config.pin);
-
-		if (io) {
-			this.#io = io;
+		if (!io) {
+			const options = {
+				pin: config.pin,
+			};
+			if (config.hz)
+				options.hz = config.hz;
+			io = new device.io.PWM(options);
+			cache.set(config.pin, io);
 		}
-		else {
-			try {
-				const options = {
-					pin: config.pin,
-				};
-				if (config.hz)
-					options.hz = config.hz;
-				this.#io = io = new device.io.PWM(options);
-				cache.set(config.pin, io);
-			}
-			catch {
-				this.status({fill: "red", shape: "dot", text: "node-red:common.status.error"});
-			}
-		}
+		this.#io = io;
 	}
 	onMessage(msg, done) {
-		if (this.#io) {
-			this.#io.write(msg.payload * this.#scale * ((1 << this.#io.resolution) - 1));
-			this.status({fill:"green", shape:"dot", text: msg.payload.toString()});
-		}
+		const io = this.#io;
+		io.write(msg.payload * this.#scale * ((1 << io.resolution) - 1));
+		this.status({fill:"green", shape:"dot", text: msg.payload.toString()});
 		done();
 	}
 

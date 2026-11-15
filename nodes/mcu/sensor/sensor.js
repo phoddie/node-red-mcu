@@ -26,33 +26,28 @@ class Sensor extends Node {
 	onStart(config) {
 		super.onStart(config);
 
-		try {
-			this.#sensor = config.initialize.call(this);
-			this.status({fill: "green", shape: "dot", text: "node-red:common.status.connected"});
+		this.#sensor = config.initialize.call(this);
+		this.status({fill: "green", shape: "dot", text: "node-red:common.status.connected"});
 
-			if (config.asyncSample) {
-				this.#sensor.callback = (error, sample) => {
-					const sensor = this.#sensor;
-					const pending = sensor.pending.shift(); 
-					if (!sensor.pending.length)
-						delete sensor.pending;
+		if (config.asyncSample) {
+			this.#sensor.callback = (error, sample) => {
+				const sensor = this.#sensor;
+				const pending = sensor.pending.shift(); 
+				if (!sensor.pending.length)
+					delete sensor.pending;
 
-					if (error) {
-						sensor.close();
-						this.#sensor = undefined;
-						this.status({fill: "red", shape: "ring", text: "node-red:common.status.disconnected"});
-						pending.done(error);
-					}
-					else if (sample) {
-						pending.msg.payload = sample;
-						this.send(pending.msg);
-						pending.done();
-					}
+				if (error) {
+					sensor.close();
+					this.#sensor = undefined;
+					this.status({fill: "red", shape: "ring", text: "node-red:common.status.disconnected"});
+					pending.done(error);
+				}
+				else if (sample) {
+					pending.msg.payload = sample;
+					this.send(pending.msg);
+					pending.done();
 				}
 			}
-		}
-		catch {
-			this.status({fill: "red", shape: "ring", text: "node-red:common.status.disconnected"});
 		}
 	}
 	onMessage(msg, done) {

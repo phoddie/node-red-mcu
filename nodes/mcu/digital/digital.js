@@ -29,9 +29,7 @@ class DigitalInNode extends Node {
 	onStart(config) {
 		super.onStart(config);
 
-		const Digital = globalThis.device?.io?.Digital;
-		if (!Digital)
-			return void this.status({fill: "red", shape: "dot", text: "node-red:common.status.error"});
+		const Digital = device.io.Digital;
 
 		if (config.debounce)
 			Object.defineProperty(this, "debounce", {value: config.debounce});
@@ -106,9 +104,6 @@ class DigitalOutNode extends Node {
 	onStart(config) {
 		super.onStart(config);
 
-		if (!globalThis.device?.io?.Digital)
-			return;
-
 		cache ??= new Map;
 		let io = cache.get(config.pin);
 
@@ -118,22 +113,17 @@ class DigitalOutNode extends Node {
 			this.#io = io;
 		}
 		else {
-			try {
-				const options = {
-					pin: config.pin,
-					mode: device.io.Digital[config.mode],
-					activeLow: config.invert ?? 0
-				};
-				if (undefined !== config.initial)
-					options.initialValue = config.initial;
-				this.#io = io = new device.io.Digital(options);
+			const options = {
+				pin: config.pin,
+				mode: device.io.Digital[config.mode],
+				activeLow: config.invert ?? 0
+			};
+			if (undefined !== config.initial)
+				options.initialValue = config.initial;
+			this.#io = io = new device.io.Digital(options);
 
-				io.mode = config.mode;
-				cache.set(config.pin, io);
-			}
-			catch {
-				this.status({fill: "red", shape: "dot", text: "node-red:common.status.error"});
-			}
+			io.mode = config.mode;
+			cache.set(config.pin, io);
 		}
 	}
 	onMessage(msg, done) {

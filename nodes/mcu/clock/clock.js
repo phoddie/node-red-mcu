@@ -26,18 +26,10 @@ class Clock extends Node {
 	onStart(config) {
 		super.onStart(config);
 
-		try {
-			this.#clock = config.initialize.call(this);
-			this.status({fill: "green", shape: "dot", text: "node-red:common.status.connected"});
-		}
-		catch {
-			this.status({fill: "red", shape: "ring", text: "node-red:common.status.disconnected"});
-		}
+		this.#clock = config.initialize.call(this);
+		this.status({fill: "green", shape: "dot", text: "node-red:common.status.connected"});
 	}
 	onMessage(msg, done) {
-		if (!this.#clock)
-			return void done?.();
-
 		if (msg.configuration) {
 			this.#clock.configure(msg.configuration);
 			msg = undefined;

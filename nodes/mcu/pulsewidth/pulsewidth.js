@@ -24,10 +24,7 @@ class PulseWidthInNode extends Node {
 	onStart(config) {
 		super.onStart(config);
 
-		const PulseWidth = globalThis.device?.io?.PulseWidth;
-		if (!PulseWidth)
-			return void this.status({fill: "red", shape: "dot", text: "node-red:common.status.error"});
-
+		const PulseWidth = device.io.PulseWidth;
 		const node = this;
 		new PulseWidth({
 			pin: config.pin,

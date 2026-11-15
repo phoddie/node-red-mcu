@@ -28,35 +28,21 @@ class AnalogIn extends Node {
 	onStart(config) {
 		super.onStart(config);
 
-		const Analog = globalThis.device?.io?.Analog;
-		if (Analog) {
-			cache ??= new Map;
-			let io = cache.get(config.pin);
-			if (io)
-				this.#io = io;
-			else {
-				const options = {
-					pin: config.pin
-				};
-				if (config.resolution)
-					options.resolution = config.resolution;
-				try {
-					this.#io = io = new Analog(options);
-					cache.set(config.pin, io);
-				}
-				catch {
-				}
-			}
+		cache ??= new Map;
+		let io = cache.get(config.pin);
+		if (!io) {
+			const options = {
+				pin: config.pin
+			};
+			if (config.resolution)
+				options.resolution = config.resolution;
+			io = new device.io.Analog(options);
+			cache.set(config.pin, io);
 		}
-
-		if (!this.#io)
-			this.status({fill: "red", shape: "dot", text: "node-red:common.status.error"});
+		this.#io = io;
 	}
 	onMessage(msg, done) {
 		const io = this.#io;
-		if (!io)
-			return void done();
-
 		msg.resolution = io.resolution;
 		msg.payload = io.read() / ((1 << msg.resolution) - 1);
 		this.status({fill: "green", shape: "dot", text: msg.payload.toFixed(3)});

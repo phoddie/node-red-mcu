@@ -15,16 +15,16 @@
  **/
 
 /*
-	Modified for Node-RED MCU
+	Modified for Node-RED MCU (from Node-RED 5.0.9)
 
-		- move TriggerNode to top level (reduces RAM use)
-		- use __op1 and __op2 (created by nodered2mcu) to access properties instead of RED.util.evaluateNodeProperty  
+		- move TriggerNode, and the functions it creates for each node, to top level (reduces RAM use); their state is on the node
+		- use __op1 and __op2 (created by nodered2mcu) to access properties instead of RED.util.evaluateNodeProperty
+		- __op1 and __op2 are synchronous, so no Promises where evaluateNodeProperty needed them
+		- "payl" has no __op2 (it sends the latest message)
 		- import mustache instead of using require
 		- op1/op2 type/value mapping moved to nodered2mcu
+		- Map, instead of object, for node.topics and node.npay
 	
-	To do
-
-		- use Map, instead of object, for node.topics and node.npay
 */
 
 import mustache from "mustache";
@@ -98,193 +98,200 @@ function TriggerNode(n) {
 	//try { this.op2 = JSON.parse(this.op2); }
 	//catch(e) { this.op2 = this.op2; }
 
-	var node = this;
-	node.topics = {};
+	const node = this;
+	this.topics = new Map;
 
-	var npay = {};
-	var pendingMessages = [];
-	var activeMessagePromise = null;
-	var processMessageQueue = function(msgInfo) {
-		if (msgInfo) {
-			// A new message has arrived - add it to the message queue
-			pendingMessages.push(msgInfo);
-			if (activeMessagePromise !== null) {
-				// The node is currently processing a message, so do nothing
-				// more with this message
-				return;
-			}
-		}
-		if (pendingMessages.length === 0) {
-			// There are no more messages to process, clear the active flag
-			// and return
-			activeMessagePromise = null;
-			return;
-		}
-
-		// There are more messages to process. Get the next message and
-		// start processing it. Recurse back in to check for any more
-		var nextMsgInfo = pendingMessages.shift();
-		activeMessagePromise = processMessage(nextMsgInfo)
-			.then(processMessageQueue)
-			.catch((err) => {
-				nextMsgInfo.done(err);
-				return processMessageQueue();
-			});
-	}
+	this.npay = new Map;
+	this.pendingMessages = [];
+	this.activeMessagePromise = null;
+	this.processMessageQueue = processMessageQueue;
 
 	this.on('input', function(msg, send, done) {
-		processMessageQueue({msg, send, done});
+		this.processMessageQueue({msg, send, done});
 	});
 
-	var stat = function() {
-		var l = Object.keys(node.topics).length;
-		if (l === 0) { return {} }
-		else if (l === 1) { return {fill:"blue",shape:"dot"} }
-		else return {fill:"blue",shape:"dot",text:l};
+	this.processMessage = processMessage;
+	this.on("close", function() {
+		for (const [t, entry] of node.topics) {
+			/* istanbul ignore else  */
+			if (entry) {
+				if (node.loop === true) { clearInterval(entry.tout); }
+				else { clearTimeout(entry.tout); }
+				node.topics.delete(t);
+			}
+		}
+		node.status(stat(node));
+	});
+}
+
+function processMessageQueue(msgInfo) {
+	if (msgInfo) {
+		// A new message has arrived - add it to the message queue
+		this.pendingMessages.push(msgInfo);
+		if (this.activeMessagePromise !== null) {
+			// The node is currently processing a message, so do nothing
+			// more with this message
+			return;
+		}
+	}
+	if (this.pendingMessages.length === 0) {
+		// There are no more messages to process, clear the active flag
+		// and return
+		this.activeMessagePromise = null;
+		return;
 	}
 
-	var processMessage = function(msgInfo) {
-		let msg = msgInfo.msg;
-		var topic = RED.util.getMessageProperty(msg,node.topic) || "_none";
-		var promise;
-		var delayDuration = node.duration;
-		if (node.overrideDelay && msg.hasOwnProperty("delay") && !isNaN(parseFloat(msg.delay))) {
-			delayDuration = parseFloat(msg.delay);
-		}
-		if (node.bytopic === "all") { topic = "_none"; }
-		node.topics[topic] = node.topics[topic] || {};
-		if (msg.hasOwnProperty("reset") || ((node.reset !== '') && msg.hasOwnProperty("payload") && (msg.payload !== null) && msg.payload.toString && (msg.payload.toString() == node.reset)) ) {
-			if (node.loop === true) { clearInterval(node.topics[topic].tout); }
-			else { clearTimeout(node.topics[topic].tout); }
-			delete node.topics[topic];
-			node.status(stat());
-		}
-		else {
-			if (node.op2type === "payl") { npay[topic] = RED.util.cloneMessage(msg); }
-			if (((!node.topics[topic].tout) && (node.topics[topic].tout !== 0)) || (node.loop === true)) {
+	// There are more messages to process. Get the next message and
+	// start processing it. Recurse back in to check for any more
+	let nextMsgInfo = this.pendingMessages.shift();
+	this.activeMessagePromise = this.processMessage(nextMsgInfo)
+		.then(msgInfo => this.processMessageQueue(msgInfo))
+		.catch((err) => {
+			nextMsgInfo.done(err);
+			return this.processMessageQueue();
+		});
+}
+
+function processMessage(msgInfo) {
+	let msg = msgInfo.msg;
+	var topic = RED.util.getMessageProperty(msg,this.topic) || "_none";
+	var promise;
+	var delayDuration = this.duration;
+	if (this.overrideDelay && msg.hasOwnProperty("delay") && !isNaN(parseFloat(msg.delay))) {
+		delayDuration = parseFloat(msg.delay);
+	}
+	if (this.bytopic === "all") { topic = "_none"; }
+	if (!this.topics.has(topic)) { this.topics.set(topic, {}); }
+	if (msg.hasOwnProperty("reset") || ((this.reset !== '') && msg.hasOwnProperty("payload") && (msg.payload !== null) && msg.payload.toString && (msg.payload.toString() == this.reset)) ) {
+		if (this.loop === true) { clearInterval(this.topics.get(topic).tout); }
+		else { clearTimeout(this.topics.get(topic).tout); }
+		this.topics.delete(topic);
+		this.status(stat(this));
+	}
+	else {
+		if (this.op2type === "payl") { this.npay.set(topic, RED.util.cloneMessage(msg)); }
+		if (((!this.topics.get(topic).tout) && (this.topics.get(topic).tout !== 0)) || (this.loop === true)) {
+			promise = Promise.resolve();
+			if (this.op2type === "pay") { this.topics.get(topic).m2 = RED.util.cloneMessage(msg.payload); }
+			else if (this.op2Templated) { this.topics.get(topic).m2 = mustache.render(this.op2,msg); }
+			else if ((this.op2type !== "nul") && (this.op2type !== "payl")) {		// "payl" sends the latest message, so there is no __op2
+				this.topics.get(topic).m2 = this.__op2();
+/*
+				promise = new Promise((resolve,reject) => {
+					RED.util.evaluateNodeProperty(node.op2,node.op2type,node,msg,(err,value) => {
+						if (err) {
+							reject(err);
+						} else {
+							node.topics[topic].m2 = value;
+							resolve();
+						}
+					});
+				});
+*/
+			}
+
+			return promise.then(() => {
 				promise = Promise.resolve();
-				if (node.op2type === "pay") { node.topics[topic].m2 = RED.util.cloneMessage(msg.payload); }
-				else if (node.op2Templated) { node.topics[topic].m2 = mustache.render(node.op2,msg); }
-				else if (node.op2type !== "nul") {
-					node.topics[topic].m2 = node.__op2();
+				if (this.op1type === "pay") { }
+				else if (this.op1Templated) { msg.payload = mustache.render(this.op1,msg); }
+				else if (this.op1type !== "nul") {
+					msg.payload = this.__op1();
 /*
 					promise = new Promise((resolve,reject) => {
-						RED.util.evaluateNodeProperty(node.op2,node.op2type,node,msg,(err,value) => {
+						RED.util.evaluateNodeProperty(node.op1,node.op1type,node,msg,(err,value) => {
 							if (err) {
 								reject(err);
 							} else {
-								node.topics[topic].m2 = value;
+								msg.payload = value;
 								resolve();
 							}
 						});
 					});
 */
 				}
-
 				return promise.then(() => {
-					promise = Promise.resolve();
-					if (node.op1type === "pay") { }
-					else if (node.op1Templated) { msg.payload = mustache.render(node.op1,msg); }
-					else if (node.op1type !== "nul") {
-						msg.payload = node.__op1();
+					if (delayDuration === 0) { this.topics.get(topic).tout = 0; }
+					else if (this.loop === true) {
+						/* istanbul ignore else  */
+						if (this.topics.get(topic).tout) { clearInterval(this.topics.get(topic).tout); }
+						/* istanbul ignore else  */
+						if (this.op1type !== "nul") {
+							var msg2 = RED.util.cloneMessage(msg);
+							this.topics.get(topic).tout = setInterval(() => {
+								if (this.op1type === "date") { msg2.payload = Date.now(); }
+								msgInfo.send(RED.util.cloneMessage(msg2));
+							}, delayDuration);
+						}
+					}
+					else {
+						if (!this.topics.get(topic).tout) {
+							this.topics.get(topic).tout = setTimeout(() => {
+								var msg2 = null;
+								if (this.op2type !== "nul") {
+									msg2 = RED.util.cloneMessage(msg);
+									if (this.op2type === "flow" || this.op2type === "global" || this.op2type === "date") {
+										this.topics.get(topic).m2 = this.__op2();
+/*
+										promise = new Promise((resolve,reject) => {
+											RED.util.evaluateNodeProperty(node.op2,node.op2type,node,msg,(err,value) => {
+												if (err) {
+													reject(err);
+												} else {
+													node.topics[topic].m2 = value;
+													resolve();
+												}
+											});
+										});
+*/
+									}
+									try {
+										if (this.op2type === "payl") {
+											if (this.second === true) { msgInfo.send([null,this.npay.get(topic)]); }
+											else { msgInfo.send(this.npay.get(topic)); }
+											this.npay.delete(topic);
+										}
+										else {
+											msg2.payload = this.topics.get(topic).m2;
+											if (this.second === true) { msgInfo.send([null,msg2]); }
+											else { msgInfo.send(msg2); }
+										}
+										this.topics.delete(topic);
+										this.status(stat(this));
+									}
+									catch (err) {
+										this.error(err);
+									}
+								} else {
+									this.topics.delete(topic);
+									this.status(stat(this));
+								}
+
+							}, delayDuration);
+						}
+					}
+					msgInfo.done();
+					this.status(stat(this));
+					if (this.op1type !== "nul") { msgInfo.send(RED.util.cloneMessage(msg)); }
+				});
+			});
+		}
+		else if ((this.extend === "true" || this.extend === true) && (delayDuration > 0)) {
+			/* istanbul ignore else  */
+			if (this.op2type === "payl") { this.topics.get(topic).m2 = RED.util.cloneMessage(msg.payload); }
+			/* istanbul ignore else  */
+			if (this.topics.get(topic).tout) { clearTimeout(this.topics.get(topic).tout); }
+			this.topics.get(topic).tout = setTimeout(() => {
+				var msg2 = null;
+
+				if (this.op2type !== "nul") {
+					if (this.op2type === "flow" || this.op2type === "global") {
+						this.topics.get(topic).m2 = this.__op2();
 /*
 						promise = new Promise((resolve,reject) => {
-							RED.util.evaluateNodeProperty(node.op1,node.op1type,node,msg,(err,value) => {
+							RED.util.evaluateNodeProperty(node.op2,node.op2type,node,msg,(err,value) => {
 								if (err) {
 									reject(err);
 								} else {
-									msg.payload = value;
-									resolve();
-								}
-							});
-						});
-*/
-					}
-					return promise.then(() => {
-						if (delayDuration === 0) { node.topics[topic].tout = 0; }
-						else if (node.loop === true) {
-							/* istanbul ignore else  */
-							if (node.topics[topic].tout) { clearInterval(node.topics[topic].tout); }
-							/* istanbul ignore else  */
-							if (node.op1type !== "nul") {
-								var msg2 = RED.util.cloneMessage(msg);
-								node.topics[topic].tout = setInterval(function() {
-									if (node.op1type === "date") { msg2.payload = Date.now(); }
-									msgInfo.send(RED.util.cloneMessage(msg2));
-								}, delayDuration);
-							}
-						}
-						else {
-							if (!node.topics[topic].tout) {
-								node.topics[topic].tout = setTimeout(function() {
-									var msg2 = null;
-									if (node.op2type !== "nul") {
-										var promise = Promise.resolve();
-										msg2 = RED.util.cloneMessage(msg);
-										if (node.op2type === "flow" || node.op2type === "global") {
-											node.topics[topic].m2 = node.__op2();
-/*
-											promise = new Promise((resolve,reject) => {
-												RED.util.evaluateNodeProperty(node.op2,node.op2type,node,msg,(err,value) => {
-													if (err) {
-														reject(err);
-													} else {
-														node.topics[topic].m2 = value;
-														resolve();
-													}
-												});
-											});
-*/
-										}
-										promise.then(() => {
-											if (node.op2type === "payl") {
-												if (node.second === true) { msgInfo.send([null,npay[topic]]); }
-												else { msgInfo.send(npay[topic]); }
-												delete npay[topic];
-											}
-											else {
-												msg2.payload = node.topics[topic].m2;
-												if (node.op2type === "date") { msg2.payload = Date.now(); }
-												if (node.second === true) { msgInfo.send([null,msg2]); }
-												else { msgInfo.send(msg2); }
-											}
-											delete node.topics[topic];
-											node.status(stat());
-										}).catch(err => {
-											node.error(err);
-										});
-									} else {
-										delete node.topics[topic];
-										node.status(stat());
-									}
-
-								}, delayDuration);
-							}
-						}
-						msgInfo.done();
-						node.status(stat());
-						if (node.op1type !== "nul") { msgInfo.send(RED.util.cloneMessage(msg)); }
-					});
-				});
-			}
-			else if ((node.extend === "true" || node.extend === true) && (delayDuration > 0)) {
-				/* istanbul ignore else  */
-				if (node.op2type === "payl") { node.topics[topic].m2 = RED.util.cloneMessage(msg.payload); }
-				/* istanbul ignore else  */
-				if (node.topics[topic].tout) { clearTimeout(node.topics[topic].tout); }
-				node.topics[topic].tout = setTimeout(function() {
-					var msg2 = null;
-					var promise = Promise.resolve();
-
-					if (node.op2type !== "nul") {
-						if (node.op2type === "flow" || node.op2type === "global") {
-							node.topics[topic].m2 = node.__op2();
-/*
-							promise = new Promise((resolve,reject) => {
-								RED.util.evaluateNodeProperty(node.op2,node.op2type,node,msg,(err,value) => {
-									if (err) {
-										reject(err);
-									} else {
 										node.topics[topic].m2 = value;
 										resolve();
 									}
@@ -293,20 +300,21 @@ function TriggerNode(n) {
 */
 						}
 					}
-					promise.then(() => {
-						if (node.op2type !== "nul") {
-							if (node.topics[topic] !== undefined) {
+					try {
+						if (this.op2type !== "nul") {
+							if (this.topics.has(topic)) {
 								msg2 = RED.util.cloneMessage(msg);
-								msg2.payload = node.topics[topic].m2;
+								msg2.payload = this.topics.get(topic).m2;
 							}
 						}
-						delete node.topics[topic];
-						node.status(stat());
-						if (node.second === true) { msgInfo.send([null,msg2]); }
+						this.topics.delete(topic);
+						this.status(stat(this));
+						if (this.second === true) { msgInfo.send([null,msg2]); }
 						else { msgInfo.send(msg2); }
-					}).catch(err => {
-						node.error(err);
-					});
+					}
+					catch(err) {
+						this.error(err);
+					}
 				}, delayDuration);
 			}
 			// else {
@@ -316,17 +324,14 @@ function TriggerNode(n) {
 		msgInfo.done();
 		return Promise.resolve();
 	}
-	this.on("close", function() {
-		for (var t in node.topics) {
-			/* istanbul ignore else  */
-			if (node.topics[t]) {
-				if (node.loop === true) { clearInterval(node.topics[t].tout); }
-				else { clearTimeout(node.topics[t].tout); }
-				delete node.topics[t];
-			}
-		}
-		node.status(stat());
-	});
+
+function stat(node) {
+	var l = node.topics.size;
+	if (l === 0) { return {} }
+	else if (l === 1) { return {fill:"blue",shape:"dot"} }
+	else return {fill:"blue",shape:"dot",text:l};
 }
+
+
 RED.nodes.registerType("trigger",TriggerNode);
 

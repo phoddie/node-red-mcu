@@ -1,0 +1,11 @@
+{
+	"include": [
+		"$(MODDABLE)/modules/data/xml/manifest.json"
+	],
+	"modules": {
+		"xmlnode": "./70-XML"
+	},
+	"preload": [
+		"xmlnode"
+	]
+}

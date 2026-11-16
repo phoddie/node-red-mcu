@@ -71,6 +71,9 @@
 	"websocket out": "$(NODEREDMCU)/nodes/network/websocketnodes/manifest.json",
 
 	"csv": "$(NODEREDMCU)/nodes/parser/csv/manifest.json",
+	"html": "$(NODEREDMCU)/nodes/parser/html/manifest.json",
+	"xml": "$(NODEREDMCU)/nodes/parser/xml/manifest.json",
+	"yaml": "$(NODEREDMCU)/nodes/parser/yaml/manifest.json",
 
 	"rpi-ds18b20": "$(NODEREDMCU)/nodes/rpi/rpi-ds18b20/manifest.json",
 	"rpi-gpio in": "$(NODEREDMCU)/nodes/mcu/digital/manifest.json",

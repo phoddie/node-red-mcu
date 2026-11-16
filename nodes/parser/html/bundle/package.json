@@ -1,0 +1,16 @@
+{
+	"name": "node-red-mcu-cheerio-bundle",
+	"private": true,
+	"description": "Builds ../cheerio.js, cheerio's slim entry point (htmlparser2) bundled and patched for XS",
+	"type": "module",
+	"scripts": {
+		"build": "node build.mjs"
+	},
+	"devDependencies": {
+		"cheerio": "1.2.0",
+		"esbuild": "0.25.10"
+	},
+	"overrides": {
+		"entities": "7.0.1"
+	}
+}

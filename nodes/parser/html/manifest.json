@@ -1,0 +1,11 @@
+{
+	"modules": {
+		"*": ["./modHTMLParser", "./modHTMLSerializer"],
+		"htmlnode": "./70-HTML",
+		"@cheeriojs/cheerio": "./cheerio"
+	},
+	"preload": [
+		"htmlnode",
+		"@cheeriojs/cheerio"
+	]
+}

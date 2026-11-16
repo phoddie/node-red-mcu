@@ -1,0 +1,10 @@
+{
+	"modules": {
+		"yamlnode": "./70-YAML",
+		"@nodeca/js-yaml": "./js-yaml"
+	},
+	"preload": [
+		"yamlnode",
+		"@nodeca/js-yaml"
+	]
+}

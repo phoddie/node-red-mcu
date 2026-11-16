@@ -166,7 +166,7 @@
 <script type="text/javascript" src="resources/@moddable-node-red/mcu/library.js"></script>
 
 <script type="text/markdown" data-help-name="sensor">
-Read samples from [ECMA-419 sensor class](https://419.ecma-international.org/#-14-sensor-classes) drivers.
+Read samples from [ECMA-419 sensor class](https://419.ecma-international.org/#sensor-classes) drivers.
 
 ### Inputs
 : configuration (object) :  an optional property to pass to the driver's `configure()` method and no sample is taken
@@ -178,7 +178,7 @@ Read samples from [ECMA-419 sensor class](https://419.ecma-international.org/#-1
 ### Details
 Sensors output a sample when a message is received. An Inject node can be used to trigger a sample reading. A repeating Inject node is a convenient for periodic sampling. If the sensor is unable to to provide a sample, no message is output from the sensor node.
 
-The [format of the sample payload](https://419.ecma-international.org/#-14-sensor-classes) is defined by ECMA-419 based on the type of sensor.
+The [format of the sample payload](https://419.ecma-international.org/#sensor-classes) is defined by ECMA-419 based on the type of sensor.
 
 Some sensors report when a sensor reading is ready. How this works vary by sensor. For these sensors, no input trigger is required. Instead, the Sensor node outputs a message when a sensor reading is available. The message output also includes a `callback` property with the name of the callback as defined by the driver, for example `onAlert` or `onSample`.
 

@@ -100,9 +100,6 @@ class NeopixelsNode extends Node {
 				this.#np.brightness = brightness;
 		}
 
-		if ((undefined === msg.payload) && (null == msg.colorNames) && (null === msg.colors))
-			return void done();
-
 		if (msg.colorNames) {
 			const colorNames = msg.colorNames;
 			let i = msg.start ?? 0;
@@ -125,7 +122,7 @@ class NeopixelsNode extends Node {
 					this.setPixel(i, this.#np.makeRGB(c >> 16, c >> 8, c));
 			}
 		}
-		else {
+		else if (undefined !== msg.payload) {
 			const payload = msg.payload;
 			let parts = payload.toString().split(",");
 			switch (parts.length) {
@@ -144,12 +141,9 @@ class NeopixelsNode extends Node {
 						let ll = Number(payload);
 						if (ll < 0)
 							ll = 0;
-						if (this.#mode.indexOf("pcent") >= 0) {
-							ll = Math.round(ll / 100 * this.#np.length + 0.5);
-							ll = Math.min(ll, 100);
-						}
-						else
-							ll = Math.min(ll, this.#np.length);
+						if (this.#mode.indexOf("pcent") >= 0)
+							ll = Math.round(ll / 100 * this.#np.length);
+						ll = Math.min(ll, this.#np.length);
 						if (this.#mode.indexOf("need") >= 0) {
 							ll = ll - 1;
 							this.fill(this.#background, 0, ll);
@@ -175,12 +169,9 @@ class NeopixelsNode extends Node {
 					color = this.#np.makeRGB(color.r, color.g, color.b);
 
 					let l = Number(parts[1]);
-					if (this.#mode.indexOf("pcent") >= 0) {
-						l = Math.round(l / 100 * this.#np.length + 0.5);
-						l = Math.min(l, 100);
-                                        }
-                                        else
-                                                l = Math.min(l, this.#np.length);
+					if (this.#mode.indexOf("pcent") >= 0)
+						l = Math.round(l / 100 * this.#np.length);
+					l = Math.min(l, this.#np.length);
 					if (this.#mode.indexOf("need") >= 0) {
 						this.#needle = color;
 
@@ -264,6 +255,8 @@ class NeopixelsNode extends Node {
 					return void done();
 			}
 		}
+		else if (undefined === msg.brightness)
+			return void done();
 
 		if (this.#wipe) {
 			this.push(() => {

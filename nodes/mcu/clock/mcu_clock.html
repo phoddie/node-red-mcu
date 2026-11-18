@@ -46,7 +46,7 @@
 				const key = "#" + moduleKey;
 				menu.append(`<option value="${key}">${module.manufacturer} ${module.model}</option>`);
 			}
-			menu.append(`<hr/>`);
+			menu.append(`<optgroup label="Developer Board Clocks">`);
 			for (let platformKey in platforms) {
 				const platform = platforms[platformKey];
 				const modules = platform.clock;

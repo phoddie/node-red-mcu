@@ -1,5 +1,34 @@
 {
 	"sensor": {
+		"embedded:sensor/Accelerometer/LIS3DH": {
+			"model": "LIS3DH",
+			"manufacturer": "STMicroelectronics",
+			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Accelerometer-STMicroelectronics-LIS3DH.md",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/lis3dh/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x18,0x19"
+				},
+				"alert": {
+					"type": "Digital",
+					"mode": "Input",
+					"optional": true,
+					"callback": "onAlert"
+				}
+			}
+		},
+		"embedded:sensor/Accelerometer-Gyroscope/ICM42670P": {
+			"model": "ICM42670P",
+			"manufacturer": "InvenSense",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/icm42670p/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x68,0x69"
+				}
+			}
+		},
 		"embedded:sensor/Accelerometer-Gyroscope/MPU6050": {
 			"model": "MPU6050",
 			"manufacturer": "InvenSense",
@@ -21,18 +50,11 @@
 		"embedded:sensor/Accelerometer-Gyroscope/MPU6886": {
 			"model": "MPU6886",
 			"manufacturer": "InvenSense",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Accelerometer-Gyroscope-InvenSense-MPU6886.md",
 			"driver": "$(MODDABLE)/modules/drivers/sensors/mpu6886/manifest.json",
 			"io": {
 				"sensor": {
 					"type": "SMBus",
 					"address": "0x68,0x69"
-				},
-				"alert": {
-					"type": "Digital",
-					"mode": "Input",
-					"optional": true,
-					"callback": "onAlert"
 				}
 			}
 		},
@@ -54,6 +76,17 @@
 				}
 			}
 		},
+		"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+			"model": "QMI8658",
+			"manufacturer": "QST",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x6B,0x6A"
+				}
+			}
+		},
 		"embedded:sensor/Accelerometer-Gyroscope/SH200Q": {
 			"model": "SH200Q",
 			"manufacturer": "Senodia",
@@ -66,28 +99,20 @@
 				}
 			}
 		},
-		"embedded:sensor/Accelerometer/LIS3DH": {
-			"model": "LIS3DH",
-			"manufacturer": "STMicroelectronics",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Accelerometer-STMicroelectronics-LIS3DH.md",
-			"driver": "$(MODDABLE)/modules/drivers/sensors/lis3dh/manifest.json",
+		"embedded:sensor/Accelerometer-Gyroscope-Magnetometer/BMI270": {
+			"model": "BMI270",
+			"manufacturer": "Bosch",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/bmi270/manifest.json",
 			"io": {
 				"sensor": {
 					"type": "SMBus",
-					"address": "0x18,0x19"
-				},
-				"alert": {
-					"type": "Digital",
-					"mode": "Input",
-					"optional": true,
-					"callback": "onAlert"
+					"address": "0x68,0x69"
 				}
 			}
 		},
 		"embedded:sensor/AmbientLight/APDS9301": {
 			"model": "APDS-9301",
 			"manufacturer": "Avago",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/AmbientLight-APDS9301.md",
 			"driver": "$(MODDABLE)/modules/drivers/sensors/apds9301/manifest.json",
 			"io": {
 				"sensor": {
@@ -105,7 +130,6 @@
 		"embedded:sensor/AmbientLight-Gesture-Proximity/APDS9960": {
 			"model": "APDS-9960",
 			"manufacturer": "Broadcom",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/AmbientLight-Gesture-Proximity-APDS9960.md",
 			"driver": "$(MODDABLE)/modules/drivers/sensors/apds9960/manifest.json",
 			"io": {
 				"sensor": {
@@ -117,6 +141,17 @@
 					"mode": "Input",
 					"optional": true,
 					"callback": "onAlert"
+				}
+			}
+		},
+		"embedded:sensor/AmbientLight-Proximity/LTR553ALS": {
+			"model": "LTR553ALS",
+			"manufacturer": "Lite-On",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/ltr553als/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x23"
 				}
 			}
 		},
@@ -132,16 +167,27 @@
 				}
 			}
 		},
-		"embedded:sensor/Energy/PZEM004T": {
-			"model": "PZEM-004T",
-			"driver": "$(MODDABLE)/modules/drivers/sensors/pzem-004t/manifest.json",
+		"embedded:sensor/Barometer-Humidity-Temperature/BME280": {
+			"model": "BME280",
+			"manufacturer": "Bosch",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/bme280/manifest.json",
 			"io": {
 				"sensor": {
-					"type": "Serial",
-					"baud": "9600"
+					"type": "I2C",
+					"address": "0x76,0x77"
 				}
-			},
-			"asyncSample": true
+			}
+		},
+		"embedded:sensor/Barometer-Humidity-Temperature/BME68x": {
+			"model": "BME68x",
+			"manufacturer": "Bosch",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/bme68x/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "I2C",
+					"address": "0x77,0x76"
+				}
+			}
 		},
 		"embedded:sensor/Barometer-Temperature/BMP180": {
 			"model": "BMP180",
@@ -167,18 +213,6 @@
 				}
 			}
 		},
-		"embedded:sensor/Barometer-Humidity-Temperature/BME68x": {
-			"model": "BME68x",
-			"manufacturer": "Bosch",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/AtmosphericPressure-Humidity-Temperature-Bosch-BME68x.md",
-			"driver": "$(MODDABLE)/modules/drivers/sensors/bme68x/manifest.json",
-			"io": {
-				"sensor": {
-					"type": "I2C",
-					"address": "0x77,0x76"
-				}
-			}
-		},
 		"embedded:sensor/CarbonDioxideGasSensor-VOCSensor/CCS811": {
 			"model": "CCS811",
 			"manufacturer": "ScioSense",
@@ -191,11 +225,33 @@
 				}
 			}
 		},
-		"embedded:sensor/Gyroscope/L3GD20H": {
-			"model": "L3GD20H",
-			"manufacturer": "ST Microelectronics",
+		"embedded:sensor/Energy/PZEM004T": {
+			"model": "PZEM-004T",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/pzem-004t/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "Serial",
+					"baud": "9600"
+				}
+			},
+			"asyncSample": true
+		},
+		"embedded:sensor/Gesture/PAJ7620U2": {
+			"model": "PAJ7620U2",
+			"manufacturer": "PixArt",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/paj7620u2/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x73"
+				}
+			}
+		},
+		"embedded:sensor/Gyroscope/L3GD20": {
+			"model": "L3GD20",
+			"manufacturer": "STMicroelectronics",
 			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Gyroscope-STMicroelectronics-L3GD20.md",
-			"driver": "$(MODDABLE)/modules/drivers/sensors/l3gd20h/manifest.json",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/l3gd20/manifest.json",
 			"io": {
 				"sensor": {
 					"type": "SMBus",
@@ -233,6 +289,18 @@
 				}
 			}
 		},
+		"embedded:sensor/Humidity-Temperature/HTU21D": {
+			"model": "HTU21D",
+			"manufacturer": "Measurement Specialties",
+			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Humidity-Temperature-MeasurementSpecialties-HTU21D.md",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/htu21d/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "I2C",
+					"address": "0x40"
+				}
+			}
+		},
 		"embedded:sensor/Humidity-Temperature/SHT3x": {
 			"model": "SHT3x",
 			"manufacturer": "Sensirion",
@@ -248,7 +316,7 @@
 		"embedded:sensor/Humidity-Temperature/SHTC3": {
 			"model": "SHTC3",
 			"manufacturer": "Sensirion",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Humidity-Temperature-Sensirion-SHT3x.md",
+			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Humidity-Temperature-Sensirion-SHTC3.md",
 			"driver": "$(MODDABLE)/modules/drivers/sensors/shtc3/manifest.json",
 			"io": {
 				"sensor": {
@@ -299,38 +367,25 @@
 				}
 			}
 		},
+		"embedded:sensor/Magnetometer/MAG3110": {
+			"model": "MAG3110",
+			"manufacturer": "NXP",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/mag3110/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x0E"
+				}
+			}
+		},
 		"embedded:sensor/Oxygen/SEN0322": {
 			"model": "SEN0322",
 			"manufacturer": "DFRobot",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Oxygen-DFRobot-SEN0322.md",
 			"driver": "$(MODDABLE)/modules/drivers/sensors/sen0322/manifest.json",
 			"io": {
 				"sensor": {
 					"type": "I2C",
 					"address": "0x73,0x70,0x71,0x72"
-				}
-			}
-		},
-		"embedded:sensor/SoilMoistureSensor/Capacitive": {
-			"model": "Capacitive Moisture Sensor",
-			"manufacturer": "DFRobot",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Moisture-Capacitive-DFRobot-SEN0193.md",
-			"driver": "$(MODDABLE)/modules/drivers/sensors/capacitiveMoisture/manifest.json",
-			"io": {
-				"sensor": {
-					"type": "Analog"
-				}
-			}
-		},
-		"embedded:sensor/SoilMoistureSensor/ZIOQWIICMOISTURE": {
-			"model": "Zio Qwiic Soil Moisture Sensor",
-			"manufacturer": "Smart Prototyping",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Moisture-SmartPrototyping-ZioQwiicSoilMoisture.md",
-			"driver": "$(MODDABLE)/modules/drivers/sensors/zioQwiicSoilMoisture/manifest.json",
-			"io": {
-				"sensor": {
-					"type": "SMBus",
-					"address": "0x28"
 				}
 			}
 		},
@@ -361,6 +416,41 @@
 				}
 			}
 		},
+		"embedded:sensor/SoilMoistureSensor/Capacitive": {
+			"model": "Capacitive Moisture Sensor",
+			"manufacturer": "DFRobot",
+			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Moisture-Capacitive-DFRobot-SEN0193.md",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/capacitiveMoisture/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "Analog"
+				}
+			}
+		},
+		"embedded:sensor/SoilMoistureSensor/ZIOQWIICMOISTURE": {
+			"model": "Zio Qwiic Soil Moisture Sensor",
+			"manufacturer": "Smart Prototyping",
+			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Moisture-SmartPrototyping-ZioQwiicSoilMoisture.md",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/zioQwiicSoilMoisture/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x28"
+				}
+			}
+		},
+		"embedded:sensor/Switch/TTP223": {
+			"model": "TTP223",
+			"manufacturer": "Tontek",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/ttp223/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "Digital",
+					"mode": "Input",
+					"callback": "onAlert"
+				}
+			}
+		},
 		"embedded:sensor/Temperature/AMG88xx": {
 			"model": "AMG88xx",
 			"manufacturer": "Panasonic",
@@ -369,6 +459,24 @@
 				"sensor": {
 					"type": "SMBus",
 					"address": "0x69"
+				}
+			}
+		},
+		"embedded:sensor/Temperature/LM75": {
+			"model": "LM75B",
+			"manufacturer": "NXP Semiconductors",
+			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Temperature-NXP-LM75.md",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/lm75/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x48,0x49,0x4A,0x4B,0x4C,0x4D,0x4E,0x4F"
+				},
+				"alert": {
+					"type": "Digital",
+					"mode": "Input",
+					"optional": true,
+					"callback": "onAlert"
 				}
 			}
 		},
@@ -391,24 +499,6 @@
 			"io": {
 				"sensor": {
 					"type": "Analog"
-				}
-			}
-		},
-		"embedded:sensor/Temperature/LM75": {
-			"model": "LM75B",
-			"manufacturer": "NXP Semiconductors",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Temperature-NXP-LM75.md",
-			"driver": "$(MODDABLE)/modules/drivers/sensors/lm75/manifest.json",
-			"io": {
-				"sensor": {
-					"type": "SMBus",
-					"address": "0x48,0x49,0x4A,0x4B,0x4C,0x4D,0x4E,0x4F"
-				},
-				"alert": {
-					"type": "Digital",
-					"mode": "Input",
-					"optional": true,
-					"callback": "onAlert"
 				}
 			}
 		},
@@ -448,6 +538,116 @@
 				}
 			}
 		},
+		"embedded:sensor/Touch/CST328": {
+			"model": "CST328",
+			"manufacturer": "Hynitron",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/cst328/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x1A"
+				},
+				"interrupt": {
+					"type": "Digital",
+					"mode": "Input",
+					"optional": true,
+					"callback": "onSample"
+				},
+				"reset": {
+					"type": "Digital",
+					"mode": "Output",
+					"optional": true
+				}
+			}
+		},
+		"embedded:sensor/Touch/CST816": {
+			"model": "CST816",
+			"manufacturer": "Hynitron",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/cst816/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x15"
+				},
+				"interrupt": {
+					"type": "Digital",
+					"mode": "Input",
+					"optional": true,
+					"callback": "onSample"
+				},
+				"reset": {
+					"type": "Digital",
+					"mode": "Output",
+					"optional": true
+				}
+			}
+		},
+		"embedded:sensor/Touch/CST816S": {
+			"model": "CST816S",
+			"manufacturer": "Hynitron",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/cst816s/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x15"
+				},
+				"interrupt": {
+					"type": "Digital",
+					"mode": "Input",
+					"optional": true,
+					"callback": "onSample"
+				},
+				"reset": {
+					"type": "Digital",
+					"mode": "Output",
+					"optional": true
+				}
+			}
+		},
+		"embedded:sensor/Touch/CST9217": {
+			"model": "CST9217",
+			"manufacturer": "Hynitron",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/cst9217/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "I2C",
+					"address": "0x5A"
+				},
+				"interrupt": {
+					"type": "Digital",
+					"mode": "Input",
+					"optional": true,
+					"callback": "onSample"
+				},
+				"reset": {
+					"type": "Digital",
+					"mode": "Output",
+					"optional": true
+				}
+			}
+		},
+		"embedded:sensor/Touch/FT3168": {
+			"model": "FT3168",
+			"manufacturer": "FocalTech",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/ft3168/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x38"
+				},
+				"interrupt": {
+					"type": "Digital",
+					"mode": "Input",
+					"optional": true,
+					"callback": "onSample"
+				},
+				"reset": {
+					"type": "Digital",
+					"mode": "Output",
+					"optional": true
+				}
+			}
+		},
 		"embedded:sensor/Touch/FT6x06": {
 			"model": "FT6x06",
 			"manufacturer": "FocalTech",
@@ -471,10 +671,31 @@
 				}
 			}
 		},
+		"embedded:sensor/Touch/FT6x36": {
+			"model": "FT6x36",
+			"manufacturer": "FocalTech",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/ft6336/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x38"
+				},
+				"interrupt": {
+					"type": "Digital",
+					"mode": "Input",
+					"optional": true,
+					"callback": "onSample"
+				},
+				"reset": {
+					"type": "Digital",
+					"mode": "Output",
+					"optional": true
+				}
+			}
+		},
 		"embedded:sensor/Touch/GT911": {
 			"model": "GT911",
 			"manufacturer": "Goodix",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Touch-Goodix-GT911.md",
 			"driver": "$(MODDABLE)/modules/drivers/sensors/gt911/manifest.json",
 			"io": {
 				"sensor": {
@@ -488,9 +709,37 @@
 					"callback": "onSample"
 				}
 			}
+		},
+		"embedded:sensor/Touch/Si12T": {
+			"model": "Si12T",
+			"manufacturer": "Silicon Labs",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/si12t/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x68"
+				},
+				"interrupt": {
+					"type": "Digital",
+					"mode": "Input",
+					"optional": true,
+					"callback": "onSample"
+				}
+			}
 		}
 	},
 	"clock": {
+		"embedded:RTC/BM8563": {
+			"model": "BM8563",
+			"manufacturer": "GATEMODE",
+			"driver": "$(MODDABLE)/modules/drivers/peripherals/bm8563/manifest.json",
+			"io": {
+				"clock": {
+					"type": "SMBus",
+					"address": "0x51"
+				}
+			}
+		},
 		"embedded:RTC/DS1307": {
 			"model": "DS1307",
 			"manufacturer": "Maxim Integrated",
@@ -515,18 +764,6 @@
 				}
 			}
 		},
-		"embedded:RTC/RV3028": {
-			"model": "RV3028",
-			"manufacturer": "Micro Crystal",
-			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/real-time-clocks/MicroCrystal-RV3028.md",
-			"driver": "$(MODDABLE)/modules/drivers/peripherals/rv3028/manifest.json",
-			"io": {
-				"clock": {
-					"type": "SMBus",
-					"address": "0x52"
-				}
-			}
-		},
 		"embedded:RTC/MCP7940": {
 			"model": "MCP7940",
 			"manufacturer": "Microchip",
@@ -536,6 +773,23 @@
 				"clock": {
 					"type": "SMBus",
 					"address": "0x6F"
+				}
+			}
+		},
+		"embedded:RTC/PCF85063": {
+			"model": "PCF85063",
+			"manufacturer": "NXP",
+			"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf85063/manifest.json",
+			"io": {
+				"clock": {
+					"type": "SMBus",
+					"address": "0x51"
+				},
+				"interrupt": {
+					"type": "Digital",
+					"mode": "Input",
+					"optional": true,
+					"callback": "onAlarm"
 				}
 			}
 		},
@@ -568,17 +822,103 @@
 					"callback": "onAlarm"
 				}
 			}
+		},
+		"embedded:RTC/RV3028": {
+			"model": "RV3028",
+			"manufacturer": "Micro Crystal",
+			"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/real-time-clocks/MicroCrystal-RV3028.md",
+			"driver": "$(MODDABLE)/modules/drivers/peripherals/rv3028/manifest.json",
+			"io": {
+				"clock": {
+					"type": "SMBus",
+					"address": "0x52"
+				}
+			}
 		}
 	},
 	"platform": {
-		"esp32/moddable_two_io": {
-			"name": "Moddable Two (I/O)",
-			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/moddable-two.md",
+		"esp32/c3_touch_1_28": {
+			"name": "ESP32-2424S012C",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
 			"sensor": {
-				"embedded:sensor/Touch/FT6x06": {
-					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Touch-FocalTech-FT6x06.md",
-					"driver": "$(MODDABLE)/modules/drivers/sensors/ft6206/manifest.json",
+				"embedded:sensor/Touch/CST816": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/cst816/manifest.json",
 					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"esp32/c3_devkit_rust": {
+			"name": "ESP32-C3-DevKit-RUST-1",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/ICM42670P": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/icm42670p/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Humidity-Temperature/SHTC3": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Humidity-Temperature-Sensirion-SHTC3.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/shtc3/manifest.json",
+					"reference": "device.sensor.Environment"
+				}
+			}
+		},
+		"esp32/lilygo_t_camera_plus_s3": {
+			"name": "Lilygo T Camera Plus S3",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Touch/CST816": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/cst816/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"esp32/m5atom_matrix": {
+			"name": "M5Atom Matrix",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/MPU6886": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/mpu6886/manifest.json",
+					"reference": "device.sensor.IMU"
+				}
+			}
+		},
+		"esp32/m5atom_s3": {
+			"name": "M5Atom S3",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/MPU6886": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/mpu6886/manifest.json",
+					"reference": "device.sensor.IMU"
+				}
+			}
+		},
+		"esp32/m5atom_s3r": {
+			"name": "M5Atom S3R",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope-Magnetometer/BMI270": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/bmi270/manifest.json",
+					"reference": "device.sensor.IMU"
+				}
+			}
+		},
+		"esp32/m5atom_s3r_cam": {
+			"name": "M5Atom S3R Camera",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope-Magnetometer/BMI270": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/bmi270/manifest.json",
+					"reference": "device.sensor.IMU"
+				}
+			}
+		},
+		"esp32/m5atom_s3r_m12": {
+			"name": "M5Atom S3R Camera Kit M12",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope-Magnetometer/BMI270": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/bmi270/manifest.json",
+					"reference": "device.sensor.IMU"
 				}
 			}
 		},
@@ -593,25 +933,418 @@
 				}
 			}
 		},
+		"esp32/m5dial": {
+			"name": "M5Dial",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Touch/FT6x06": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Touch-FocalTech-FT6x06.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/ft6206/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			},
+			"clock": {
+				"embedded:RTC/BM8563": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/bm8563/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
 		"esp32/m5paper": {
 			"name": "M5Paper",
 			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/m5paper.md",
 			"sensor": {
-				"embedded:sensor/Touch/GT911": {
-					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Touch-Goodix-GT911.md",
-					"driver": "$(MODDABLE)/modules/drivers/sensors/gt911/manifest.json",
-					"reference": "device.sensor.Touch"
-				},
 				"embedded:sensor/Humidity-Temperature/SHT3x": {
 					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Humidity-Temperature-Sensirion-SHT3x.md",
-					"driver": "$(MODDABLE)/modules/drivers/sensors/shtc3/manifest.json",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/sht3x/manifest.json",
 					"reference": "device.sensor.HumidityTemperature"
+				},
+				"embedded:sensor/Touch/GT911": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/gt911/manifest.json",
+					"reference": "device.sensor.Touch"
 				}
 			},
 			"clock": {
 				"embedded:RTC/PCF8563": {
 					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/real-time-clocks/NXP-PCF8563.md",
 					"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf8563/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
+		"esp32/m5stack_core2": {
+			"name": "M5Stack Core2",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/MPU6886": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/mpu6886/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Touch/FT6x06": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Touch-FocalTech-FT6x06.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/ft6206/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			},
+			"clock": {
+				"embedded:RTC/BM8563": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/bm8563/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
+		"esp32/m5stack_cores3": {
+			"name": "M5Stack CoreS3",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope-Magnetometer/BMI270": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/bmi270/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Touch/FT6x06": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Touch-FocalTech-FT6x06.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/ft6206/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			},
+			"clock": {
+				"embedded:RTC/BM8563": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/bm8563/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
+		"esp32/m5stack_fire": {
+			"name": "M5Stack Fire",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/MPU6050": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Accelerometer-Gyroscope-InvenSense-MPU6050.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/mpu6050/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Magnetometer/MAG3110": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/mag3110/manifest.json",
+					"reference": "device.sensor.Magnetometer"
+				}
+			}
+		},
+		"esp32/m5stick_c": {
+			"name": "M5StickC",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/MPU6886": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/mpu6886/manifest.json",
+					"reference": "device.sensor.IMU"
+				}
+			},
+			"clock": {
+				"embedded:RTC/BM8563": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/bm8563/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
+		"esp32/m5stick_cplus": {
+			"name": "M5StickC PLUS",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/MPU6886": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/mpu6886/manifest.json",
+					"reference": "device.sensor.IMU"
+				}
+			},
+			"clock": {
+				"embedded:RTC/BM8563": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/bm8563/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
+		"esp32/m5stick_s3": {
+			"name": "M5StickS3",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope-Magnetometer/BMI270": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/bmi270/manifest.json",
+					"reference": "device.sensor.IMU"
+				}
+			}
+		},
+		"esp/moddable_display_1": {
+			"name": "Moddable Display 1",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/moddable-display.md",
+			"sensor": {
+				"embedded:sensor/Touch/FT6x06": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Touch-FocalTech-FT6x06.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/ft6206/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"esp32/moddable_display_2": {
+			"name": "Moddable Display 2",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/moddable-display.md",
+			"sensor": {
+				"embedded:sensor/Touch/FT6x06": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Touch-FocalTech-FT6x06.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/ft6206/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"esp32/moddable_display_6": {
+			"name": "Moddable Display 6",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/moddable-display.md",
+			"sensor": {
+				"embedded:sensor/Touch/GT911": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/gt911/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"nrf52/moddable_four": {
+			"name": "Moddable Four",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/moddable-four.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer/LIS3DH": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Accelerometer-STMicroelectronics-LIS3DH.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/lis3dh/manifest.json",
+					"reference": "device.sensor.IMU"
+				}
+			}
+		},
+		"esp/moddable_one": {
+			"name": "Moddable One",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/moddable-one.md",
+			"sensor": {
+				"embedded:sensor/Touch/FT6x06": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Touch-FocalTech-FT6x06.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/ft6206/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"esp32/moddable_six": {
+			"name": "Moddable Six",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/moddable-six.md",
+			"sensor": {
+				"embedded:sensor/Touch/GT911": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/gt911/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"esp32/moddable_two": {
+			"name": "Moddable Two",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/moddable-two.md",
+			"sensor": {
+				"embedded:sensor/Touch/FT6x06": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Touch-FocalTech-FT6x06.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/ft6206/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"esp32/moddable_two_io": {
+			"name": "Moddable Two (I/O)",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/moddable-two.md",
+			"sensor": {
+				"embedded:sensor/Touch/FT6x06": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Touch-FocalTech-FT6x06.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/ft6206/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"esp32/ws_esp32p4_wifi_3_5": {
+			"name": "Waveshare ESP32-P4-WIFI6-Touch-LCD-3.5",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Touch/FT6x36": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/ft6336/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"esp32/ws_esp32s3_1_3": {
+			"name": "Waveshare ESP32-S3-LCD-1.3",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+					"reference": "device.sensor.IMU"
+				}
+			}
+		},
+		"esp32/waveshare_amoled_175": {
+			"name": "Waveshare ESP32-S3-Touch-AMOLED-1.75",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Touch/CST9217": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/cst9217/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			},
+			"clock": {
+				"embedded:RTC/PCF85063": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf85063/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
+		"esp32/waveshare_amoled_206": {
+			"name": "Waveshare ESP32-S3-Touch-AMOLED-2.06",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Touch/FT3168": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/ft3168/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			},
+			"clock": {
+				"embedded:RTC/PCF85063": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf85063/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
+		"esp32/ws_esp32s3_touch_1_69": {
+			"name": "Waveshare ESP32-S3-Touch-LCD-1.69",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/esp32.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Touch/CST816": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/cst816/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			},
+			"clock": {
+				"embedded:RTC/PCF85063": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf85063/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
+		"pico/ws_round": {
+			"name": "Waveshare RP2040 LCD 1.28",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/pico.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+					"reference": "device.sensor.IMU"
+				}
+			}
+		},
+		"pico/ws_round_touch": {
+			"name": "Waveshare RP2040 Touch LCD 1.28",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/pico.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Touch/CST816": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/cst816/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"pico/ws_rp2350_touch_1_28": {
+			"name": "Waveshare RP2350 Touch LCD 1.28",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/pico.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Touch/CST816S": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/cst816s/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"pico/ws_rp2350_touch_1_69": {
+			"name": "Waveshare RP2350 Touch LCD 1.69",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/pico.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Touch/CST816S": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/cst816s/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			},
+			"clock": {
+				"embedded:RTC/PCF85063": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf85063/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
+		"pico/ws_rp2350_touch_2": {
+			"name": "Waveshare RP2350 Touch LCD 2.0",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/pico.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Touch/CST816S": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/cst816s/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			}
+		},
+		"pico/ws_rp2350_touch_2_8": {
+			"name": "Waveshare RP2350 Touch LCD 2.8",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/pico.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Touch/CST328": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/cst328/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			},
+			"clock": {
+				"embedded:RTC/PCF85063": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf85063/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
+		"pico/ws_rp2350_touch_3_5": {
+			"name": "Waveshare RP2350 Touch LCD 3.5",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/pico.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/QMI8658": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/qmi8658/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/Touch/FT6x36": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/ft6336/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			},
+			"clock": {
+				"embedded:RTC/PCF85063": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf85063/manifest.json",
 					"reference": "device.rtc"
 				}
 			}

@@ -69,11 +69,12 @@
 			}
 			if (former != null)
 				menu.append(`</optgroup>`);
+			menu.append(`<optgroup label="Developer Board Sensors">`);
 			for (let platformKey in platforms) {
 				const platform = platforms[platformKey];
-				menu.append(`<hr/>`);
 				const modules = platform.sensor;
 				if (modules) {
+					menu.append(`<hr/>`);
 					for (let moduleKey in modules) {
 						const key = platformKey + "#" + moduleKey;
 						const parts = moduleKey.split("/");

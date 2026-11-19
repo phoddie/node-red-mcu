@@ -29,10 +29,7 @@ class RpiDS18B20 extends Node {
 	#sensors = [];
 
 	onStart(config) {
-		super.onStart(config);
-		
-		if (config.topic)
-			throw new Error("topic unimplemented");
+		super.onStart(config);		// nodered2mcu rejects topic, which is unimplemented
 
 		this.#array = config.array;
 
@@ -47,7 +44,8 @@ class RpiDS18B20 extends Node {
 		}
 	}
 	onMessage(msg) {
-		if (msg.array ?? this.#array)
+		const array = msg.array ?? this.#array;		// msg.array overrides the node's setting
+		if (array)
 			msg.payload = [];
 
 		for (let i = 0, sensors = this.#sensors; i < sensors.length; i++) {
@@ -57,7 +55,7 @@ class RpiDS18B20 extends Node {
 					id: sensors[i].toString(),
 					temp
 				}
-				if (this.#array) {
+				if (array) {
 					msg.payload.push(sample);
 					if (msg.payload.length === sensors.length)
 						this.send(msg);

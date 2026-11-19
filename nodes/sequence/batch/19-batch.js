@@ -194,6 +194,8 @@ function BatchNode(n) {
 	RED.nodes.createNode(this,n);
 	const node = this;
 	let mode = n.mode || "count";
+	let eof = false;
+	node.honourParts = n.honourParts || false;
 
 	node.pending_count = 0;
 	if (mode === "count") {
@@ -214,9 +216,12 @@ function BatchNode(n) {
 				return;
 			}
 			let queue = node.pending;
+			if (node.honourParts && msg.hasOwnProperty("parts")) {
+				if (msg.parts.index + 1 === msg.parts.count) { eof = true; }
+			}
 			queue.push({msg, send, done});
 			node.pending_count++;
-			if (queue.length === count) {
+			if (queue.length === count || eof === true) {
 				send_msgs(node, queue, is_overlap);
 				for (let i = 0; i < queue.length-overlap; i++) {
 					queue[i].done();
@@ -224,6 +229,7 @@ function BatchNode(n) {
 				node.pending =
 					(overlap === 0) ? [] : queue.slice(-overlap);
 				node.pending_count = 0;
+				eof = false;
 			}
 			let max_msgs = max_kept_msgs_count(node);
 			if ((max_msgs > 0) && (node.pending_count > max_msgs)) {

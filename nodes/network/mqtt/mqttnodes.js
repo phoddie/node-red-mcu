@@ -40,18 +40,7 @@ class MQTTBrokerNode extends Node {
 	#tls;
 
 	onStart(config) {
-		super.onStart(config);
-		
-		if (config.closeTopic)
-			throw new Error("closeTopic unimplemented");
-		if (config.willTopic)
-			throw new Error("willTopic unimplemented");
-		if (config.sessionExpiry)
-			throw new Error("sessionExpiry unimplemented");
-		if (4 != config.protocolVersion)
-			throw new Error("expected protocolVersion 4");
-		if (!config.autoConnect)
-			throw new Error("expected autoConnect true");
+		super.onStart(config);		// nodered2mcu rejects options that are unimplemented (protocol version, auto-connect, close and will messages)
 
 		let port = config.port;
 		if (port)

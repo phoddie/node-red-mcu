@@ -59,6 +59,7 @@ function JoinNode(n) {
 	this.setter = n.setter;
 	this.getter = n.getter;
 	this.useparts = n.useparts;
+	this.countFromParts = n.countFromParts;		// manual mode with a blank count (nodered2mcu: n.count is a number)
 
 	this.build = n.build || "array";
 	this.accumulate = n.accumulate || "false";
@@ -71,10 +72,17 @@ function JoinNode(n) {
 	var node = this;
 	var inflight = {};
 
+	var setProperty = function(group, value) {		// RED.util.setMessageProperty(group.msg,group?.prop||"payload",value)
+		if (node.mode === "auto")		// the property named by msg.parts
+			RED.util.setMessageProperty(group.msg, group.prop || "payload", value);
+		else
+			node.setter(group.msg, value);
+	}
+
 	var completeSend = function(partId) {
 		var group = inflight[partId];
 		if (group.timeout) { clearTimeout(group.timeout); }
-		if ((node.accumulate !== true) || group.msg.hasOwnProperty("complete")) { delete inflight[partId]; }
+		if (node.mode === 'auto' || node.accumulate !== true || group.msg.hasOwnProperty("complete")) { delete inflight[partId]; }
 		if (group.type === 'array' && group.arrayLen > 1) {
 			var newArray = [];
 			group.payload.forEach(function(n) {
@@ -108,15 +116,13 @@ function JoinNode(n) {
 
 		if (group.type === 'string') {
 			var groupJoinChar = toText(group.joinChar);
-//			RED.util.setMessageProperty(group.msg,node.property,group.payload.join(groupJoinChar));
-			node.setter(group.msg,group.payload.join(groupJoinChar));
+			setProperty(group, group.payload.join(groupJoinChar));
 		}
 		else {
 			if (node.propertyType === 'full') {
 				group.msg = RED.util.cloneMessage(group.msg);
 			}
-//			RED.util.setMessageProperty(group.msg,node.property,group.payload);
-			node.setter(group.msg, group.payload);
+			setProperty(group, group.payload);
 		}
 		if (group.msg.hasOwnProperty('parts') && group.msg.parts.hasOwnProperty('parts')) {
 			group.msg.parts = group.msg.parts.parts;
@@ -187,14 +193,18 @@ function JoinNode(n) {
 				propertyKey = msg.parts.key;
 				arrayLen = msg.parts.len;
 				propertyIndex = msg.parts.index;
+				property = RED.util.getMessageProperty(msg,msg.parts.property||"payload");
 			}
 			else {
 				// Use the node configuration to identify all of the group information
 				payloadType = node.build;
 				targetCount = node.count;
 				joinChar = node.joiner;
-				if (n.count === "" && msg.hasOwnProperty('parts')) {
+				if (node.countFromParts && msg.hasOwnProperty('parts')) {
 					targetCount = msg.parts.count || 0;
+					if (msg.parts.hasOwnProperty('id')) {
+						partId = msg.parts.id;
+					}
 				}
 				if (node.build === 'object') {
 					propertyKey = RED.util.getMessageProperty(msg,node.key);
@@ -277,6 +287,7 @@ function JoinNode(n) {
 						inflight[partId].joinChar = joinChar;
 					}
 				}
+				if (node.mode === "auto") { inflight[partId].prop = msg.parts.property; }		// manual mode: node.setter
 				if (node.timer > 0) {
 					inflight[partId].timeout = setTimeout(function() {
 						completeSend(partId)

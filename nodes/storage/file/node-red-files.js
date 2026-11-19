@@ -175,7 +175,8 @@ class FileWrite extends Node {
 			file.position = file.length;
 
 			file.write(payload);
-			if (state.appendNewline && !isBuffer)
+			const last = ("string" === msg.parts?.type) && (msg.parts.count === msg.parts.index + 1);		// as 10-file.js: no newline after the last part of a string sequence
+			if (state.appendNewline && !isBuffer && !last)
 				file.write("\n");
 			file.close();
 			return msg;
@@ -208,18 +209,34 @@ class FileRead extends Node {
 			state.chunk = config.chunk;
 		if ("none" !== config.encoding)
 			state.encoding = config.encoding;
+		if (config.allProps)
+			state.allProps = true;
+		if (config.sendError)
+			state.sendError = true;
 	}
 	onMessage(msg, done) {
 		let state = this.#state;
-		const filename = state.filename ?? (state.getFilename ? state.getFilename.call(this, msg) : msg.filename);
+		let filename = state.filename ?? (state.getFilename ? state.getFilename.call(this, msg) : msg.filename);
+		if ((null !== filename) && (undefined !== filename) && ("string" !== typeof filename))
+			filename = filename.toString();
+		filename = (filename || "").replaceAll("\t", "").replaceAll("\r", "").replaceAll("\n", "");		// as 10-file.js
+		if (!filename) {
+			this.warn("No filename specified");
+			return void done();
+		}
+		msg.filename = filename;
+
+		const id = msg._msgid ?? RED.util.generateId();
+		const part = (payload, index, type, ch) => {		// as 10-file.js: each line or chunk is a new message
+			const m = state.allProps ? RED.util.cloneMessage(msg) : {topic: msg.topic, filename: msg.filename};
+			m.payload = payload;
+			m.parts = {index, ch, type, id};
+			return m;
+		};
 		let file;
 		try {
-			if (!filename)
-				return void done();
-
-			msg.filename = filename;
 			if (!SharedFile.exists(filename))
-				return void this.error("file not found: " + filename, msg);
+				throw new Error("file not found: " + filename);
 
 			file = new SharedFile(filename);
 			if ("" === state.format) {
@@ -232,21 +249,15 @@ class FileRead extends Node {
 					return void done();
 				}
 
-				msg.parts = {
-					index: 0,
-					ch: "",
-					id: RED.util.generateId()
-				};
-
-				msg.parts.type = "buffer";
-				msg.parts.count = Math.idiv(file.length + 511, 512);
-
-				Timer.repeat(id => {
-					msg.payload = new Uint8Array(file.read(Math.min(file.length - file.position, 512)));
-					this.send(msg);
-					msg.parts.index += 1;
-					if (file.length <= file.position) {
-						Timer.clear(id);
+				let index = 0;
+				Timer.repeat(timer => {
+					const m = part(new Uint8Array(file.read(Math.min(file.length - file.position, 512))), index++, "buffer", "");
+					const last = file.length <= file.position;
+					if (last)
+						m.parts.count = index;		// as 10-file.js: only the last chunk has the count
+					this.send(m);
+					if (last) {
+						Timer.clear(timer);
 						file.close();
 						done();
 					}
@@ -254,35 +265,27 @@ class FileRead extends Node {
 				return;
 			}
 			else if ("lines" === state.format) {
-				msg.parts = {
-					index: 0,
-					ch: "\n",
-					id: RED.util.generateId()
-				};
-
-				msg.parts.type = "string";
-
 				if (!file.length) {
-					msg.payload = "";
-					msg.parts.count = 1;
+					const m = part("", 0, "string", "\n");
+					m.parts.count = 1;
 					file.close();
 					done();
-					return msg;
+					return m;
 				}
 
-				let count = 256;
-				Timer.repeat(id => {
+				let count = 256, line = 0;
+				Timer.repeat(timer => {
 					if (file.position === file.length) {		// EOF is newline or empty file
-						msg.payload = "";
-						msg.parts.count = msg.parts.index + 1;
-						this.send(msg);
-						Timer.clear(id);
+						const m = part("", line, "string", "\n");
+						m.parts.count = line + 1;
+						this.send(m);
+						Timer.clear(timer);
 						file.close();
 						done();
 						return;
 					}
 					const data = new Uint8Array(file.read(count));
-					let index = data.indexOf(10);
+					let index = data.indexOf(10), last = false;
 					if (-1 === index) {
 						if (file.position !== file.length) {
 							file.position -= data.length;
@@ -290,16 +293,17 @@ class FileRead extends Node {
 							return;
 						}
 						index = data.length;	 // last line terminates at EOF
-						msg.parts.count = msg.parts.index + 1;
+						last = true;
 					}
 					else
 						file.position -= data.length - (index + 1);
 					count = 256;
-					msg.payload = String.fromArrayBuffer(data.buffer, 0, index);
-					this.send(msg);
-					msg.parts.index += 1;
-					if (undefined !== msg.parts.count) {
-						Timer.clear(id);
+					const m = part(String.fromArrayBuffer(data.buffer, 0, index), line++, "string", "\n");
+					if (last)
+						m.parts.count = line;
+					this.send(m);
+					if (last) {
+						Timer.clear(timer);
 						file.close();
 						done();
 					}
@@ -332,6 +336,12 @@ class FileRead extends Node {
 		catch (e) {
 			file?.close();
 			this.error(e, msg);
+			if (state.sendError) {		// as 10-file.js: also send the message, with the error and without the payload
+				const m = RED.util.cloneMessage(msg);
+				delete m.payload;
+				m.error = e;
+				this.send(m);
+			}
 			return;
 		}
 		

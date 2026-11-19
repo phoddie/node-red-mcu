@@ -21,13 +21,56 @@
 import {Node} from "nodered";
 import Mustache from "mustache";
 
-class Context extends Mustache.Context {
+function contextValue(context, name) {		// as 80-template.js parseContext: flow.key, flow[store].key, and a path within the value
+	let store;
+	if ("[" === name[0]) {
+		const end = name.indexOf("].");
+		if (end < 0)
+			return;
+		store = name.slice(1, end);
+		name = name.slice(end + 2);
+	}
+	else if ("." === name[0])
+		name = name.slice(1);
+	else
+		return;
+	let end = 0;
+	while ((end < name.length) && ("." !== name[end]) && ("[" !== name[end]))
+		end++;
+	let value = context.get(name.slice(0, end), store);
+	while (end < name.length) {		// as the context get of Node-RED: .name, [index], ["name"]
+		let key;
+		if ("." === name[end]) {
+			let next = end + 1;
+			while ((next < name.length) && ("." !== name[next]) && ("[" !== name[next]))
+				next++;
+			key = name.slice(end + 1, next);
+			end = next;
+		}
+		else {
+			const close = name.indexOf("]", end);
+			if (close < 0)
+				return;
+			key = name.slice(end + 1, close);
+			if (('"' === key[0]) || ("'" === key[0]))
+				key = key.slice(1, -1);
+			end = close + 1;
+		}
+		value = value[key];
+	}
+	return value;
+}
+
+class Context extends Mustache.Context {		// NodeContext of 80-template.js
 	#node;
 	#escape;
-	constructor(msg, node, escape) {
-		super(msg);
+	constructor(view, node, escape, parent) {
+		super(view, parent);
 		this.#node = node;
 		this.#escape = escape;
+	}
+	push(view) {		// as 80-template.js: sections keep env, flow, and global, without escaping
+		return new Context(view, this.#node, false, this);
 	}
 	lookup(name) {
 		const result = super.lookup(name);
@@ -39,10 +82,10 @@ class Context extends Mustache.Context {
 
 		if (name.startsWith("env."))
 			return this.#node.getSetting(name.slice(4));
-		if (name.startsWith("flow."))
-			return this.#node.flow.get(name.slice(5));
-		if (name.startsWith("global."))
-			return globalContext.get(name.slice(7));
+		if (name.startsWith("flow"))
+			return contextValue(this.#node.flow, name.slice(4));
+		if (name.startsWith("global"))
+			return contextValue(globalContext, name.slice(6));
 	}
 }
 

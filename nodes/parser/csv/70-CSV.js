@@ -84,7 +84,7 @@ function CSVNode(n) {
 					if (!(notemplate && (msg.hasOwnProperty("parts") && msg.parts.hasOwnProperty("index") && msg.parts.index > 0))) {
 						template = clean(node.template);
 					}
-					let ou = "";
+					const ou = [];
 					if (!Array.isArray(msg.payload)) { msg.payload = [ msg.payload ]; }
 					if (node.hdrout !== "none" && node.hdrSent === false) {
 						if ((template.length === 1) && (template[0] === '')) {
@@ -95,7 +95,7 @@ function CSVNode(n) {
 								template = Object.keys(msg.payload[0]);
 							}
 						}
-						ou += template.map(v => v.indexOf(node.sep)!==-1 ? '"'+v+'"' : v).join(node.sep) + node.ret;
+						ou.push(template.map(v => v.indexOf(node.sep)!==-1 ? '"'+v+'"' : v).join(node.sep));
 						if (node.hdrout === "once") { node.hdrSent = true; }
 					}
 					for (let s = 0; s < msg.payload.length; s++) {
@@ -114,7 +114,7 @@ function CSVNode(n) {
                                         msg.payload[s][t] = node.quo + msg.payload[s][t].toString() + node.quo;
 								}
 							}
-							ou += msg.payload[s].join(node.sep) + node.ret;
+							ou.push(msg.payload[s].join(node.sep));
 						}
 						else {
 							if ((template.length === 1) && (template[0] === '') && (msg.hasOwnProperty("columns"))) {
@@ -126,6 +126,7 @@ function CSVNode(n) {
 									node.warn(RED._("csv.errors.obj_csv"));
 									tmpwarn = false;
 								}
+								const row = [];
 								for (let p in msg.payload[0]) {
 									/* istanbul ignore else */
 									if (msg.payload[s].hasOwnProperty(p)) {
@@ -139,21 +140,22 @@ function CSVNode(n) {
 											}
 											if (q.indexOf(node.quo) !== -1) { // add double quotes if any quotes
 												q = q.replace(/"/g, '""');
-												ou += node.quo + q + node.quo + node.sep;
+												row.push(node.quo + q + node.quo);
 											}
 											else if (q.indexOf(node.sep) !== -1 || p.indexOf("\n") !== -1) { // add quotes if any "commas" or "\n"
-												ou += node.quo + q + node.quo + node.sep;
+												row.push(node.quo + q + node.quo);
 											}
-											else { ou += q + node.sep; } // otherwise just add
+											else { row.push(q); } // otherwise just add
 										}
 									}
 								}
-								ou = ou.slice(0,-1) + node.ret;
+								ou.push(row.join(node.sep)); // add separator
 							}
 							else {
+								const row = [];
 								for (let t=0; t < template.length; t++) {
 									if (template[t] === '') {
-										ou += node.sep;
+										row.push('');
 									}
 									else {
 //										var p = RED.util.getMessageProperty(msg,"payload["+s+"]['"+template[t]+"']");
@@ -165,19 +167,20 @@ function CSVNode(n) {
 										p = RED.util.ensureString(p);
 										if (p.indexOf(node.quo) !== -1) { // add double quotes if any quotes
 											p = p.replace(/"/g, '""');
-											ou += node.quo + p + node.quo + node.sep;
+											row.push(node.quo + p + node.quo);
 										}
 										else if (p.indexOf(node.sep) !== -1 || p.indexOf("\n") !== -1) { // add quotes if any "commas" or "\n"
-											ou += node.quo + p + node.quo + node.sep;
+											row.push(node.quo + p + node.quo);
 										}
-										else { ou += p + node.sep; } // otherwise just add
+										else { row.push(p); } // otherwise just add
 									}
 								}
-								ou = ou.slice(0,-1) + node.ret; // remove final "comma" and add "newline"
+								ou.push(row.join(node.sep)); // add separator
 							}
 						}
 					}
-					msg.payload = ou;
+					// join lines, don't forget to add the last new line
+					msg.payload = ou.join(node.ret) + node.ret;
 					msg.columns = template.map(v => v.indexOf(',')!==-1 ? '"'+v+'"' : v).join(',');
 					if (msg.payload !== '') { send(msg); }
 					done();
@@ -197,8 +200,10 @@ function CSVNode(n) {
 					let linecount = 0;
 					let tmp = "";
 					let has_parts = msg.hasOwnProperty("parts");
+					// Array/object sequences contain independent CSV payloads, not split CSV rows.
+					let has_csv_parts = has_parts && msg.parts.type !== "array" && msg.parts.type !== "object";
 					let reg = /^[-]?(?!E)(?!0\d)\d*\.?\d*(E-?\+?)?\d+$/i;
-					if (msg.hasOwnProperty("parts")) {
+					if (has_parts && (node.multi === "one" || has_csv_parts)) {
 						linecount = msg.parts.index;
 						if (msg.parts.index > node.skip) { first = false; }
 						if (msg.parts.hasOwnProperty("count") && (msg.parts.index+1 >= msg.parts.count)) { last = true; }
@@ -235,7 +240,9 @@ function CSVNode(n) {
 								if (!node.goodtmpl) { template[j] = "col"+(j+1); }
 								if ( template[j] && (template[j] !== "") ) {
 									// if no value between separators ('1,,"3"...') or if the line beings with separator (',1,"2"...') treat value as null
-									if (line[i-1] === node.sep || line[i-1].includes('\n','\r')) k[j] = null;
+									if (i === 0 || line[i-1] === node.sep || line[i-1] === '\n' || line[i-1] === '\r') {
+										k[j] = null;
+									}
 									if ( (k[j] !== null && node.parsestrings === true) && reg.test(k[j].trim()) ) { k[j] = parseFloat(k[j].trim()); }
 									if (node.include_null_values && k[j] === null) o[template[j]] = k[j];
 									if (node.include_empty_strings && k[j] === "") o[template[j]] = k[j];
@@ -288,10 +295,8 @@ function CSVNode(n) {
 
 					if (node.multi !== "one") {
 						msg.payload = a;
-						if (has_parts && nocr <= 1) {
-							if (JSON.stringify(o) !== "{}") {
-								node.store.push(o);
-							}
+						if (has_csv_parts && nocr <= 1) {
+							node.store.push(...a);
 							if (msg.parts.index + 1 === msg.parts.count) {
 								msg.payload = node.store;
 								msg.columns = template.map(v => v.indexOf(',')!==-1 ? '"'+v+'"' : v).filter(v => v).join(',');

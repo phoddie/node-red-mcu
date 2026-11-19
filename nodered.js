@@ -875,20 +875,46 @@ class ChangeNode extends Node {
 
 		Object.defineProperty(this, "onMessage", {value: config.onMessage});
 	}
-	change(current, fromValue, fromType, toValue) {		// based on 15-change.js
+	change(current, fromValue, fromType, toValue, toBool) {		// as 15-change.js. Returns current when there is no match
+		let fromRE;
+		if (("msg" === fromType) || ("flow" === fromType) || ("global" === fromType)) {		// as getFromValueType: the type of the value
+			if (("number" === typeof fromValue) || (fromValue instanceof Number))
+				fromType = "num";
+			else if ("boolean" === typeof fromValue)
+				fromType = "bool";
+			else if (fromValue instanceof RegExp)
+				fromRE = fromValue;
+			else if ("string" === typeof fromValue)
+				fromRE = fromValue;		// replaced as text
+			else
+				throw new Error(`Invalid 'from' property: unsupported type: ${typeof fromValue}`);
+			if (fromRE !== undefined)
+				fromType = ("string" === typeof fromRE) ? "str" : "re";
+		}
+		else
+			fromRE = fromValue;		// a RegExp, or text for the other types
+
 		const type = typeof current;
 		if ("string" === type) {
-			if (((fromType === "num") || (fromType === "bool") || (fromType === "str")) &&
-				(current === fromValue.toString()))		// fromValue.toString because nodered2mcu converts to number or boolean 
+			if ((("num" === fromType) || ("bool" === fromType) || ("str" === fromType)) && (current === fromValue))		// exact match
 				return toValue;
-			return ("re" === fromType) ? current.replace(fromValue, toValue) : current.replaceAll(fromValue, toValue);
+			let result;
+			if (fromRE instanceof RegExp)
+				result = current.replace(fromRE, toValue);
+			else if (undefined === fromRE)
+				result = current.replace(undefined, toValue);		// as 15-change.js: a number or boolean from msg, flow, or global has no RegExp
+			else
+				result = current.replaceAll(fromRE, toValue);
+			if (toBool && (result === ("" + toValue)))		// a "true" or "false" result with a boolean target is boolean
+				result = toValue;
+			return result;
 		}
-		else if ((fromType === "num") && (("number" === type) || (current instanceof Number))) {
+		if ((fromType === "num") && (("number" === type) || (current instanceof Number))) {
 			if (current == Number(fromValue))
 				return toValue;
 		}
 		else if (("boolean" === type) && (fromType === "bool")) {
-			if (current === fromValue)
+			if (current.toString() === fromValue)
 				return toValue;
 		}
 		return current;
@@ -1016,61 +1042,95 @@ class RangeNode extends Node {
 	}
 }
 
-class FilterNode extends Node {
-	#topic;
-	#property;
-//	#inout;
-	#ignoreFirst;
-	#last;
+class FilterNode extends Node {		// rbe.js, with configuration resolved by nodered2mcu
+	#func;
+	#gap;
+	#pc;
+	#g;
+	#start;
+	#inout;
+	#septopics;
+	#getProperty;
+	#getTopic;
+	#previous = Object.create(null);
 
 	onStart(config) {
 		super.onStart(config);
 
-		if (("rbe" !== config.func) && ("rbei" !== config.func))
-			throw new Error("unimplemented filter func");
-
-		this.#ignoreFirst = "rbei" === config.func;
-//		this.#inout = config.inout;
-		this.#property = config.property;
-		this.#topic = config.septopics ? config.topi : undefined;
+		this.#func = config.func;
+		this.#gap = config.gap;
+		this.#pc = config.pc;
+		this.#g = config.g;
+		this.#start = config.start;
+		this.#inout = config.inout;
+		this.#septopics = config.septopics;
+		this.#getProperty = config.getProperty;
+		this.#getTopic = config.getTopic;
 	}
 	onMessage(msg) {
-		if (msg.reset) {
-			if (msg.topic) {
-				if (this.#topic)
-					this.#last?.delete(msg.topic);
+		let topic;
+		try {
+			topic = this.#getTopic(msg);
+		}
+		catch {
 			}
+		if (msg.hasOwnProperty("reset")) {
+			if (this.#septopics && topic && ("string" === typeof topic))
+				delete this.#previous[msg.topic];		// as rbe.js: msg.topic, whatever the topic property
 			else
-				this.#last = undefined;
+				this.#previous = Object.create(null);
+		}
+		let value;
+		try {
+			value = this.#getProperty(msg);
+		}
+		catch {
+		}
+		if (undefined === value)
+			return;		// ignore msg with no property
+
+		const previous = this.#previous, func = this.#func;
+		const t = (this.#septopics && topic) || "_no_topic";
+		if (("rbe" === func) || ("rbei" === func)) {
+			const doSend = ("rbei" !== func) || (t in previous);
+			if ("object" === typeof value) {
+				if (!deepEqual(value, previous[t], {strict: true})) {
+					previous[t] = RED.util.cloneMessage(value);
+					if (doSend)
+						return msg;
+				}
+			}
+			else if (value !== previous[t]) {
+				previous[t] = value;
+				if (doSend)
+					return msg;
+		}
 			return;
 		}
 
-		let value = msg[this.#property], last, ignoreFirst, topic;
-		if (this.#topic) { 
-			this.#last ??= new Map;
-			topic = msg[this.#topic] || "_no_topic";
-			last = this.#last.get(topic);
-		}
-		else
-			last = this.#last;
-		if (undefined === last)
-			ignoreFirst = this.#ignoreFirst;
-
-		if (("object" === typeof value) && ("object" === typeof last)) {
-			if (deepEqual(value, last, {strict: true}))
-				msg = undefined;
-		}
-		else if (value === last)
-			msg = undefined;
-
-		if (topic) 
-			this.#last.set(topic, value);
-		else
-			this.#last = value;
-
-		if (ignoreFirst)
-			return;
-
+		const n = parseFloat(value);
+		if (isNaN(n))
+			return void this.warn("no number found in payload");
+		if ((undefined === previous[t]) && (("narrowband" === func) || ("narrowbandEq" === func)))
+			previous[t] = ("" === this.#start) ? n : this.#start;
+		const gap = this.#pc ? (Math.abs(previous[t] * this.#g / 100) || 0) : this.#gap;
+		if ((undefined === previous[t]) && ("narrowbandEq" === func))
+			previous[t] = n;
+		if (undefined === previous[t])
+			previous[t] = n - gap - 1;
+		const difference = Math.abs(n - previous[t]);
+		let send = false;
+		if (difference === gap)
+			send = ("deadbandEq" === func) || ("narrowband" === func);
+		else if (difference > gap)
+			send = ("deadband" === func) || ("deadbandEq" === func);
+		else if (difference < gap)
+			send = ("narrowband" === func) || ("narrowbandEq" === func);
+		if (send && ("out" === this.#inout))
+			previous[t] = n;
+		if ("in" === this.#inout)
+			previous[t] = n;
+		if (send)
 		return msg;
 	}
 

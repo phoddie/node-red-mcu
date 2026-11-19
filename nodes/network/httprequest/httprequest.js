@@ -21,7 +21,6 @@
 import {Node} from "nodered";
 import fetch from "fetch";
 import {Headers} from "fetch";
-import {URLSearchParams} from "url";
 import Mustache from "mustache";
 
 const responseMarker = "x-node-red-request-node";
@@ -34,21 +33,43 @@ function hashHeaders(headers) {		// x-node-red-request-node: identifies unmodifi
 	return (h >>> 0).toString(16).padStart(8, "0");
 }
 
+function stringifyPrimitive(value) {
+	switch (typeof value) {
+		case "string": return value;
+		case "number": return Number.isFinite(value) ? String(value) : "";
+		case "bigint": return String(value);
+		case "boolean": return value ? "true" : "false";
+	}
+	return "";
+}
+function stringifyQuery(object) {		// as Node.js querystring.stringify, which Node-RED uses
+	const parts = [];
+	for (const key of Object.keys(object)) {
+		const value = object[key], name = encodeURIComponent(key) + "=";
+		if (Array.isArray(value)) {
+			for (const item of value)
+				parts.push(name + encodeURIComponent(stringifyPrimitive(item)));
+		}
+		else
+			parts.push(name + encodeURIComponent(stringifyPrimitive(value)));
+	}
+	return parts.join("&");
+}
+
 class HTTPRequestNode extends Node {
 	#options;
 	#format; 
-	#paytoqs;
+	#paytoqs;		// "query", "body", or undefined (ignore payload of GET)
 	#persist;
 	#senderr;
+	#headers;		// function that applies the headers configured in the node
 
 	onStart(config) {
-		super.onStart(config);
-
-		if (config.proxy || config.authType /* || config.senderr */)
-			throw new Error("unimplemented");
+		super.onStart(config);		// nodered2mcu rejects options that are unimplemented (proxy, authentication)
 
 		this.#format = config.ret;
 		this.#paytoqs = config.paytoqs;
+		this.#headers = config.headers;
 		this.#persist = config.persist;
 		this.#senderr = config.senderr;
 		this.#options = {
@@ -87,35 +108,52 @@ class HTTPRequestNode extends Node {
 		}
 		for (let name in msg.headers)
 			headers.set(name, msg.headers[name]);
-//		let body = ("ignore" === this.#paytoqs) ? undefined : msg.payload;		//@@ what does paytoqs do?? 
-		let body = msg.payload;
+		this.#headers?.(msg, (name, value) => {		// headers configured in the node take precedence; an empty value removes the header
+			if (value)
+				headers.set(name, String(value));
+			else
+				headers.delete(name);
+		});
 		let url = msg.url;
 		if (this.#options.url) {
 			url = this.#options.url;
 			if (url.indexOf("{{") >= 0)
 				url = Mustache.render(url, msg)
 		}
+		const method = this.#options.method ?? msg.method?.toUpperCase() ?? "GET";
 		const options = {
-			method: this.#options.method ?? msg.method?.toUpperCase() ?? "GET",	
+			method,
 			headers
 		}
-		if (undefined !== body) {
-			if ("object" === typeof body) {
-				if (!(body instanceof ArrayBuffer) && !ArrayBuffer.isView(body)) {		// binary sent as is
-					if ("query" === this.#paytoqs) {
-						url += (url.indexOf("?") < 0) ? "?" : "&";
-						url += (new URLSearchParams(Object.entries(body))).toString(); 
-					}
+		const payload = msg.payload;		// as 21-httprequest.js: a body for methods other than GET and HEAD, and for GET only as configured
+		if (undefined !== payload) {
+			const binary = (payload instanceof ArrayBuffer) || ArrayBuffer.isView(payload);		// sent as is
+			if (("GET" !== method) && ("HEAD" !== method)) {
+				if (("string" === typeof payload) || binary)
+					options.body = payload;
+				else if ("number" === typeof payload)
+					options.body = payload + "";
+				else {
+					const type = headers.get("content-type");
+					if (("multipart/form-data" === type) && ("object" === typeof payload))
+						return void this.error("multipart/form-data unimplemented", msg);
+					if ("application/x-www-form-urlencoded" === type)
+						options.body = stringifyQuery(payload);
 					else {
-						body = JSON.stringify(body);
-						headers.set("content-type", "application/json");
+						options.body = JSON.stringify(payload);
+						if (!headers.has("content-type"))
+							headers.set("content-type", "application/json");
 					}
 				}
 			}
-			else
-				body = body.toString();
-
-			options.body = body;
+			else if (("GET" === method) && ("query" === this.#paytoqs)) {
+				if (("object" !== typeof payload) || (null === payload))
+					return void this.error("Invalid payload", msg);
+				url += (url.indexOf("?") < 0) ? "?" : (url.endsWith("?") ? "" : "&");
+				url += stringifyQuery(payload);
+			}
+			else if (("GET" === method) && ("body" === this.#paytoqs))		// fetch does not send a body with GET (nodered2mcu rejects it when the node sets the method)
+				return void this.error("GET request body unimplemented", msg);
 		}
 
 		if (!url.startsWith("http:") && !url.startsWith("https:"))

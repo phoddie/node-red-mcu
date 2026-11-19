@@ -57,10 +57,7 @@ class SharedUDP {
 
 class UDPIn extends Node {
 	onStart(config) {
-		super.onStart(config);
-		
-		if (("udp4" !== config.ipv) || config.iface || ("false" !== config.multicast))
-			throw new Error("unsupported");
+		super.onStart(config);		// nodered2mcu rejects options that are unimplemented (IPv6, interface, multicast, broadcast)
 		
 		const datatype = config.datatype;
 		SharedUDP.add(parseInt(config.port), buffer => {
@@ -93,10 +90,7 @@ class UDPOut extends Node {
 	#base64;
 
 	onStart(config) {
-		super.onStart(config);
-
-		if (("udp4" !== config.ipv) || config.iface || ("false" !== config.multicast))
-			throw new Error("unsupported");
+		super.onStart(config);		// nodered2mcu rejects options that are unimplemented (IPv6, interface, multicast, broadcast)
 
 		this.#ip = config.addr;
 		this.#port = Number(config.port);

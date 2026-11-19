@@ -15,7 +15,7 @@
  **/
 
 /*
-	Modified for Node-RED MCU to minimize RAM use
+	From Node-RED 5.0.9. Modified for Node-RED MCU to minimize RAM use
 
 		- move DelayNode and maxKeptMsgsCount to top level
 		- declare MILLIS_TO_NANOS and SECONDS_TO_NANOS using const
@@ -47,6 +47,7 @@ function DelayNode(n) {
 	this.timeoutUnits = n.timeoutUnits;
 	this.randomUnits = n.randomUnits;
 	this.rateUnits = n.rateUnits;
+	this.burst = n.rate;
 
 	if (n.timeoutUnits === "milliseconds") {
 		this.timeout = n.timeout;
@@ -62,12 +63,16 @@ function DelayNode(n) {
 
 	if (n.rateUnits === "minute") {
 		this.rate = (60 * 1000)/n.rate;
+		this.timer = n.nbRateUnits * (60 * 1000);
 	} else if (n.rateUnits === "hour") {
 		this.rate = (60 * 60 * 1000)/n.rate;
+		this.timer = n.nbRateUnits * (60 * 60 * 1000);
 	} else if (n.rateUnits === "day") {
 		this.rate = (24 * 60 * 60 * 1000)/n.rate;
+		this.timer = n.nbRateUnits * (24 * 60 * 60 * 1000);
 	} else {  // Default to seconds
 		this.rate = 1000/n.rate;
+		this.timer = n.nbRateUnits * 1000;
 	}
 
 	this.rate *= (n.nbRateUnits > 0 ? n.nbRateUnits : 1);
@@ -164,7 +169,8 @@ function DelayNode(n) {
 	if (node.pauseType === "delay") {
 		node.on("input", function(msg, send, done) {
 			var id = ourTimeout(function() {
-				node.idList.splice(node.idList.indexOf(id),1);
+				var idx = node.idList.indexOf(id);
+				if (idx !== -1) { node.idList.splice(idx, 1); }
 				if (node.timeout > 1000) {
 					node.status({fill:"blue",shape:"dot",text:node.idList.length});
 				}
@@ -189,7 +195,8 @@ function DelayNode(n) {
 			}
 			if (delayvar < 0) { delayvar = 0; }
 			var id = ourTimeout(function() {
-				node.idList.splice(node.idList.indexOf(id),1);
+				var idx = node.idList.indexOf(id);
+				if (idx !== -1) { node.idList.splice(idx, 1); }
 				if (node.idList.length === 0) { node.status({}); }
 				send(msg);
 				if (delayvar >= 0) {
@@ -197,7 +204,8 @@ function DelayNode(n) {
 				}
 				done();
 			}, delayvar, () => done());
-			node.idList.push(id);
+			if (Object.keys(msg).length === 2 && msg.hasOwnProperty("flush")) { id.clear(); }
+			else { node.idList.push(id); }
 			if (msg.hasOwnProperty("reset")) { clearDelayList(true); }
 			if (msg.hasOwnProperty("flush")) { flushDelayList(msg.flush); done(); }
 			if (delayvar >= 0) {
@@ -206,11 +214,13 @@ function DelayNode(n) {
 		});
 		node.on("close", function() { clearDelayList(); });
 	}
+
 	else if (node.pauseType === "random") {
 		node.on("input", function(msg, send, done) {
 			var wait = node.randomFirst + (node.diff * Math.random());
 			var id = ourTimeout(function() {
-				node.idList.splice(node.idList.indexOf(id),1);
+				var idx = node.idList.indexOf(id);
+				if (idx !== -1) { node.idList.splice(idx, 1); }
 				send(msg);
 				if (node.timeout >= 1000) {
 					node.status({fill:"blue",shape:"dot",text:node.idList.length});
@@ -231,34 +241,20 @@ function DelayNode(n) {
 	// The rate limit/queue type modes
 	else if (node.pauseType === "rate") {
 		node.on("input", function(msg, send, done) {
-			if (msg.hasOwnProperty("reset")) {
-				if (node.intervalID !== -1 ) {
-					clearInterval(node.intervalID);
-					node.intervalID = -1;
-				}
-				delete node.lastSent;
-				node.buffer = [];
-				node.rate = node.fixedrate;
-				node.status({fill:"blue",shape:"ring",text:0});
-				done();
-				return;
-			}
-
 			if (!node.drop) {
 				var m = RED.util.cloneMessage(msg);
 				delete m.flush;
-				delete m.lifo;
 				if (Object.keys(m).length > 1) {
 					if (node.intervalID !== -1) {
-						if (node.allowrate && msg.hasOwnProperty("rate") && !isNaN(parseFloat(msg.rate)) && node.rate !== msg.rate) {
-							node.rate = msg.rate;
+						if (node.allowrate && m.hasOwnProperty("rate") && !isNaN(parseFloat(m.rate)) && node.rate !== m.rate) {
+							node.rate = m.rate;
 							clearInterval(node.intervalID);
 							node.intervalID = setInterval(sendMsgFromBuffer, node.rate);
 						}
 						var max_msgs = maxKeptMsgsCount(node);
 						if ((max_msgs > 0) && (node.buffer.length >= max_msgs)) {
 							node.buffer = [];
-							node.error(RED._("delay.errors.too-many"), msg);
+							node.error(RED._("delay.errors.too-many"), m);
 						} else if (msg.toFront === true) {
 							node.buffer.unshift({msg: m, send: send, done: done});
 							node.reportDepth();
@@ -268,10 +264,16 @@ function DelayNode(n) {
 						}
 					}
 					else {
-						if (node.allowrate && msg.hasOwnProperty("rate") && !isNaN(parseFloat(msg.rate))) {
-							node.rate = msg.rate;
+						if (node.allowrate && m.hasOwnProperty("rate") && !isNaN(parseFloat(m.rate))) {
+							node.rate = m.rate;
 						}
-						send(m);
+						if (msg.hasOwnProperty("reset")) {
+							if (msg.hasOwnProperty("flush")) {
+								node.buffer.push({msg: m, send: send, done: done});
+							}
+						}
+						else { send(m); }
+
 						node.reportDepth();
 						node.intervalID = setInterval(sendMsgFromBuffer, node.rate);
 						done();
@@ -280,61 +282,63 @@ function DelayNode(n) {
 				if (msg.hasOwnProperty("flush")) {
 					var len = node.buffer.length;
 					if (typeof(msg.flush) == 'number') { len = Math.min(Math.floor(msg.flush),len); }
-					while (len > 0) {
-						const msgInfo = node.buffer.shift();
-						if (Object.keys(msgInfo.msg).length > 1) {
-							node.send(msgInfo.msg);
-							msgInfo.done();
-						}
-						len = len - 1;
-					}
-					if (node.buffer.length === 0) {
+					if (len === 0) {
 						clearInterval(node.intervalID);
 						node.intervalID = -1;
+					}
+					else {
+						while (len > 0) {
+							const msgInfo = node.buffer.shift();
+							delete msgInfo.msg.flush;
+							delete msgInfo.msg.reset;
+							if (Object.keys(msgInfo.msg).length > 1) {
+								node.send(msgInfo.msg);
+								msgInfo.done();
+							}
+							len = len - 1;
+						}
+						clearInterval(node.intervalID);
+						node.intervalID = setInterval(sendMsgFromBuffer, node.rate);
 					}
 					node.status({fill:"blue",shape:"dot",text:node.buffer.length});
 					done();
 				}
 			}
-			else {
-				if (maxKeptMsgsCount(node) > 0) {
-					if (node.intervalID === -1) {
-						node.send(msg);
-						node.intervalID = setInterval(sendMsgFromBuffer, node.rate);
-					} else {
-						if (node.allowrate && msg.hasOwnProperty("rate") && !isNaN(parseFloat(msg.rate)) && node.rate !== msg.rate) {
-							node.rate = msg.rate;
-							clearInterval(node.intervalID);
-							node.intervalID = setInterval(sendMsgFromBuffer, node.rate);
-						}
-						if (node.buffer.length < _maxKeptMsgsCount) {
-							var m = RED.util.cloneMessage(msg);
-							node.buffer.push({msg: m, send: send, done: done});
-						} else {
-							node.trace("dropped due to buffer overflow. msg._msgid = " + msg._msgid);
-							node.droppedMsgs++;
-						}
-					}
-				} else {
-					if (node.allowrate && msg.hasOwnProperty("rate") && !isNaN(parseFloat(msg.rate))) {
-						node.rate = msg.rate;
-					}
-					var timeSinceLast;
-					if (node.lastSent) {
-						timeSinceLast = process.hrtime(node.lastSent);
-					}
-					if (!node.lastSent) { // ensuring that we always send the first message
-						node.lastSent = process.hrtime();
-						send(msg);
-					}
-					else if ( ( (timeSinceLast[0] * SECONDS_TO_NANOS) + timeSinceLast[1] ) > (node.rate * MILLIS_TO_NANOS) ) {
-						node.lastSent = process.hrtime();
-						send(msg);
-					} else if (node.outputs === 2) {
-						send([null,msg])
-					}
+			else if (!msg.hasOwnProperty("reset")) {
+				if (node.allowrate && msg.hasOwnProperty("rate") && !isNaN(parseFloat(msg.rate))) {
+					node.rate = msg.rate;
+				}
+				var timeSinceLast;
+				if (node.lastSent) {
+					timeSinceLast = process.hrtime(node.lastSent);
+				}
+				if (!node.lastSent) { // ensuring that we always send the first message
+					node.lastSent = process.hrtime();
+					send(msg);
+				}
+				else if ( ( (timeSinceLast[0] * SECONDS_TO_NANOS) + timeSinceLast[1] ) > (node.rate * MILLIS_TO_NANOS) ) {
+					node.lastSent = process.hrtime();
+					send(msg);
+				}
+				else if (node.outputs === 2) {
+					send([null,msg])
 				}
 				done();
+			}
+
+			if (msg.hasOwnProperty("reset")) {
+				if (msg.flush === undefined) {
+					if (node.intervalID !== -1 ) {
+						clearInterval(node.intervalID);
+						node.intervalID = -1;
+					}
+					delete node.lastSent;
+				}
+				node.buffer = [];
+				node.rate = node.fixedrate;
+				node.status({fill:"blue",shape:"ring",text:0});
+				done();
+				return;
 			}
 		});
 		node.on("close", function() {
@@ -342,6 +346,42 @@ function DelayNode(n) {
 			clearTimeout(node.busy);
 			node.buffer.forEach((msgInfo) => msgInfo.done());
 			node.buffer = [];
+			node.status({});
+		});
+	}
+
+	// Handle the burst mode
+	else if (node.pauseType === "burst") {
+		node.timers = [];
+		node.inflight = 0;
+		node.status({ fill: "green", shape: "ring", text: "" })
+		node.on("input", function(msg, send, done) {
+			if (msg.hasOwnProperty("reset")) {
+				node.timers.forEach((t) => clearTimeout(t));
+				node.timers = [];
+				node.inflight = 0;
+				node.status({ fill: "green", shape: "ring", text: "" });
+				done();
+				return;
+			}
+			if (node.inflight < node.burst) {
+				node.inflight += 1;
+				send(msg);
+				node.timers[node.inflight-1] = setTimeout(() => {
+					if (node.inflight == node.burst) {
+						node.status({ fill: "green", shape: "ring", text: "" });
+					}
+					node.inflight -= 1;
+				}, node.timer);
+			}
+			else {
+				if (node.outputs === 2) { send([null,msg]); }
+				node.status({ fill: "red", shape: "dot", text: "" });
+			}
+			done();
+		});
+		node.on("close", function() {
+			node.timers.forEach((t) => clearTimeout(t));
 			node.status({});
 		});
 	}
@@ -388,6 +428,22 @@ function DelayNode(n) {
 				node.buffer.push({msg, send, done}); // if not add to end of queue
 				node.reportDepth();
 			}
+			if (msg.hasOwnProperty("flush")) {
+				var len = node.buffer.length;
+				if (typeof(msg.flush) == 'number') { len = Math.min(Math.floor(msg.flush,len)); }
+				while (len > 0) {
+					const msgInfo = node.buffer.shift();
+					delete msgInfo.msg.flush;
+					delete msgInfo.msg.reset;
+					if (Object.keys(msgInfo.msg).length > 2) {
+						node.send(msgInfo.msg);
+						msgInfo.done();
+					}
+					len = len - 1;
+				}
+				node.status({});
+				done();
+			}
 			if (msg.hasOwnProperty("reset")) {
 				while (node.buffer.length > 0) {
 					const msgInfo = node.buffer.shift();
@@ -396,21 +452,6 @@ function DelayNode(n) {
 				node.buffer = [];
 				node.rate = node.fixedrate;
 				node.status({text:"reset"});
-				done();
-			}
-			if (msg.hasOwnProperty("flush")) {
-				var len = node.buffer.length;
-				if (typeof(msg.flush) == 'number') { len = Math.min(Math.floor(msg.flush,len)); }
-				while (len > 0) {
-					const msgInfo = node.buffer.shift();
-					delete msgInfo.msg.flush;
-					if (Object.keys(msgInfo.msg).length > 2) {
-						node.send(msgInfo.msg);
-						msgInfo.done();
-					}
-					len = len - 1;
-				}
-				node.status({});
 				done();
 			}
 		});

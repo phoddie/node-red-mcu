@@ -1,8 +1,10 @@
 {
 	"modules": {
-		"csv": "./70-CSV"
+		"csv": "./70-CSV",
+		"csv-rfc": "./csv-rfc"
 	},
 	"preload": [
-		"csv"
+		"csv",
+		"csv-rfc"
 	]
 }

@@ -26,8 +26,12 @@ import URL from "url";
 // curl http://127.0.0.1/ota -X PUT -H "Content-Type: application/octet-stream" --data-binary '@xs_esp32.bin'
 
 class OTAUpdateNode extends Node {
-	#client;
-	#ota;
+	#client;		// HTTP client of the pull in progress
+	#push;			// HTTP connection of the push in progress
+	#ota;			// update in progress
+	#mode;			// its mode: "a" (append) or "w" (random access)
+	#messages;		// it is from messages
+	#http;			// HTTP pull and push are enabled
 
 	onStart(config) {
 		super.onStart(config);
@@ -35,7 +39,8 @@ class OTAUpdateNode extends Node {
 		if (!device.update)
 			return void this.status({fill: "red", shape: "ring", text: "OTA not supported"});
 
-		if (config.path) {
+		this.#http = false !== config.http;
+		if (this.#http && config.path) {
 			if (!Modules.has("httpserver"))
 				return void this.status({fill: "red", shape: "ring", text: "no httpserver!"});
 
@@ -45,15 +50,12 @@ class OTAUpdateNode extends Node {
 	}
 	onMessage(msg, done) {
 		if (!msg.url)
-			return void done();
+			return void this.#message(msg, done);
 
-		if (this.#client) {		// OTA in progress: cancel and start new request
-		//@ make this work for PUSH requests too
-			this.#ota?.close();
-			this.#ota?.partition?.close();
-			this.#client.close();
-			this.#ota = this.#client = undefined;
-		}
+		if (!this.#http || !device.network?.http?.client)
+			return void done("HTTP not available");
+
+		this.cancel();		// OTA in progress: cancel and start new request
 
 		const url = new URL(msg.url);
 		if ("http:" !== url.protocol)
@@ -63,18 +65,18 @@ class OTAUpdateNode extends Node {
 			host: url.hostname
 		};
 		if (url.port)
-			options.port = parseInt(url.port); 
-		this.#client = new device.network.http.client.io(options); 
+			options.port = parseInt(url.port);
+		this.#client = new device.network.http.client.io(options);
 		const request = this.#client.request({
 			path: url.pathname,
 			onHeaders(status, headers) {
 				if (2 !== Math.idiv(status, 100))
 					return void done("request failed with status " + status);
 
-				this.node.begin(headers, done);
+				this.node.begin({byteLength: headers.get("content-length")}, done);
 			},
 			onReadable(count) {
-				this.node.append(this, count, done);
+				this.node.append(this.read(count), done);
 			},
 			onDone(error) {
 				if (this.node.end(error, done)) {
@@ -86,94 +88,125 @@ class OTAUpdateNode extends Node {
 		request.node = this;
 		this.status({fill: "yellow", shape: "ring", text: "node-red:common.status.connecting"});
 	}
-	begin(headers, done) {
-		if (this.#ota)
-			return void done?.("OTA update already in progress");
+	#message(msg, done) {
+		const {topic, parts, payload} = msg;
+		const data = ArrayBuffer.isView(payload) || (payload instanceof ArrayBuffer);
+		if (("begin" === topic) || (data && (0 === parts?.index))) {
+			this.cancel();
+			if (!this.begin(msg, done, true))
+				return;
+		}
+		if (!this.#messages)
+			return void done();
 
-		this.status({fill: "green", shape: "dot", text: "node-red:common.status.connected"});
-		const byteLength = headers.get("content-length");
+		if ("cancel" === topic) {
+			this.#close();
+			this.status({});
+			return void done();
+		}
+		if (data && !this.append(payload, done, msg.offset))
+			return;
+		if (("end" === topic) || (parts && (parts.index === (parts.count - 1))) || (this.received >= this.byteLength)) {
+			if (this.end(null, done)) {
+				delete msg.parts;
+				msg.payload = "ota message";
+				this.send(msg);
+			}
+			return;
+		}
+		done();
+	}
+	begin(options, done, messages) {
+		if (!messages)
+			this.status({fill: "green", shape: "dot", text: "node-red:common.status.connected"});
+		const byteLength = options.byteLength;
 		if (undefined !== byteLength)
 			this.byteLength = parseInt(byteLength);
 		else
 			delete this.byteLength;
 		this.received = 0;
+		this.#mode = options.mode ?? "a";
 
+		let partition;
 		try {
-			const options = {
-				partition: device.flash.open({
-					path: "nextota"
-				}),
-				mode: "a"
+			partition = device.flash.open({
+				path: options.partition ?? "nextota"
+			});
+			options = {
+				partition,
+				mode: this.#mode
 			};
 			if (undefined !== this.byteLength)
 				options.byteLength = this.byteLength;
 			this.#ota = device.update.open(options);
-			this.#ota.partition = options.partition;
+			this.#ota.partition = partition;
+			this.#messages = messages;
+			return true;
 		}
 		catch (e) {
-			e = e.toString();
-			this.status({fill: "red", shape: "ring", text: e});
-			this.#client?.close();
-			this.#client = undefined;
-			done?.(e);
+			partition?.close();
+			this.#fail(e, done);
 		}
 	}
-	append(from, count, done) {
+	append(data, done, offset) {
+		if (!this.#ota)
+			return;
+
 		try {
-			const data = from.read(count);
-			this.#ota?.write(data);
+			if ("w" === this.#mode)
+				this.#ota.write(data, offset);
+			else
+				this.#ota.write(data);
 		}
 		catch (e) {		// probably invalid OTA data
-			this.#ota?.close();
-			this.#ota?.partition?.close();
-			this.#ota = undefined;
-			this.#client?.close();
-			this.#client = undefined;
-			done?.(e);
-			this.status({fill: "red", shape: "ring", text: e.toString()});
-			return;
+			return void this.#fail(e, done);
 		}
 
-		this.received += count;
-		if (!this.#ota)
-			;
-		else if (undefined === this.byteLength)
+		this.received += data.byteLength;
+		if (undefined === this.byteLength)
 			this.status({fill: "green", shape: "dot", text: this.received + " bytes"});
 		else {
 			const percent = Math.round((this.received / this.byteLength) * 10000) / 100;
 			this.status({fill: "green", shape: "dot", text: percent + "%"});
 		}
+		return true;
 	}
 	end(error, done) {
-		let success = error ? false : true;
+		const ota = this.#ota;
+		if (ota) {
+			if (!error) {
+				try {
+					ota.complete();
+				}
+				catch (e) {
+					error = e;
+				}
+			}
+			error = error?.toString();
+			this.status(error ? {fill: "red", shape: "ring", text: error} : {fill: "green", shape: "dot", text: "success"});
+			done?.(error);
+		}
+		this.#close();		// complete does not release resources
+		this.#push = undefined;		// its connection stays open to send the response
 
-		if (!this.#ota)
-			success = false;
-		else if (error) {
-			error = error.toString();
-			this.#ota.close();
-			this.#ota.partition?.close();
-			this.status({fill: "red", shape: "ring", text: error.toString()});
-			done?.(error);
-		}
-		else {
-			try {
-				this.#ota.complete();
-				this.#ota.close();
-				this.#ota.partition?.close();
-				this.status({fill: "green", shape: "dot", text: "success"});
-			}
-			catch (e) {
-				error = e;
-				this.status({fill: "red", shape: "ring", text: error.toString()});
-				success = false;
-			}
-			done?.(error);
-		}
+		return !!ota && !error;
+	}
+	cancel(push) {		// a new update, from the HTTP connection push if it is a push, replaces any in progress
+		this.#push?.close();		// so the data still arriving for the push in progress cannot reach the new update
+		this.#push = push;
+		this.#close();
+	}
+	#fail(error, done) {
+		this.#close();
+		error = error.toString();
+		this.status({fill: "red", shape: "ring", text: error});
+		done?.(error);
+	}
+	#close() {		// releases the update. A push's connection is left open, to respond.
+		this.#ota?.close();
+		this.#ota?.partition?.close();
 		this.#client?.close();
-		this.#client = this.#ota = undefined;
-		
-		return success;
+		this.#client = this.#ota = this.#messages = undefined;
 	}
 
 	static type = "ota-update";
@@ -184,16 +217,16 @@ class OTAUpdateNode extends Node {
 
 const route = Object.freeze({
 	onRequest(request) {
-		this.node.end(new Error("OTA canceled"));
-		this.node.begin(request.headers);
+		this.node.cancel(this);
+		this.node.begin({byteLength: request.headers.get("content-length")});
 	},
 	onReadable(count) {
-		this.node.append(this, count);
+		this.node.append(this.read(count));
 	},
 	onResponse(response) {
 		const success = this.node.end(null);
 
-		response.status = success ? 200 : 500; 
+		response.status = success ? 200 : 500;
 		response.headers.set("content-length", 0);
 		this.respond(response);
 

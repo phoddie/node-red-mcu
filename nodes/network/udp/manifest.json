@@ -1,4 +1,5 @@
 {
+	"network": true,
 	"include": [
 		"$(MODDABLE)/modules/data/text/decoder"
 	],

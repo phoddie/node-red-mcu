@@ -1,4 +1,5 @@
 {
+	"network": true,
 	"include": [
 		"$(MODULES)/data/text/decoder/manifest.json"
 	],

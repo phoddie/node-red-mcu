@@ -22,9 +22,12 @@ import config from "mc/config";
 import Time from "time";
 import Timer from "timer";
 import Modules from "modules";
-import WiFi from "embedded:network/interface/wifi";
 
 export default function (done) {
+	if (!Modules.has("embedded:network/interface/wifi"))
+		return done();
+	const WiFi = Modules.importNow("embedded:network/interface/wifi");
+
 	const modconfig = Modules.has("mod/config") ? Modules.importNow("mod/config") : {};
 
 	const SSID = modconfig.ssid ?? config.ssid;

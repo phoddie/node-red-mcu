@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022-2025  Moddable Tech, Inc.
+ * Copyright (c) 2022-2026  Moddable Tech, Inc.
  *
  *   This file is part of the Moddable SDK Runtime.
  *
@@ -95,7 +95,7 @@ void xs_buffer_prototype_indexOf(xsMachine *the)
 
 void xs_buffer_prototype_lastIndexOf(xsMachine *the)
 {
-	int offset;
+	int offset = 0;
 	uint8_t *needle, *haystack, *initialHaystack;
 	xsUnsignedValue needleLength, haystackLength;
 

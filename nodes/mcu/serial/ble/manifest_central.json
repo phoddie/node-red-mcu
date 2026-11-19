@@ -1,0 +1,11 @@
+{
+	"include": [
+		"../manifest.json",
+		"$(MODDABLE)/modules/embedded/io/bluetoothle/central/manifest.json"
+	],
+	"modules": {
+		"mcu/serial/ble/central": "./bleCentral",
+		"mcu/serial/ble/uuids": "./uuids"
+	},
+	"preload": ["mcu/serial/ble/central", "mcu/serial/ble/uuids"]
+}

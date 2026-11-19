@@ -1,0 +1,526 @@
+<!--
+	based on node-red-node-serialport 2.0.3 (25-serial.html)
+	modified for Node-RED MCU Edition: the serial port is a UART (bus or pins), a Bluetooth LE peripheral, or a Bluetooth LE central
+	with the Nordic UART Service. Always 8 data bits, no parity, 1 stop bit.
+-->
+
+<script type="text/html" data-template-name="mcu_serial_in">
+	<div class="form-row">
+		<label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+		<input type="text" id="node-input-name" placeholder="Name">
+	</div>
+	<div class="form-row node-input-serial">
+		<label for="node-input-serial"><i class="fa fa-random"></i> Serial Port</label>
+		<input type="text" id="node-input-serial">
+	</div>
+</script>
+
+<script type="text/javascript">
+	RED.nodes.registerType('mcu_serial_in',{
+		category: mcuHelper.category,
+		color: mcuHelper.color,
+		defaults: {
+			name: {name:""},
+			serial: {type:"mcu_serial_port",required:true}
+		},
+		inputs:0,
+		outputs:1,
+		icon: "serial.svg",
+		paletteLabel: "serial in",
+		label: function() {
+			var serialNode = RED.nodes.node(this.serial);
+			return this.name||(serialNode?serialNode.label().split(":")[0]:"serial");
+		},
+		labelStyle: function() {
+			return this.name?"node_label_italic":"";
+		},
+		outputLabels: function() { return RED.nodes.node(this.serial)?.bin === "bin" ? "buffer" : "string"; }
+	});
+</script>
+
+<script type="text/html" data-help-name="mcu_serial_in">
+	<p>Reads data from a serial port: a UART, or a Bluetooth LE connection using the Nordic UART Service.</p>
+	<h3>Outputs</h3>
+	<dl class="message-properties">
+		<dt>payload <span class="property-type">string | buffer</span></dt>
+		<dd>received data via the serial port</dd>
+		<dt>port <span class="property-type">string</span></dt>
+		<dd>name of the serial port</dd>
+	</dl>
+	<p>The node can either
+		<ul>
+			<li>wait for a "split" character (default \n).
+				Also accepts escaped shortcut (e.g. \n) or hex notation (0x0d).</li>
+			<li>wait for a timeout in milliseconds from the first character received.</li>
+			<li>wait for a silence time in milliseconds after the last character received.</li>
+			<li>wait to fill a fixed sized buffer.</li>
+		</ul>
+	</p>
+	<p>It then outputs <code>msg.payload</code> as either a UTF-8 ASCII string or a binary buffer object.</p>
+	<p><code>msg.port</code> is set to the name of the port selected.</p>
+	<p>If no split character is specified, or a timeout or buffer size of 0,
+	   then a stream of single characters is sent -
+	   again either as ASCII chars or size 1 binary buffers.</p>
+</script>
+
+<script type="text/html" data-template-name="mcu_serial_out">
+	<div class="form-row">
+		<label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+		<input type="text" id="node-input-name" placeholder="Name">
+	</div>
+	<div class="form-row node-input-serial">
+		<label for="node-input-serial"><i class="fa fa-random"></i> Serial Port</label>
+		<input type="text" id="node-input-serial">
+	</div>
+</script>
+
+<script type="text/javascript">
+	RED.nodes.registerType('mcu_serial_out',{
+		category: mcuHelper.category,
+		color: mcuHelper.color,
+		defaults: {
+			name: {name:""},
+			serial: {type:"mcu_serial_port",required:true}
+		},
+		inputs:1,
+		outputs:0,
+		icon: "serial.svg",
+		align: "right",
+		paletteLabel: "serial out",
+		label: function() {
+			var serialNode = RED.nodes.node(this.serial);
+			return this.name||(serialNode?serialNode.label().split(":")[0]:"serial");
+		},
+		labelStyle: function() {
+			return this.name?"node_label_italic":"";
+		}
+	});
+</script>
+
+<script type="text/html" data-help-name="mcu_serial_out">
+	<p>Send data via a serial port: a UART, or a Bluetooth LE connection using the Nordic UART Service.</p>
+	<h3>Inputs</h3>
+	<dl class="message-properties">
+		<dt>payload <span class="property-type">string | buffer</span></dt>
+		<dd>data to be sent via the serial port</dd>
+		<dt class="optional">baudrate <span class="property-type">string</span></dt>
+		<dd>baudrate of the serial port (optional)</dd>
+	</dl>
+	<p>Only the <code>msg.payload</code> is sent.</p>
+	<p>Optionally the baudrate of a UART can be changed using <code>msg.baudrate</code>.</p>
+	<p>Optionally the new line character used to split the input
+	   can be appended to every message sent out to the serial port.</p>
+	<p>Binary payloads can be sent by using a buffer object.</p>
+</script>
+
+<script type="text/html" data-template-name="mcu_serial_request">
+	<div class="form-row">
+		<label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+		<input type="text" id="node-input-name" placeholder="Name">
+	</div>
+	<div class="form-row node-input-serial">
+		<label for="node-input-serial"><i class="fa fa-random"></i> Serial Port</label>
+		<input type="text" id="node-input-serial">
+	</div>
+</script>
+
+<script type="text/javascript">
+	RED.nodes.registerType('mcu_serial_request',{
+		category: mcuHelper.category,
+		color: mcuHelper.color,
+		defaults: {
+			name: {name:""},
+			serial: {type:"mcu_serial_port",required:true}
+		},
+		inputs:1,
+		outputs:1,
+		icon: "serial.svg",
+		align: "left",
+		paletteLabel: "serial request",
+		label: function() {
+			var serialNode = RED.nodes.node(this.serial);
+			return this.name||(serialNode?serialNode.label().split(":")[0]:"serial");
+		},
+		labelStyle: function() {
+			return this.name?"node_label_italic":"";
+		},
+		outputLabels: function() { return RED.nodes.node(this.serial)?.bin === "bin" ? "buffer" : "string"; }
+	});
+</script>
+
+<script type="text/html" data-help-name="mcu_serial_request">
+	<p>Provides a connection to a request/response serial port.</p>
+	<p>This node behaves as a tightly coupled combination of <code>serial in</code> and <code>serial out</code> nodes,
+	   with which it shares the configuration.</p>
+	<p>Send the request message in <code>msg.payload</code> as you would do with a <code>serial out</code> node.
+	   The message will be forwarded to the serial port following a strict FIFO (First In, First Out) queue,
+	   waiting for a single response before transmitting the next request.
+	   Once a response is received (with the same logic of a <code>serial in</code> node), or after a timeout occurs,
+	   a message is sent to the output (see Outputs below),
+	   with <code>msg.payload</code> containing the received response (or missing in case if timeout) and
+	   all other properties are preserved.</p>
+	<p>For consistency with the <code>serial in</code> node, <code>msg.port</code> is set to the name of the port selected.</p>
+	<h3>Inputs</h3>
+	<ul>
+		<li><code>msg.timeout</code> is the timeout (in ms) after which the incoming message is propagated
+			to the output with <code>msg.status</code> set to <code>"ERR_TIMEOUT"</code> and missing payload.
+			If not present, the default value is 10000 (10s).</li>
+		<li><code>msg.count</code> if set this will override the configured number of characters
+			as long as it is less than the number configured.</li>
+		<li>Optionally the baudrate of a UART can be changed using <code>msg.baudrate</code></li>
+	</ul>
+	<h3>Outputs</h3>
+	<ul>
+		<li><code>msg.payload</code> is the response. If no response occured, this property is removed.</li>
+		<li><code>msg.status</code> is <code>"OK"</code> in case a response is received,
+			or <code>"ERR_TIMEOUT"</code> if a timeout occurs.</li>
+		<li>Any other property coming from the input will be preserved.</li>
+	</ul>
+</script>
+
+<script type="text/html" data-template-name="mcu_serial_control">
+	<div class="form-row">
+		<label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+		<input type="text" id="node-input-name" placeholder="Name">
+	</div>
+	<div class="form-row node-input-serial">
+		<label for="node-input-serial"><i class="fa fa-random"></i> Serial Port</label>
+		<input type="text" id="node-input-serial">
+	</div>
+</script>
+
+<script type="text/javascript">
+	RED.nodes.registerType('mcu_serial_control',{
+		category: mcuHelper.category,
+		color: mcuHelper.color,
+		defaults: {
+			name: {name:""},
+			serial: {type:"mcu_serial_port",required:true}
+		},
+		inputs:1,
+		outputs:1,
+		icon: "serial.svg",
+		align: "left",
+		paletteLabel: "serial control",
+		label: function() {
+			var serialNode = RED.nodes.node(this.serial);
+			return this.name||(serialNode?serialNode.label().split(":")[0]:"serial");
+		},
+		labelStyle: function() {
+			return this.name?"node_label_italic":"";
+		}
+	});
+</script>
+
+<script type="text/html" data-help-name="mcu_serial_control">
+	<p>Stops and starts the serial communication and changes the baud rate.</p>
+
+	<p>This node provides the ability to:</p>
+	<ul>
+		<li>stop the communication and release the serial port.</li>
+		<li>reopen the port and restart the communications.</li>
+		<li>change the baud rate of a UART.</li>
+		<li>query the serial port configuration.</li>
+	</ul>
+
+	<h3>Inputs</h3>
+		<p>In order to control the communication, just send <b>msg.payload</b> containing.</p>
+		<pre>
+{
+    "serialbaud": 115200,
+    "enabled": true
+}
+		</pre>
+
+		<p>The following optional parameters will change the configuration only if they are present.</p>
+		<ul>
+			<li> serialbaud </li>
+			<li> enabled </li>
+		</ul>
+		<p>If the <code>enabled</code> property is not present, it will default to <code>true</code>.</p>
+		<p><code>{"enabled":true}</code> or <code>{"enabled":false}</code> will start or stop the communication.</p>
+		<p>If <code>enabled</code> is passed along with other parameters, the configuration will be changed and the
+			port will be either started or remain stopped, ready to be started later depending on its value.</p>
+		<p>The serial port, data bits, parity, stop bits, and DTR, RTS, CTS, and DSR settings of Node-RED's serial control node are not supported.</p>
+
+	<h3>Outputs</h3>
+	<p><code>msg.payload</code> containing the serial port configuration.</p>
+</script>
+
+<script type="text/html" data-template-name="mcu_serial_port">
+	<div class="form-row">
+		<label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+		<input type="text" id="node-config-input-name" placeholder="Name">
+	</div>
+	<div class="form-row">
+		<label for="node-config-input-transport"><i class="fa fa-random"></i> Transport</label>
+		<select id="node-config-input-transport" style="width:70%;">
+			<option value="uart">UART</option>
+			<option value="ble-peripheral">Bluetooth LE peripheral</option>
+			<option value="ble-central">Bluetooth LE central</option>
+		</select>
+	</div>
+	<div id="node-config-uart">
+		<div class="form-row">
+			<label>Options</label>
+			<span class="button-group">
+				<button type="button" class="red-ui-button toggle selected" id="button-group-serial-bus">Bus</button><button type="button" class="red-ui-button toggle" id="button-group-serial-pins">Pins</button>
+			</span>
+		</div>
+		<div class="form-row" id="form-row-serial-bus">
+			<label for="node-config-serial-bus">Bus Name</label>
+			<input type="text" id="node-config-serial-bus" style="width:70%;" placeholder="default">
+		</div>
+		<div class="form-row" id="form-row-serial-receive">
+			<label for="node-config-serial-receive">Receive Pin</label>
+			<input type="text" id="node-config-serial-receive" style="width:70%;">
+		</div>
+		<div class="form-row" id="form-row-serial-transmit">
+			<label for="node-config-serial-transmit">Transmit Pin</label>
+			<input type="text" id="node-config-serial-transmit" style="width:70%;">
+		</div>
+		<div class="form-row" id="form-row-serial-port">
+			<label for="node-config-serial-port">Port</label>
+			<input type="text" id="node-config-serial-port" style="width:70%;" placeholder="optional">
+		</div>
+		<div class="form-row">
+			<label for="node-config-input-serialbaud"><i class="fa fa-wrench"></i> Baud Rate</label>
+			<input type="text" id="node-config-input-serialbaud" style="width:70%;">
+		</div>
+	</div>
+	<div id="node-config-ble">
+		<div class="form-row">
+			<label for="node-config-input-blename" id="node-config-ble-label">Name</label>
+			<input type="text" id="node-config-input-blename" style="width:70%;">
+		</div>
+	</div>
+	<div class="form-row" style="margin-top:12px; margin-bottom:0;">
+		<label><i class="fa fa-sign-in"></i> Input</label>
+	</div>
+	<div class="form-row" style="padding-left:18px; margin-bottom:4px;">
+		<span>Optionally wait for a start character of</span>
+		<input type="text" id="node-config-input-waitfor" style="width:50px; height:28px; text-decoration:grey dotted underline;">
+		<span>, then</span>
+	</div>
+	<div class="form-row" style="padding-left:18px; margin-bottom:4px;">
+		<span>Split input</span>
+		<select type="text" id="node-config-input-out" style="margin-left:11px; width:200px;">
+			<option value="char">on the character</option>
+			<option value="time">after a timeout of</option>
+			<option value="interbyte">after a silence of</option>
+			<option value="count">into fixed lengths of</option>
+		</select>
+		<input type="text" id="node-config-input-newline" style="width:50px;">
+		<span id="node-units"></span>
+	</div>
+	<div class="form-row" style="padding-left:18px; margin-bottom:4px;">
+		<span>and deliver</span>
+		<select type="text" id="node-config-input-bin" style="margin-left:5px; width:150px;">
+			<option value="false">ASCII strings</option>
+			<option value="bin">binary buffers</option>
+		</select>
+	</div>
+	<div id="node-config-addchar">
+		<div class="form-row" style="margin-top:16px; margin-bottom:0;">
+			<label><i class="fa fa-sign-out"></i> Output</label>
+		</div>
+		<div class="form-row" style="padding-left:18px; margin-bottom:4px;">
+			<label style="width:auto;" for="node-config-input-addchar">Add character to output messages</label>
+			<input type="text" id="node-config-input-addchar" style="width:50px; height:28px; text-decoration:grey dotted underline;">
+		</div>
+	</div>
+	<div id="node-config-req">
+		<div class="form-row" style="margin-top:16px; margin-bottom:0;">
+			<label><i class="fa fa-exchange"></i> Request</label>
+		</div>
+		<div class="form-row" style="padding-left:18px; margin-bottom:18px;">
+			<span>Default response timeout</span>
+			<input type="text" id="node-config-input-responsetimeout" style="width:60px; height:28px;">
+			<span>ms</span>
+		</div>
+	</div>
+	<div class="form-tips" id="tip-waitfor" hidden><span>Tip: Optional. Leave blank to receive all data. Can accept chars ($), escape codes (\n), or hex codes (0x02).</span></div>
+	<div class="form-tips" id="tip-addchar" hidden><span>Tip: This character is added to every message sent out to the serial port. Usually \r or \n.</span></div>
+	<div class="form-tips" id="tip-responsetimeout" hidden><span>Tip: The default response timeout can be overridden by setting msg.timeout.</span></div>
+	<div class="form-tips" id="tip-split"><span>Tip: the "Split on" character is used to split the input into separate messages. Can accept chars ($), escape codes (\n), or hex codes (0x03).</span></div>
+	<div class="form-tips" id="tip-timeout" hidden><span>Tip: In timeout mode timeout starts from arrival of first character.</span></div>
+	<div class="form-tips" id="tip-silent" hidden><span>Tip: In line-silent mode timeout is restarted upon arrival of any character (i.e. inter-byte timeout).</span></div>
+	<div class="form-tips" id="tip-count" hidden><span>Tip: In count mode msg.count can override the configured count as long as it smaller than the configured value.</span></div>
+</script>
+
+<script type="text/javascript">
+	const mcuSerialManifests = {
+		"uart": "$(NODEREDMCU)/nodes/mcu/serial/manifest_uart.json",
+		"ble-peripheral": "$(NODEREDMCU)/nodes/mcu/serial/ble/manifest_peripheral.json",
+		"ble-central": "$(NODEREDMCU)/nodes/mcu/serial/ble/manifest_central.json"
+	};
+	RED.nodes.registerType('mcu_serial_port',{
+		category: 'config',
+		defaults: {
+			name: {value:""},
+			transport: {value:"uart"},
+			options: {value:{bus:"default"}},
+			blename: {value:""},
+			serialbaud: {value:"115200",required:true,validate:RED.validators.number()},
+			waitfor: {value:""},
+			newline: {value:"\\n"},
+			bin: {value:"false"},
+			out: {value:"char"},
+			addchar: {value:""},
+			responsetimeout: {value: 10000},
+			moddable_manifest: {value: {include: "$(NODEREDMCU)/nodes/mcu/serial/manifest_uart.json"}}
+		},
+		label: function() {
+			if (this.name)
+				return this.name;
+			if ("ble-peripheral" === this.transport)
+				return "BLE peripheral" + (this.blename ? " " + this.blename : "");
+			if ("ble-central" === this.transport)
+				return "BLE central" + (this.blename ? " " + this.blename : "");
+			const options = this.options ?? {};
+			const port = ((undefined !== options.receive) || (undefined !== options.transmit)) ? (options.receive + "/" + options.transmit) : (options.bus || "default");
+			return port + ":" + (this.serialbaud || 115200) + "-8N1";
+		},
+		oneditprepare: function() {
+			var previous = null;
+			var blist = [
+				{value:"230400",label:"230400",hasValue:false},
+				{value:"115200",label:"115200",hasValue:false},
+				{value:"57600",label:"57600",hasValue:false},
+				{value:"38400",label:"38400",hasValue:false},
+				{value:"19200",label:"19200",hasValue:false},
+				{value:"9600",label:"9600",hasValue:false},
+				{value:"4800",label:"4800",hasValue:false},
+				{value:"2400",label:"2400",hasValue:false},
+				{value:"1200",label:"1200",hasValue:false},
+				{value:"600",label:"600",hasValue:false},
+				{value:"300",label:"300",hasValue:false},
+				{label:"other",value:"other",icon:"red/images/typedInput/09.png",validate:/^[0-9]*$/}
+			];
+
+			$("#node-config-input-serialbaud").typedInput({
+				default: this.serialbaud,
+				types:blist
+			});
+
+			function showPins(pins) {
+				$("#button-group-serial-bus").toggleClass("selected", !pins);
+				$("#button-group-serial-pins").toggleClass("selected", pins);
+				$("#form-row-serial-bus").toggle(!pins);
+				$("#form-row-serial-receive").toggle(pins);
+				$("#form-row-serial-transmit").toggle(pins);
+				$("#form-row-serial-port").toggle(pins);
+			}
+			$("#button-group-serial-bus").on("click", () => showPins(false));
+			$("#button-group-serial-pins").on("click", () => showPins(true));
+			const options = this.options ?? {};
+			$("#node-config-serial-bus").val(options.bus ?? "");
+			$("#node-config-serial-receive").val(options.receive ?? "");
+			$("#node-config-serial-transmit").val(options.transmit ?? "");
+			$("#node-config-serial-port").val(options.port ?? "");
+			showPins((undefined !== options.receive) || (undefined !== options.transmit));
+
+			$("#node-config-input-transport").on("change", function() {
+				const transport = $(this).val();
+				$("#node-config-uart").toggle("uart" === transport);
+				$("#node-config-ble").toggle("uart" !== transport);
+				$("#node-config-ble-label").text(("ble-central" === transport) ? "Peripheral" : "Device Name");
+				$("#node-config-input-blename").attr("placeholder", ("ble-central" === transport) ? "name or address (blank: first found)" : "advertised name");
+			});
+			$("#node-config-input-transport").change();
+
+			$("#node-config-input-out").on('focus', function () { previous = this.value; }).change(function() {
+				if (previous == null) { previous = $("#node-config-input-out").val(); }
+				if ($("#node-config-input-out").val() == "char") {
+					if (previous != "char") { $("#node-config-input-newline").val("\\n"); }
+					$("#node-units").text("");
+					$("#tip-split").show();
+					$("#tip-timeout").hide();
+					$("#tip-silent").hide();
+					$("#tip-count").hide();
+				}
+				else if ($("#node-config-input-out").val() == "time") {
+					if (previous != "time") { $("#node-config-input-newline").val("0"); }
+					$("#node-units").text("ms");
+					$("#tip-split").hide();
+					$("#tip-timeout").show();
+					$("#tip-silent").hide();
+					$("#tip-count").hide();
+				}
+				else if ($("#node-config-input-out").val() == "interbyte") {
+					if (previous != "interbyte") { $("#node-config-input-newline").val("0"); }
+					$("#node-units").text("ms");
+					$("#tip-split").hide();
+					$("#tip-timeout").hide();
+					$("#tip-silent").show();
+					$("#tip-count").hide();
+				}
+				else {
+					if (previous != "count") { $("#node-config-input-newline").val(""); }
+					$("#node-units").text("chars");
+					$("#tip-split").hide();
+					$("#tip-timeout").hide();
+					$("#tip-silent").hide();
+					$("#tip-count").show();
+				}
+			});
+
+			$("#node-config-input-responsetimeout").on('focus', function () { $("#tip-responsetimeout").show(); });
+			$("#node-config-input-responsetimeout").on('blur', function () { $("#tip-responsetimeout").hide(); });
+			$("#node-config-input-waitfor").on('focus', function () { $("#tip-waitfor").show(); });
+			$("#node-config-input-waitfor").on('blur', function () { $("#tip-waitfor").hide(); });
+			$("#node-config-input-addchar").on('focus', function () { $("#tip-addchar").show(); });
+			$("#node-config-input-addchar").on('blur', function () { $("#tip-addchar").hide(); });
+		},
+		oneditsave: function() {
+			var mytype = $("#node-config-input-serialbaud").typedInput('type');
+			if (mytype !== "other") {
+				$("#node-config-input-serialbaud").typedInput('value',mytype);
+			}
+			this.serialbaud = $("#node-config-input-serialbaud").typedInput('value');
+
+			const options = {};
+			if ($("#button-group-serial-pins").hasClass("selected")) {
+				for (const key of ["receive", "transmit", "port"]) {
+					const value = $(`#node-config-serial-${key}`).val().trim();
+					if (value)
+						options[key] = value;
+				}
+			}
+			else
+				options.bus = $("#node-config-serial-bus").val().trim() || "default";
+			this.options = options;
+
+			const transport = $("#node-config-input-transport").val();
+			this.moddable_manifest = {include: mcuSerialManifests[transport]};
+		}
+	});
+</script>
+
+<script type="text/html" data-help-name="mcu_serial_port">
+	<p>Configuration options for a serial port: a UART, or a Bluetooth LE connection using the Nordic UART Service.</p>
+	<p>A <b>UART</b> uses a serial bus defined by the host (<code>default</code> unless another name is given), or the receive and transmit pins
+	   and, optionally, the port. Pins are a number, or a port name and number (for example, <code>gpio0/13</code>).
+	   The connection is always 8 data bits, no parity, and 1 stop bit.</p>
+	<p>As a <b>Bluetooth LE peripheral</b>, the device advertises the Nordic UART Service, with the device name in the scan response.
+	   The serial port is connected while a central is connected and subscribed.</p>
+	<p>As a <b>Bluetooth LE central</b>, the device connects to the first peripheral found whose name or address matches the Peripheral property.
+	   If the Peripheral property is blank, it connects to the first peripheral found advertising the Nordic UART Service.
+	   If the connection is lost, it scans again.</p>
+	<p>Data written while the serial port is not connected is dropped, as when a serial port is not open.</p>
+	<p>Only the Bluetooth LE code for the transport selected is included in the build.</p>
+	<p>The node can optionally wait until it matches a pre-defined character.</p>
+	<p>The serial data reception can either
+		<ul>
+			<li>wait for a "split" character (default \n). Also accepts escaped shortcut (e.g. \n) or hex notation (0x0d).</li>
+			<li>wait for a timeout in milliseconds from the first character received.</li>
+			<li>wait for a silence time in milliseconds after the last character received.</li>
+			<li>wait to fill a fixed sized buffer.</li>
+		</ul>
+	</p>
+	<p>It then outputs the received data as either a UTF-8 ASCII string or a binary buffer object.</p>
+	<p>If no split character is specified, or a timeout or buffer size of 0, then a stream of single characters is sent -
+	   again either as ASCII chars or size 1 binary buffers.</p>
+	<p>Optionally the new line character used to split the input
+	   can be appended to every message sent out to the serial port.</p>
+</script>

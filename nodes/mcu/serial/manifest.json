@@ -1,0 +1,9 @@
+{
+	"include": [
+		"$(MODDABLE)/modules/data/text/decoder/manifest.json"
+	],
+	"modules": {
+		"mcu_serial": "./serial"
+	},
+	"preload": "mcu_serial"
+}

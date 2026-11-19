@@ -1,0 +1,10 @@
+{
+	"include": [
+		"./manifest.json",
+		"$(MODDABLE)/modules/embedded/io/serial/manifest.json"
+	],
+	"modules": {
+		"mcu/serial/uart": "./uart"
+	},
+	"preload": "mcu/serial/uart"
+}

@@ -52,6 +52,11 @@
 	"mcu_pulse_count": "$(NODEREDMCU)/nodes/mcu/pulsecount/manifest.json",
 	"mcu_pulse_width": "$(NODEREDMCU)/nodes/mcu/pulsewidth/manifest.json",
 	"mcu_pwm_out": "$(NODEREDMCU)/nodes/mcu/pwm/manifest.json",
+	"mcu_serial_control": "$(NODEREDMCU)/nodes/mcu/serial/manifest.json",
+	"mcu_serial_in": "$(NODEREDMCU)/nodes/mcu/serial/manifest.json",
+	"mcu_serial_out": "$(NODEREDMCU)/nodes/mcu/serial/manifest.json",
+	"mcu_serial_port": "$(NODEREDMCU)/nodes/mcu/serial/manifest_uart.json",
+	"mcu_serial_request": "$(NODEREDMCU)/nodes/mcu/serial/manifest.json",
 	"sensor": "$(NODEREDMCU)/nodes/mcu/sensor/manifest.json",
 
 	"http request": "$(NODEREDMCU)/nodes/network/httprequest/manifest.json",

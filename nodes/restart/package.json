@@ -1,6 +1,6 @@
 {
 	"name": "@moddable-node-red/mcu_restart",
-	"version": "1.0.9",
+	"version": "1.1.0",
 	"description": "Restart microcontroller for Node-RED MCU Edition",
 	"scripts": {
 		"test": "echo \"Error: no tests\" && exit 1"

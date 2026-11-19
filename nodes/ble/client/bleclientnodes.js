@@ -25,7 +25,7 @@
 
 /*
 	To do:
-	
+
 		(this space intentionally left blank)
 */
 
@@ -237,6 +237,9 @@ class BLEDevice extends BLENode {
 						});
 					}
 					this.target.#connected = false;
+					this.target.#client = undefined;		// allows connecting again
+					this.target.#characteristics.clear();
+					this.close();		// release the failed or lost connection
 					this.target.error(`GATT error: ${e}`, undefined, "disconnected");
 					state.devices.delete(peripheral, this);
 
@@ -250,12 +253,15 @@ class BLEDevice extends BLENode {
 		}
 	}
 	getCharacteristic(uuid) {
-		return this?.#characteristics?.get(uuid)
+		return this.#characteristics?.get(uuid)
 	}
 	subscribe(node, characteristic) {
 		characteristic.subscribers ??= new Set;
 		if (characteristic.subscribers.has(node))
 			return;
+
+		if (!this.#client)
+			return void node.error("not connected");
 
 		characteristic.subscribers.add(node);
 
@@ -273,6 +279,9 @@ class BLEDevice extends BLENode {
 
 		characteristic.subscribers.delete(node);
 
+		if (!this.#client)
+			return void node.status();
+
 		this.#client.unsubscribe(characteristic, error => {
 			if (error)
 				return void node.error(error);
@@ -280,9 +289,13 @@ class BLEDevice extends BLENode {
 		});
 	}
 	read(characteristic, callback) {
+		if (!this.#client)
+			return void callback?.(new Error("not connected"));
 		this.#client.read(characteristic, callback);
 	}
 	write(characteristic, value, callback) {
+		if (!this.#client)
+			return void callback?.(new Error("not connected"));
 		this.#client.write(characteristic, value, callback);
 	}
 

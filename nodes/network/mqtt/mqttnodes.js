@@ -38,9 +38,10 @@ class MQTTBrokerNode extends Node {
 	#queue;		// pending write operations
 	#status = [];
 	#tls;
+	#path;		// MQTT over WebSocket
 
 	onStart(config) {
-		super.onStart(config);		// nodered2mcu rejects options that are unimplemented (protocol version, auto-connect, close and will messages)
+		super.onStart(config);
 
 		let port = config.port;
 		if (port)
@@ -61,6 +62,8 @@ class MQTTBrokerNode extends Node {
 			this.#options.password = config.credentials.password; 
 		if (config.tls)
 			this.#tls = RED.nodes.getNode(config.tls);
+		if (undefined !== config.path)
+			this.#path = config.path;
 
 		if (config.birthTopic && config.birthPayload) {
 			this.#options.birthTopic = config.birthTopic;
@@ -76,18 +79,20 @@ class MQTTBrokerNode extends Node {
 	connect() {
 		this.status({fill: "yellow", shape: "ring", text: "node-red:common.status.connecting"});
 
-		let mqtt = device.network.mqtt;
+		let mqtt = device.network.mqtt, socket = mqtt.socket;
 		if (this.#tls) {
 			if (!device.io.TLS)
 				throw new Error("TLS unavailable");
 
 			const options = this.#tls.options ?? {};
 			const tls = {
-				applicationLayerProtocol: options.alpnprotocol ?? "mqtt",
 				verify: options.verifyservercert ?? true
 			};
+			const alpn = options.alpnprotocol ?? ((undefined === this.#path) ? "mqtt" : undefined);
+			if (alpn)
+				tls.applicationLayerProtocol = alpn;
 			if (options.servername)
-				tls.host = options.servername;		// MQTT Client defaults tls.host to the broker host
+				tls.host = options.servername;
 			if (options.ca)
 				tls.ca = options.ca;
 			if (options.cert) {
@@ -95,17 +100,26 @@ class MQTTBrokerNode extends Node {
 				if (options.key)
 					tls.clientKey = options.key;
 			}
-			mqtt = {
-				...mqtt,
-				socket: {
-					io: device.io.TLS,
-					TCP: {
-						io: mqtt.socket.io
-					},
-					tls
-				}
+			socket = {
+				io: device.io.TLS,
+				TCP: {
+					io: socket.io
+				},
+				tls
 			};
 		}
+		if (undefined !== this.#path) {
+			const ws = device.network.ws;
+			socket = {
+				io: ws.io,
+				dns: ws.dns,
+				host: this.#options.host,
+				path: this.#path,
+				protocol: "mqtt",
+				socket
+			};
+		}
+		mqtt = {...mqtt, socket};
 
 		this.#mqtt = new mqtt.io({
 			...mqtt,

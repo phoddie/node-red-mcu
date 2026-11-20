@@ -26,7 +26,7 @@ import {Node} from "nodered";
 class SharedUDP {
 	static sockets = [];
 
-	static add(port, onReadable) {
+	static add(port, onReadable, multicast) {
 		let socket = SharedUDP.sockets[port];
 		if (socket) {
 			if (onReadable) {
@@ -39,6 +39,8 @@ class SharedUDP {
 		const options = {onReadable: this.onReadable};
 		if (port)
 			options.port = port;
+		if (multicast)
+			options.timeToLive = 128;
 		socket = new UDP(options);
 		if (port)
 			SharedUDP.sockets[port] = socket;
@@ -46,6 +48,15 @@ class SharedUDP {
 			socket.nodes = [onReadable];
 		
 		return socket;
+	}
+	static join(socket, group) {
+		if (!socket.add)
+			throw new Error("UDP multicast unsupported");
+		socket.groups ??= new Set;
+		if (socket.groups.has(group))
+			return;
+		socket.add(group);
+		socket.groups.add(group);
 	}
 	static onReadable(count) {		// called with this === udp socket
 		while (count--) {
@@ -57,10 +68,10 @@ class SharedUDP {
 
 class UDPIn extends Node {
 	onStart(config) {
-		super.onStart(config);		// nodered2mcu rejects options that are unimplemented (IPv6, interface, multicast, broadcast)
+		super.onStart(config);
 		
-		const datatype = config.datatype;
-		SharedUDP.add(parseInt(config.port), buffer => {
+		const datatype = config.datatype, group = config.group;
+		const socket = SharedUDP.add(parseInt(config.port), buffer => {
 			let payload;
 			if ("utf8" === datatype)
 				payload = (new TextDecoder).decode(buffer);
@@ -74,7 +85,9 @@ class UDPIn extends Node {
 				ip: buffer.address,
 				port: buffer.port
 			});
-		});
+		}, group);
+		if (group)
+			SharedUDP.join(socket, group);
 	}
 
 	static type = "udp in";
@@ -90,13 +103,16 @@ class UDPOut extends Node {
 	#base64;
 
 	onStart(config) {
-		super.onStart(config);		// nodered2mcu rejects options that are unimplemented (IPv6, interface, multicast, broadcast)
+		super.onStart(config);
 
 		this.#ip = config.addr;
 		this.#port = Number(config.port);
 		this.#base64 = config.base64;
 
-		this.#socket = SharedUDP.add(config.outport ? parseInt(config.outport) : 0);
+		const multicast = config.multicast;
+		this.#socket = SharedUDP.add(config.outport ? parseInt(config.outport) : 0, undefined, multicast);
+		if (multicast)
+			SharedUDP.join(this.#socket, this.#ip);
 	}
 	onMessage(msg, done) {
 		if (!("payload" in msg))

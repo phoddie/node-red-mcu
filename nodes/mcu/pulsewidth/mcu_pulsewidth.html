@@ -4,7 +4,7 @@
 		color: mcuHelper.color,
 		defaults: {
 			name: { value:"" },
-			pin: { value:"?", validate: RED.validators.number() },
+			pin: { value:"?", validate: mcuHelper.validatePin },
 			mode: { value:"Input" },
 			edges: { value:"RisingToFalling" },
 			moddable_manifest: {value: {include: "$(NODEREDMCU)/nodes/mcu/pulsewidth/manifest.json"}},

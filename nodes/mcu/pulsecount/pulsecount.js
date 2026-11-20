@@ -27,7 +27,11 @@ class PulseCountNode extends Node {
 		const io = new device.io.PulseCount({
 			signal: config.signal,
 			control: config.control,
-			onReadable: () => this.send({payload: io.read()})
+			onReadable: () => {
+				const payload = io.read();
+				this.status({fill: "green", shape: "dot", text: payload.toString()});
+				this.send({payload});
+			}
 		});
 	}
 

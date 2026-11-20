@@ -27,6 +27,19 @@ if (globalThis.mcuHelper === undefined) {
 	globalThis.mcuHelper = {
 		category: 'MCU',
 		color: '#a2aaff',
+		pinType: {		// typedInput type for pins: a number, or port/number
+			value: "pin",
+			label: "pin",
+			icon: "red/images/typedInput/09.svg",
+			validate(v) { return mcuHelper.validatePin(v); }
+		},
+		validatePin(v) {		// a pin number (13), or a port name and pin number (gpio0/13) for hosts that name their GPIO ports
+			v = String(v);
+			if (("" !== v) && !isNaN(v))
+				return true;
+			const slash = v.lastIndexOf("/");
+			return (slash > 0) && /^\d+$/.test(v.slice(slash + 1));
+		},
 		appendIOs(platformKey, moduleKey, entryKey, options) {
 			let index = 0;
 			let entry;
@@ -162,17 +175,20 @@ if (globalThis.mcuHelper === undefined) {
 				`);
 				if (type) {
 					const input = $(`#node-input-${name}-${key}`);
-					input.typedInput({ type });
+					if ("pin" === type)
+						input.typedInput({ type, types: [mcuHelper.pinType] });
+					else
+						input.typedInput({ type });
 					if (value)
 						input.typedInput("value", value);
 				}
 			},
 			Analog(div, name) {
-				this.appendProperty(div, name, "pin", "Pin", "num", "?");
+				this.appendProperty(div, name, "pin", "Pin", "pin", "?");
 			},
 		
 			Digital(div, name, io) {
-				this.appendProperty(div, name, "pin", "Pin", "num", "?");
+				this.appendProperty(div, name, "pin", "Pin", "pin", "?");
 				if (io.mode == "Input") {
 					div.append(`
 						<div class="form-row" id="form-row-${name}-mode">
@@ -200,8 +216,8 @@ if (globalThis.mcuHelper === undefined) {
 			},
 			I2C(div, name, io) {
 				this.appendProperty(div, name, "bus", "Bus Name", "str", "default");
-				this.appendProperty(div, name, "data", "Data", "num", "?");
-				this.appendProperty(div, name, "clock", "Clock", "num", "?");
+				this.appendProperty(div, name, "data", "Data", "pin", "?");
+				this.appendProperty(div, name, "clock", "Clock", "pin", "?");
 				this.appendProperty(div, name, "hz", "Speed", "", "", "default", "Hz");
 			
 				let address = io.address || ",*";
@@ -229,11 +245,11 @@ if (globalThis.mcuHelper === undefined) {
 	// 					input.prop('disabled', true)
 			},
 			PulseCount(div, name, io) {
-				this.appendProperty(div, name, "signal", "Signal Pin", "num", "?");
-				this.appendProperty(div, name, "control", "Control Pin", "num", "?");
+				this.appendProperty(div, name, "signal", "Signal Pin", "pin", "?");
+				this.appendProperty(div, name, "control", "Control Pin", "pin", "?");
 			},
 			PulseWidth(div, name, io) {
-				this.appendProperty(div, name, "pin", "Pin", "num", "?");
+				this.appendProperty(div, name, "pin", "Pin", "pin", "?");
 				div.append(`
 					<div class="form-row" id="form-row-${name}-mode">
 						<label for="node-input-${name}-mode">Mode</label>
@@ -246,12 +262,12 @@ if (globalThis.mcuHelper === undefined) {
 				`);
 			},
 			PWM(div, name, io) {
-				this.appendProperty(div, name, "pin", "Pin", "num", "?");
+				this.appendProperty(div, name, "pin", "Pin", "pin", "?");
 				this.appendProperty(div, name, "hz", "Frequency", "", "", "default", "Hz");
 			},
 			Serial(div, name, io) {
-				this.appendProperty(div, name, "receive", "Receive Pin", "num", "?");
-				this.appendProperty(div, name, "transmit", "Transmit Pin", "num", "?");
+				this.appendProperty(div, name, "receive", "Receive Pin", "pin", "?");
+				this.appendProperty(div, name, "transmit", "Transmit Pin", "pin", "?");
 			
 				let baud = io.baud || ",*";
 				let bauds = baud.split(",");
@@ -468,7 +484,7 @@ if (globalThis.mcuHelper === undefined) {
 			PulseWidth(option, validator) {
 				return validator(option.pin);
 			},
-			PWM(optio, validatorn) {
+			PWM(option, validator) {
 				return validator(option.pin);
 			},
 			Serial(option, validator) {

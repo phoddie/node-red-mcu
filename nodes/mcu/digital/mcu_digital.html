@@ -4,7 +4,7 @@
 		color: mcuHelper.color,
 		defaults: {
 			name: { value:"" },
-			pin: { value:"?", validate: RED.validators.number() },
+			pin: { value:"?", validate: mcuHelper.validatePin },
 			mode: { value:"Input" },
 			edge: { value:"3" },
 			debounce: { value:0 },
@@ -33,7 +33,7 @@
 		color: mcuHelper.color,
 		defaults: {
 			name: { value:"" },
-			pin: { value:"?", validate: RED.validators.number() },
+			pin: { value:"?", validate: mcuHelper.validatePin },
 			mode: { value:"Output" },
 			initial: { value:"undefined" },
 			invert: { value:false },
@@ -130,7 +130,7 @@ MCU node to monitor an [ECMA-419 Digital Input](https://419.ecma-international.o
 
 ### Outputs
 : payload (number) : 0 or 1
-: topic (string) : a string of the form `gpio/{pin number)` (for compatibilty with the "rpi-gpio in" node)
+: topic (string) : a string of the form `gpio/{pin}` (for compatibilty with the "rpi-gpio in" node), with the pin as configured: a number (`gpio/13`), or a port and number (`gpio/gpio0/13`)
 
 ### Details
 A message is sent when the input changes. If the "Edge" filter includes "rising" then messages are sent for transitions from 0 to 1; if it includes "falling", for transitions from 1 to 0.

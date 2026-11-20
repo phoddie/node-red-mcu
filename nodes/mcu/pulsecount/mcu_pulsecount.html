@@ -4,8 +4,8 @@
 		color: mcuHelper.color,
 		defaults: {
 			name: { value:"" },
-			signal: { value:"?", validate: RED.validators.number() },
-			control: { value:"?", validate: RED.validators.number() },
+			signal: { value:"?", validate: mcuHelper.validatePin },
+			control: { value:"?", validate: mcuHelper.validatePin },
 			moddable_manifest: {value: {include: "$(NODEREDMCU)/nodes/mcu/pulsecount/manifest.json"}},
 		},
 		inputs:0,

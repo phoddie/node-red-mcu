@@ -22,6 +22,10 @@ import {Node} from "nodered";
 
 let cache;		// support multiple nodes sharing the same pin, like the RPi implementation
 
+function pinName(pin) {		// 13, or "gpio0/13" for {port: "gpio0", pin: 13}
+	return (undefined === pin?.port) ? pin : pin.port + "/" + pin.pin;
+}
+
 class AnalogIn extends Node {
 	#io;
 
@@ -29,7 +33,7 @@ class AnalogIn extends Node {
 		super.onStart(config);
 
 		cache ??= new Map;
-		let io = cache.get(config.pin);
+		let io = cache.get(pinName(config.pin));
 		if (!io) {
 			const options = {
 				pin: config.pin
@@ -37,7 +41,7 @@ class AnalogIn extends Node {
 			if (config.resolution)
 				options.resolution = config.resolution;
 			io = new device.io.Analog(options);
-			cache.set(config.pin, io);
+			cache.set(pinName(config.pin), io);
 		}
 		this.#io = io;
 	}

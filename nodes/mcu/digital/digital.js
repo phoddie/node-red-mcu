@@ -23,6 +23,10 @@ import Timer from "timer";
 
 let cache;		// support multiple nodes sharing the same pin, like the RPi implementation
 
+function pinName(pin) {		// 13, or "gpio0/13" for {port: "gpio0", pin: 13}
+	return (undefined === pin?.port) ? pin : pin.port + "/" + pin.pin;
+}
+
 class DigitalInNode extends Node {
 	#timer;
 
@@ -38,7 +42,7 @@ class DigitalInNode extends Node {
 		const invert = config.invert ?? 0;
 
 		cache ??= new Map;
-		let io = cache.get(config.pin);
+		let io = cache.get(pinName(config.pin));
 		if (io) {
 			if ((io.mode !== config.mode) || (io.edge !== edge) || (io.invert !== invert))
 				return void this.status({fill: "red", shape: "dot", text: "mismatch"});
@@ -62,7 +66,7 @@ class DigitalInNode extends Node {
 								if ((payload && (io.edge & 1)) || (!payload && (io.edge & 2))) {
 									reader.send({
 										payload,
-										topic: "gpio/" + this.pin
+										topic: "gpio/" + pinName(this.pin)
 									});
 								}
 							}, reader.debounce ?? 0);
@@ -79,14 +83,14 @@ class DigitalInNode extends Node {
 			io.invert = invert;
 			io.pin = config.pin;
 			io.readers = [this];
-			cache.set(config.pin, io);
+			cache.set(pinName(config.pin), io);
 		}
 
 		if (config.initial) {
 			const payload = io.read();
 			this.send({
 				payload,
-				topic: "gpio/" + config.pin
+				topic: "gpio/" + pinName(config.pin)
 			});
 			this.status({fill: "green", shape: "dot", text: payload.toString()});
 		}
@@ -105,7 +109,7 @@ class DigitalOutNode extends Node {
 		super.onStart(config);
 
 		cache ??= new Map;
-		let io = cache.get(config.pin);
+		let io = cache.get(pinName(config.pin));
 
 		if (io) {
 			if (io.mode !== config.mode)
@@ -123,7 +127,7 @@ class DigitalOutNode extends Node {
 			this.#io = io = new device.io.Digital(options);
 
 			io.mode = config.mode;
-			cache.set(config.pin, io);
+			cache.set(pinName(config.pin), io);
 		}
 	}
 	onMessage(msg, done) {

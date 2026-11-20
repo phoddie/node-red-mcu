@@ -22,6 +22,10 @@ import {Node} from "nodered";
 
 let cache;		// support multiple nodes sharing the same pin, like the RPi implementation
 
+function pinName(pin) {		// 13, or "gpio0/13" for {port: "gpio0", pin: 13}
+	return (undefined === pin?.port) ? pin : pin.port + "/" + pin.pin;
+}
+
 class PWMOutNode extends Node {
 	#io;
 	#scale;
@@ -32,7 +36,7 @@ class PWMOutNode extends Node {
 		this.#scale = config.scale ?? 1;		// 0.01 for rpi-gpio out
 
 		cache ??= new Map;
-		let io = cache.get(config.pin);
+		let io = cache.get(pinName(config.pin));
 		if (!io) {
 			const options = {
 				pin: config.pin,
@@ -40,7 +44,7 @@ class PWMOutNode extends Node {
 			if (config.hz)
 				options.hz = config.hz;
 			io = new device.io.PWM(options);
-			cache.set(config.pin, io);
+			cache.set(pinName(config.pin), io);
 		}
 		this.#io = io;
 	}

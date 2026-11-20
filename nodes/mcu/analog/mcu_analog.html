@@ -4,7 +4,7 @@
 		color: mcuHelper.color,
 		defaults: {
 			name: { value:"" },
-			pin: { value:"?", validate: RED.validators.number() },
+			pin: { value:"?", validate: mcuHelper.validatePin },
 			resolution: { value:"" },
 			moddable_manifest: {value: {include: "$(NODEREDMCU)/nodes/mcu/analog/manifest.json"}},
 		},

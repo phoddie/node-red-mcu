@@ -25,7 +25,9 @@
 		"PWM",
 		"RTC",
 		"Clock",
-		"Sensor"
+		"Sensor",
+		"Serial",
+		"Bluetooth LE"
 	],
 	"author": "Peter Hoddie, Patrick Soquet",
 	"license": "LGPL-3.0-or-later",
@@ -47,7 +49,8 @@
 			"mcu_pulsecount": "pulsecount/mcu_pulsecount.js",
 			"mcu_pulsewidth": "pulsewidth/mcu_pulsewidth.js",
 			"mcu_pwm": "pwm/mcu_pwm.js",
-			"mcu_sensor": "sensor/mcu_sensor.js"
+			"mcu_sensor": "sensor/mcu_sensor.js",
+			"mcu_serial": "serial/mcu_serial.js"
 		}
 	}
 }

@@ -32,8 +32,10 @@ class PulseWidthInNode extends Node {
 			edges: PulseWidth[config.edges],
 			onReadable() {
 				const payload = this.read();
-				if (undefined !== payload)
-					node.send({payload});
+				if (undefined === payload)
+					return;
+				node.status({fill: "green", shape: "dot", text: payload.toString()});
+				node.send({payload});
 			}
 		});
 	}

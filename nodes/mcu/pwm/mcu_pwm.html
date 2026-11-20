@@ -4,7 +4,7 @@
 		color: mcuHelper.color,
 		defaults: {
 			name: { value:"" },
-			pin: { value:"?", validate: RED.validators.number() },
+			pin: { value:"?", validate: mcuHelper.validatePin },
 			hz: { value:"" },
 			moddable_manifest: {value: {include: "$(NODEREDMCU)/nodes/mcu/pwm/manifest.json"}},
 		},

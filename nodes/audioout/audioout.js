@@ -51,7 +51,7 @@ class AudioOutNode extends Node {
 	onMessage(msg, done) {
 		const AudioOut = audioOut.constructor;
 	
-		if (msg.volume)
+		if (undefined !== msg.volume)
 			audioOut.enqueue(this.#stream, AudioOut.Volume, 256 * Number(msg.volume));
 
 		const play = msg.wave || msg.tones || msg.sbc || msg.resource || msg.samples;

@@ -455,7 +455,7 @@ if (globalThis.mcuHelper === undefined) {
 		},
 	
 		validateOptions(options) {
-			const validator = RED.validators.number();
+			const validator = v => mcuHelper.validatePin(v);
 			let result = true;
 			for (let key in options) {
 				const option = options[key];

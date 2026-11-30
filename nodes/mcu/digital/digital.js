@@ -132,9 +132,19 @@ class DigitalOutNode extends Node {
 	}
 	onMessage(msg, done) {
 		if (this.#io) {
-			const value = msg.payload ? 1 : 0;
-			this.#io.write(value);
-			this.status({fill:"green", shape:"dot", text: value.toString()});
+			let payload = msg.payload;
+			if ("true" === payload)
+				payload = true;
+			else if ("false" === payload)
+				payload = false;
+			const out = Number(payload);
+			if ((out >= 0) && (out <= 1)) {
+				const value = (1 === out) ? 1 : 0;
+				this.#io.write(value);
+				this.status({fill:"green", shape:"dot", text: value.toString()});
+			}
+			else
+				this.warn("Invalid input: " + out);
 		}
 		done();
 	}

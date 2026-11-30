@@ -382,12 +382,9 @@ export class Node {
 
 	constructor(id, flow, name) {
 		this.#flow = flow;
-		const properties = {
-			id: {value: id}
-		};
+		Object.defineProperty(this, "id", {value: id});
 		if (name)
-			properties.name = {value: name};
-		Object.defineProperties(this, properties);
+			this.name = name;
 	}
 	onStart(config) {
 		if (config.g)
@@ -1288,8 +1285,7 @@ class CompatibiltyNode extends Node {
 	#send;
 
 	constructor(id, flow, name, module) {
-		super(id, flow);
-		this.name = name;
+		super(id, flow, name);
 		this.#events = module;
 	}
 	onStart(config) {
@@ -1299,7 +1295,7 @@ class CompatibiltyNode extends Node {
 		this.#events = {};
 		module.call(this, {
 			...config,
-			name: this.name
+			name: this.name ?? ""
 		});
 	}
 	onMessage(msg, done) {

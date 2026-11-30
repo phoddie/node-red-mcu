@@ -24,6 +24,7 @@
 		- 8 data bits, no parity, 1 stop bit; no DTR, RTS, CTS, or DSR
 		- binary data is a Uint8Array (Buffer), strings are decoded as UTF-8
 		- smaller input buffer (bufMaxSize)
+		- input is copied in runs of bytes, rather than one byte at a time
 */
 
 import {Node, configFlowID} from "nodered";
@@ -44,6 +45,11 @@ function log(message) {		// as RED.log
 
 function unescape(value) {
 	return value.replace("\\n","\n").replace("\\r","\r").replace("\\t","\t").replace("\\e","\e").replace("\\f","\f").replace("\\0","\0"); // jshint ignore:line
+}
+
+const withoutResponse = Object.freeze({withoutResponse: true});
+function writeOptions(msg) {		// msg.withoutResponse: a Bluetooth LE central writes without response. Other transports ignore it.
+	return msg.withoutResponse ? withoutResponse : undefined;
 }
 
 function toBytes(value) {
@@ -177,7 +183,7 @@ class SerialOutNode extends Node {
 			if (err) {
 				node.error("serial port " + node.port.path + " " + err,msg);
 			}
-		});
+		}, writeOptions(msg));
 		done();
 	}
 
@@ -450,9 +456,9 @@ var serialPool = (function() {
 						}
 						return payload;
 					},
-					write: function(m,cb) {
+					write: function(m,cb,options) {
 						if (this._closing || !this.serial) { return; }		// as in Node-RED: a write to a port that is not open waits for it to open, which it does not
-						this.serial.write(m,cb);
+						this.serial.write(m,cb,options);
 					},
 					update: function(m,cb) {
 						if (this._closing || !this.serial) { return void cb?.("Port is not open"); }
@@ -465,6 +471,7 @@ var serialPool = (function() {
 							msg: msg,
 							payload: payload,
 							cb: cb,
+							options: writeOptions(msg),
 						}
 						this.queue.push(qobj);
 						// If we're enqueing the first message in line,
@@ -476,7 +483,7 @@ var serialPool = (function() {
 					writehead: function() {
 						if (!this.queue.length) { return; }
 						var qobj = this.queue[0];
-						this.write(qobj.payload,qobj.cb);
+						this.write(qobj.payload,qobj.cb,qobj.options);
 						var msg = qobj.msg;
 						var timeout = msg.timeout || responsetimeout;
 						this.tout = setTimeout(function () {
@@ -514,19 +521,72 @@ var serialPool = (function() {
 					},
 				}
 				var olderr = "";
+				// Node-RED MCU Edition: onData copies runs of bytes, rather than one byte at a time. A run ends at the split character,
+				// the end of a message, or the end of the data. One message per byte, and a count (msg.count on a request changes it)
+				// that is not from 1 to the buffer's size, use the original loop.
+				var copyRuns = (newline !== "") && ((spliton === "time") || (spliton === "interbyte") || (spliton === "char") || (spliton === "count"));
 				var onData = function(d) {
-					function emitData(data) {
+					function emitData(data) {		// data is a view of buf
 						if (active === true) {
-							var m = new Buffer(data);		// copy
+							var m = (binoutput !== "bin") ? decode(data) : new Buffer(data);		// copy
 							var last_sender = null;
 							if (obj.queue.length) { last_sender = obj.queue[0].sender; }
-							if (binoutput !== "bin") { m = decode(m); }
 							var msgout = obj.dequeue() || {};
 							msgout.payload = m;
 							msgout.port = port;
 							obj._emitter.emit('data', msgout, last_sender);
 						}
 						active = (waitfor === "") ? true : false;
+					}
+					function startTimer() {
+						// if we had a response timeout set, clear it:
+						// we'll emit at least 1 character at some point anyway
+						if (obj.tout) {
+							clearTimeout(obj.tout);
+							obj.tout = null;
+						}
+						obj.tout = setTimeout(function () {
+							obj.tout = null;
+							emitData(buf.subarray(0, i));
+							i=0;
+						}, Number(newline));
+					}
+
+					var runs = copyRuns, end = bufSize;		// a message ends after end bytes
+					if (runs && (spliton === "count")) {
+						end = parseInt(serialConfig.newline);
+						runs = (end >= 1) && (end <= bufSize) && (i < bufSize) && (newline !== 0) && (serialConfig.newline !== 0) && (serialConfig.newline !== "");
+					}
+					if (runs) {
+						for (var z = 0, length = d.length; z < length; ) {
+							if (!active) {		// drop what is before the start character
+								z = d.indexOf(waitfor, z);		// waitfor is a number, or a string that matches no byte
+								if (z < 0) { return; }
+								active = true;
+							}
+							var n = Math.min(length - z, Math.max(end - i, 1));		// a smaller msg.count ends the message at the next byte
+							if (spliton === "char") {
+								var at = d.indexOf(splitc[0], z);
+								if ((at >= 0) && (at < (z + n))) { n = at - z + 1; }
+							}
+							buf.set((n === length) ? d : d.subarray(z, z + n), i);
+							var first = (i === 0);
+							i += n;
+							z += n;
+							if (spliton === "count") { newline = serialConfig.newline; }
+							if ((i >= end) || ((spliton === "char") && (buf[i - 1] === splitc[0]))) {
+								if ((spliton === "time" || spliton === "interbyte") && obj.tout) {
+									clearTimeout(obj.tout);
+									obj.tout = null;
+								}
+								emitData(buf.subarray(0, i));
+								i = 0;
+							}
+							else if ((spliton === "time" && first) || (spliton === "interbyte" && z === length)) {
+								startTimer();		// time: at the first byte; interbyte: at the last byte of the data
+							}
+						}
+						return;
 					}
 
 					for (var z=0; z<d.length; z++) {
@@ -545,35 +605,34 @@ var serialPool = (function() {
 
 						// do the timer thing
 						if (spliton === "time" || spliton === "interbyte") {
-							// start the timeout at the first character in case of regular timeout
-							// restart it at the last character of the this event in case of interbyte timeout
-							if ((spliton === "time" && i === 1) ||
-								(spliton === "interbyte" && z === d.length-1)) {
-								// if we had a response timeout set, clear it:
-								// we'll emit at least 1 character at some point anyway
+							if (i === bufMaxSize) {		// full: emit it now, as "char" does (bufMaxSize is 32768 in Node-RED, so it rarely fills there)
 								if (obj.tout) {
 									clearTimeout(obj.tout);
 									obj.tout = null;
 								}
-								obj.tout = setTimeout(function () {
-									obj.tout = null;
-									emitData(buf.slice(0, i));
-									i=0;
-								}, Number(newline));
+								emitData(buf.subarray(0, i));
+								i = 0;
+								continue;
+							}
+							// start the timeout at the first character in case of regular timeout
+							// restart it at the last character of the this event in case of interbyte timeout
+							if ((spliton === "time" && i === 1) ||
+								(spliton === "interbyte" && z === d.length-1)) {
+								startTimer();
 							}
 						}
 						// count bytes into a buffer...
 						else if (spliton === "count") {
 							newline = serialConfig.newline;
 							if ( i >= parseInt(newline)) {
-								emitData(buf.slice(0,i));
+								emitData(buf.subarray(0,i));
 								i=0;
 							}
 						}
 						// look to match char...
 						else if (spliton === "char") {
 							if ((c === splitc[0]) || (i === bufMaxSize)) {
-								emitData(buf.slice(0,i));
+								emitData(buf.subarray(0,i));
 								i=0;
 							}
 						}

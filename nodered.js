@@ -1141,19 +1141,69 @@ class FilterNode extends Node {		// rbe.js, with configuration resolved by noder
 	}
 }
 
+function findLinkIn(caller, target, dynamic) {		// linkcallTargets.getTargetNode
+	const node = RED.nodes.getNode(target);
+	if (node instanceof LinkInNode)
+		return node;
+
+	if (target && dynamic) {
+		let local, localCount = 0, any, count = 0;
+		for (const flow of globalThis.flows.values()) {
+			const isLocal = caller === flow.getNode(caller.id);
+			for (const node of flow.nodes()) {
+				if (!(node instanceof LinkInNode) || (node.name !== target))
+					continue;
+				any = node;
+				count += 1;
+				if (isLocal) {
+					local = node;
+					localCount += 1;
+				}
+			}
+		}
+		if (1 === localCount)
+			return local;
+		if (1 === count)
+			return any;
+		if (count > 1)
+			throw new Error(`Multiple link-in nodes named '${target}' found`);
+	}
+	throw new Error(`target link-in node '${target || ""}' not found`);
+}
+
 let inflight;		// shared across LinkCallNode instances
 class LinkCallNode extends Node {
 	#link;
+	#links;
 	#timeout;
 
 	onStart(config) {
 		super.onStart(config);
 
 		inflight ??= new Map;
-		this.#link = RED.nodes.getNode(config.links[0]);
+		if ("dynamic" === config.linkType)
+			this.#links = new Map;
+		else
+			this.#link = config.links?.[0];		// ID, until the first message finds the node
 		this.#timeout = config.timeout;
 	}
 	onMessage(msg, done) {
+		let link = this.#link;
+		try {
+			if (this.#links) {
+				link = this.#links.get(msg.target);
+				if (!link) {
+					link = findLinkIn(this, msg.target, true);
+					this.#links.set(msg.target, link);
+				}
+			}
+			else if (!(link instanceof LinkInNode))
+				this.#link = link = findLinkIn(this, link, false);
+		}
+		catch (e) {
+			return void this.error(e, msg);
+		}
+
 		const id = generateId(); 	// Node-RED uses 14 byte ID here
 		msg._linkSource ??= [];
 		msg._linkSource.push({
@@ -1161,7 +1211,7 @@ class LinkCallNode extends Node {
 			node: this.id
 		});
 
-		this.#link.send(msg);
+		link.send(msg);
 
 		const state = {
 			done

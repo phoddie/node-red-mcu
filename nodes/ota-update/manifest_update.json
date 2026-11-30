@@ -33,6 +33,12 @@
 				"$(EMBEDDED)/update"
 			]
 		},
+		"gecko2": {
+			"include": [
+				"$(EMBEDDED)/storage/flash",
+				"$(EMBEDDED)/update"
+			]
+		},
 		"...": {
 			"warning": "OTA not supported"
 		}

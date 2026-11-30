@@ -179,10 +179,10 @@ class I2COutNode extends Node {
 					if (!bytes)		// as Node-RED: only the command
 						break;
 					data = new Uint8Array(bytes);
-					payload >>>= 0;
+					payload = Math.trunc(payload);
 					for (let i = 0; i < bytes; i++) {
-						data[i] = payload;
-						payload >>>= 8;
+						data[i] = payload % 256;
+						payload = Math.floor(payload / 256);
 					}
 					} break;
 				case "string":
@@ -193,6 +193,10 @@ class I2COutNode extends Node {
 						data = Uint8Array.from(payload);
 					else if (payload instanceof Uint8Array)
 						data = payload;
+					else if (ArrayBuffer.isView(payload))
+						data = new Uint8Array(payload.buffer, payload.byteOffset, payload.byteLength);
+					else if (payload instanceof ArrayBuffer)
+						data = new Uint8Array(payload);
 					break;
 			}
 

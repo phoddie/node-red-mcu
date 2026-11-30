@@ -43,11 +43,17 @@
 <script type="text/javascript" src="resources/@moddable-node-red/mcu/library.js"></script>
 
 <script type="text/markdown" data-help-name="mcu_pulse_count">
-MCU node to set an [ECMA-419 Pulse Count input](https://419.ecma-international.org/#io-classes-pulse-count).
+MCU node to read an [ECMA-419 Pulse Count input](https://419.ecma-international.org/#io-classes-pulse-count).
 
 ### Outputs
-: payload (number) : the current reading of the pulse count input (always an integer)
+: payload (number) : the current reading of the pulse count input (always an integer, and may be negative)
 
 ### Details
+The "Signal Pin" and "Control Pin" are GPIO numbers (`13`) or, on hosts with GPIO port names (e.g. Zephyr), port name and number (`gpio0/13`).
+
+The two pins are the A and B signals of a quadrature (rotary) encoder. The count goes up or down with the direction.
+
 A message is sent with the current pulse count reading whenever a change to the pulse count is detected.
+
+The node's status shows the last reading.
 </script>

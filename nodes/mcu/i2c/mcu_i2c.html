@@ -162,15 +162,20 @@
 MCU node to read from an [ECMA-419 I2C instance](https://419.ecma-international.org/#io-classes-i-c-synchronous-io).
 
 ### Outputs
-: payload (buffer) : the bytes read from the I2C input
+: payload (buffer | number) : the bytes read from the I2C input, or a number when one byte is read
 : address (number) : the I2C address read from
+: command (number) : the I2C command, or `NaN` if none
+: size (number) : the number of bytes read
 
 ### Inputs
 : address (number) : Optional. Sets the I2C address, if not set in the configuration
 : command (number) : Optional. Sets the I2C command, if not set in the configuration
+: bytes (number) : Optional. Sets the number of bytes to read, if not set in the configuration
 
 ### Details
-If the I2C read fails, no output message is sent.
+With "Bus", the host's I2C bus is used (`default` unless named). With "Pins", "Data" and "Clock" are GPIO numbers (`13`) or, on hosts with GPIO port names (e.g. Zephyr), port name and number (`gpio0/13`). "Speed" defaults to 100 kHz.
+
+If the I2C read fails, no output message is sent. The error goes to Catch nodes and the status shows "error".
 
 Based on the [Raspberry Pi I2C Input Node](https://flows.nodered.org/node/node-red-contrib-i2c).
 </script>
@@ -179,14 +184,19 @@ Based on the [Raspberry Pi I2C Input Node](https://flows.nodered.org/node/node-r
 MCU node to write to an [ECMA-419 I2C instance](https://419.ecma-international.org/#io-classes-i-c-synchronous-io).
 
 ### Inputs
-: payload (buffer, array, string, number) : the data to write to the I2C instance
+: payload (buffer | array | string | number) : the data to write to the I2C instance (also ArrayBuffer and typed arrays)
 : address (number) : Optional. Sets the I2C address, if not set in the configuration
 : command (number) : Optional. Sets the I2C command, if not set in the configuration
+: bytes (number) : Optional. Sets the size of a number payload, if not set in the configuration
 
 ### Details
-The input message is sent unchanged, unless the I2C write fails, in which case no output message is sent. This allows chaining of I2C Output nodes.
+With "Bus", the host's I2C bus is used (`default` unless named). With "Pins", "Data" and "Clock" are GPIO numbers (`13`) or, on hosts with GPIO port names (e.g. Zephyr), port name and number (`gpio0/13`). "Speed" defaults to 100 kHz.
 
-If the input `payload` is a number the `Bytes` value in the configuration determines the size of the integer output. The value is always writtein in little-endian order.
+The "Payload" property selects the data to write, `msg.payload` by default.
+
+The input message is sent unchanged, unless the I2C write fails, in which case no output message is sent. The error goes to Catch nodes and the status shows "error". This allows chaining of I2C Output nodes.
+
+If the payload is a number the `Bytes` value in the configuration determines the size of the integer output. The value is always written in little-endian order. With `Bytes` of 0, only the command is written.
 
 Based on the [Raspberry Pi I2C Output Node](https://flows.nodered.org/node/node-red-contrib-i2c).
 </script>

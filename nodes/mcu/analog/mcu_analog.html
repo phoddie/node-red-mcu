@@ -55,7 +55,13 @@ MCU node to read from an [ECMA-419 Analog](https://419.ecma-international.org/#i
 : resolution (number) : number of bits of resolution provided by the input
 
 ### Details
-When a message is received, a message is output with the current reading.
+The "Pin" is a GPIO number (`13`) or, on hosts with GPIO port names (e.g. Zephyr), port name and number (`gpio0/13`).
+
+When a message is received, it is output with the current reading. Its other properties are kept.
 
 The requested resolution of the analog input may be set in the property editor. This is only a request and is constrained by the capabilities of the underlying hardware. The actual number of bits is reported in the `resolution` property of the message.
+
+The node's status shows the last reading.
+
+Several Analog nodes may use the same pin. They share the first node's "Resolution".
 </script>

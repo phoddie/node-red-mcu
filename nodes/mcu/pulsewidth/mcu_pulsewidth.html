@@ -54,5 +54,11 @@ MCU node to monitor an ECMA-419 style Pulse Width input.
 : payload (number) : measured pulse width in microseconds
 
 ### Details
+The "Pin" is a GPIO number (`13`) or, on hosts with GPIO port names (e.g. Zephyr), port name and number (`gpio0/13`).
+
+The "Mode" popup selects the pin's pull-up or pull-down resistor, if any. "Edges" selects what is measured, e.g. "Rising To Falling" is the time the pin is high.
+
 A message is sent when a new pulse width reading is detected.
+
+The node's status shows the last reading.
 </script>

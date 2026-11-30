@@ -21,7 +21,7 @@
 	"bugs": {
 		"url": "https://github.com/phoddie/node-red-mcu/issues"
 	},
-	"homepage": "https://github.com/phoddie/node-red-mcu/nodes/ota-update/readme.md",
+	"homepage": "https://github.com/phoddie/node-red-mcu/blob/main/nodes/ota-update/readme.md",
 	"engines": {
 		"node": ">=14.0.0"
 	},

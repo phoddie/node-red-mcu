@@ -49,5 +49,13 @@ MCU node to set an [ECMA-419 PWM Output](https://419.ecma-international.org/#io-
 : payload (number) : value from 0.0 to 1.0
 
 ### Details
-The `payload` value is multiplied by the PWM's `resolution` to calculate the output value. 
+The "Pin" is a GPIO number (`13`) or, on hosts with GPIO port names (e.g. Zephyr), port name and number (`gpio0/13`).
+
+The "Frequency" is in Hz. Leave it blank for the host's default.
+
+The `payload` value is multiplied by the PWM's `resolution` to calculate the output value.
+
+The node's status shows the last value written.
+
+Several PWM Out nodes may use the same pin. They share the first node's "Frequency".
 </script>

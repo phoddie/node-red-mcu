@@ -130,9 +130,13 @@ MCU node to monitor an [ECMA-419 Digital Input](https://419.ecma-international.o
 
 ### Outputs
 : payload (number) : 0 or 1
-: topic (string) : a string of the form `gpio/{pin}` (for compatibilty with the "rpi-gpio in" node), with the pin as configured: a number (`gpio/13`), or a port and number (`gpio/gpio0/13`)
+: topic (string) : `gpio/` followed by the pin, for example `gpio/13` (same as "rpi-gpio in" node)
 
 ### Details
+The "Pin" is a GPIO number (`13`) or, on hosts with GPIO port names (e.g. Zephyr), port name and number (`gpio0/13`).
+
+The "Mode" popup selects the pin's pull-up or pull-down resistor, if any.
+
 A message is sent when the input changes. If the "Edge" filter includes "rising" then messages are sent for transitions from 0 to 1; if it includes "falling", for transitions from 1 to 0.
 
 If "Invert" is checked in the property editor, the output is 1 for low and 0 for high.
@@ -140,6 +144,10 @@ If "Invert" is checked in the property editor, the output is 1 for low and 0 for
 If "Read initial state of pin on restart?" is checked, a message is output at start-up with the current value of the digital input.
 
 If "Debounce" is set to a non-zero value, that number of milliseconds is waited after an input change is detected to report the reading. This can be useful in filtering out noise in transitions.
+
+The node's status shows the last value read, or "debounce" while waiting.
+
+Several Digital In nodes may use the same pin if their "Mode", "Edge", and "Invert" settings match. Otherwise, the node does not start and its status shows "mismatch".
 </script>
 
 <script type="text/markdown" data-help-name="mcu_digital_out">
@@ -149,10 +157,18 @@ MCU node to set an [ECMA-419 Digital Output](https://419.ecma-international.org/
 : payload (number) : value to set the digital output, 0 or 1
 
 ### Details
-The input `payload` is treated as a number, with 0 setting the output to 0 and any other value setting it to 1.
+The "Pin" is a GPIO number (`13`) or, on hosts with GPIO port names (e.g. Zephyr), port name and number (`gpio0/13`).
+
+The "Mode" popup selects a standard or open drain output.
+
+The input `payload` is treated as a number: 1 (or `true`) sets the output to 1, and 0 (or `false`) sets it to 0. Values outside 0 to 1 are ignored with a warning.
 
 If "Invert" is checked in the property editor, an input of 1 sets the output low and 0 to high.
 
 The "Initial state" popup is used to set the initial state of the output to 0, 1, or to leave it as-is.
+
+The node's status shows the last value written.
+
+Several Digital Out nodes may use the same pin if their "Mode" settings match. Otherwise, the node does not start and its status shows "mismatch".
 </script>
 

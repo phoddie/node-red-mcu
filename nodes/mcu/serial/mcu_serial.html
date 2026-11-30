@@ -105,6 +105,8 @@
 		<dd>data to be sent via the serial port</dd>
 		<dt class="optional">baudrate <span class="property-type">string</span></dt>
 		<dd>baudrate of the serial port (optional)</dd>
+		<dt class="optional">withoutResponse <span class="property-type">boolean</span></dt>
+		<dd>Bluetooth LE central: write without response (faster, not acknowledged)</dd>
 	</dl>
 	<p>Only the <code>msg.payload</code> is sent.</p>
 	<p>Optionally the baudrate of a UART can be changed using <code>msg.baudrate</code>.</p>
@@ -168,10 +170,11 @@
 		<li><code>msg.count</code> if set this will override the configured number of characters
 			as long as it is less than the number configured.</li>
 		<li>Optionally the baudrate of a UART can be changed using <code>msg.baudrate</code></li>
+		<li><code>msg.withoutResponse</code> set to <code>true</code> makes a Bluetooth LE central write without response (faster, not acknowledged).</li>
 	</ul>
 	<h3>Outputs</h3>
 	<ul>
-		<li><code>msg.payload</code> is the response. If no response occured, this property is removed.</li>
+		<li><code>msg.payload</code> is the response. If no response occurred, this property is removed.</li>
 		<li><code>msg.status</code> is <code>"OK"</code> in case a response is received,
 			or <code>"ERR_TIMEOUT"</code> if a timeout occurs.</li>
 		<li>Any other property coming from the input will be preserved.</li>

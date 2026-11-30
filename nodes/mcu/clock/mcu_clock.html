@@ -132,14 +132,14 @@
 <script type="text/javascript" src="resources/@moddable-node-red/mcu/library.js"></script>
 
 <script type="text/markdown" data-help-name="mcu_clock">
-MCU node to read time from [ECMA-419 Real-Time Clock class](https://github.com/EcmaTC53/spec/blob/master/docs/tc53.md#16-real-time-clock-class-pattern) implementations.
+MCU node to read time from [ECMA-419 Real-Time Clock class](https://419.ecma-international.org/#real-time-clock-class-pattern) implementations.
 
 ### Outputs
 : payload (number) :  The current time of the Real-Time Clock as a JavaScript time value, milliseconds since the midnight at the beginning of January 1, 1970, UTC
 
 ### Inputs
 : configuration (object) : Optional. If present, passed to the driver's <code>configure()</code> method and no time reading is taken
-: payload (number) : Optional. If present, used as a JavaScript time value to set the Real-Time Clock and no time reading is taken
+: payload (number) : Optional. If not 0 or empty, used as a JavaScript time value to set the Real-Time Clock and no time reading is taken
 
 ### Details
 The Clock node performs one of three operations based on the input message:
@@ -147,4 +147,11 @@ The Clock node performs one of three operations based on the input message:
 2. Set the current time of the RTC
 3. Configure the RTC
 
+An Inject node's default timestamp payload sets the RTC. To read the time, inject an empty payload.
+
+Pins are GPIO numbers (`13`) or, on hosts with GPIO port names (e.g. Zephyr), port name and number (`gpio0/13`).
+
+"Developer Board Clocks" are RTCs built into a board, configured by its host.
+
+In full Node-RED, the Clock node does nothing.
 </script>

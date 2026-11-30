@@ -177,11 +177,15 @@ Read samples from [ECMA-419 sensor class](https://419.ecma-international.org/#se
 : callback (string) :  if sample triggered by callback, the name of the callback; otherwise, property is not present
 
 ### Details
-Sensors output a sample when a message is received. An Inject node can be used to trigger a sample reading. A repeating Inject node is a convenient for periodic sampling. If the sensor is unable to to provide a sample, no message is output from the sensor node.
+Pins are GPIO numbers (`13`) or, on hosts with GPIO port names (e.g. Zephyr), port name and number (`gpio0/13`).
+
+Sensors output a sample when a message is received. An Inject node can be used to trigger a sample reading. A repeating Inject node is convenient for periodic sampling. If the sensor is unable to provide a sample, no message is output from the sensor node. If sampling fails, the sensor is closed and the status shows "disconnected" until restart.
+
+Some drivers sample asynchronously. The message is sent when the sample is ready.
 
 The [format of the sample payload](https://419.ecma-international.org/#sensor-classes) is defined by ECMA-419 based on the type of sensor.
 
-Some sensors report when a sensor reading is ready. How this works vary by sensor. For these sensors, no input trigger is required. Instead, the Sensor node outputs a message when a sensor reading is available. The message output also includes a `callback` property with the name of the callback as defined by the driver, for example `onAlert` or `onSample`.
+Some sensors report when a sensor reading is ready. How this works varies by sensor. For these sensors, no input trigger is required. Instead, the Sensor node outputs a message when a sensor reading is available. The message output also includes a `callback` property with the name of the callback as defined by the driver, for example `onAlert` or `onSample`.
 
 When running in full Node-RED the Sensor node generates simulated sensor values for common sensor types. This is useful for debugging flows before deploying them to the MCU.
 </script>

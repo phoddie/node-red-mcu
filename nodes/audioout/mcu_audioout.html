@@ -104,19 +104,21 @@
         <dt>sbc <span class="property-type">string</span></dt>
         <dd>HTTP URL to SBC compressed audio stream (single channel only)</dd>
         <dt>resource <span class="property-type">string</span></dt>
-        <dd>Name of Resource containing audio)</dd>
-        <dt>tones <span class="property-type">string</span></dt>
+        <dd>Name of Resource containing audio (<code>.maud</code> is added if needed)</dd>
+        <dt>tones <span class="property-type">array</span></dt>
         <dd>Array of tones to play. Each array entry is a two element array of frequency and duration in milliseconds</dd>
         <dt>samples <span class="property-type">Uint8Array / Buffer</span></dt>
-        <dd>Binary data buffer of audio samples</dd>
+        <dd>Binary data buffer of audio samples, in the audio output's format (sample rate, bits per sample, channels)</dd>
         <dt>flush <span class="property-type">any</span></dt>
         <dd>When present, the flush property causes any pending audio to be cancelled</dd>
         <dt>volume <span class="property-type">number</span></dt>
         <dd>Sets the volume of the audio output. 1.0 is full volume, 0 is silent, and values between 1.0 and 2.0 overdrive the audio.</dd>
     </dl>
     <h3>Details</h3>
-    <p>The "volume" property is initial volume of the stream. Value between 1,0 and 2.0 overdrive the audio and may result in distortion.</p>
-    <p>Only one of "wave", "sbc", "resource", "samples", and "tones" may be used a each message.</p>
+    <p>The "volume" property is initial volume of the stream. Values between 1.0 and 2.0 overdrive the audio and may result in distortion.</p>
+    <p>Only one of "wave", "sbc", "resource", "samples", and "tones" may be used in each message.</p>
     <p>Starting playback of audio flushes the currently playing audio on that stream.</p>
+    <p>Each Audio Out node plays on its own stream, mixed with the others. The host sets the number of streams.</p>
+    <p>Complete nodes are triggered when playback finishes.</p>
     <p>When running in full Node-RED the node is just a placeholder and does not play audio.</p>
 </script>

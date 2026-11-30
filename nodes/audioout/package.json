@@ -1,7 +1,7 @@
 {
 	"name": "@moddable-node-red/audioout",
 	"version": "1.0.0",
-	"description": "example",
+	"description": "",
 	"license": "LGPLv3",
 	"node-red" : {
 		"nodes": {

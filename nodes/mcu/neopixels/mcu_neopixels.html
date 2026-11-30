@@ -4,7 +4,7 @@
 		color: mcuHelper.color,
 		defaults: {
 			name: { value:"" },
-			pin: { value:"?" },
+			pin: { value:"?", validate: v => ("" === v) || mcuHelper.validatePin(v) },		// blank: the host's NeoPixels (globalThis.lights)
 			length: { value:"" },
 			order: { value:"RGB" },
 			mode: { value:"3" },
@@ -25,7 +25,7 @@
 			let input;
 			
 			input = $(`#node-input-pin`);
-			input.typedInput({ type: "num" });
+			input.typedInput({ type: "pin", types: [{...mcuHelper.pinType, validate: v => ("" === v) || mcuHelper.validatePin(v)}] });
 			input.typedInput("value", this.pin);
 			
 			$('#node-input-brightness').on("input", function() {
@@ -104,28 +104,32 @@
 <script type="text/markdown" data-help-name="mcu_neopixels">
 MCU node to drive a string of NeoPixel or ws2812 LEDs.
 
+The "Pin" is a GPIO number (`13`) or, on hosts with GPIO port names (e.g. Zephyr), port name and number (`gpio0/13`). Leave it blank to use the host's NeoPixels (e.g. M5Atom Matrix).
+
 Defaults to a bar chart style mode using configured foreground and background colors.
 It can also display a needle (single pixel) type gauge.
 
 It can accept a number in `msg.payload` that can be either the
 number of pixels, or a percentage of the total length.
 
-To change the foregound color, send a CSV of *html color,length*.
+To change the foreground color, send a CSV of *html color,length*.
 
 To set the background send an *html color* name.
 To set several pixels using color names, send an Array of color names on the `colorNames` property. The Array may be sparse to set only some pixels.
 
-To set several pixels using RGB color values, send an Array of integers on the `color` property. The Array may be sparse to set only some pixels.
+To set several pixels using RGB color values, send an Array of integers (`0xRRGGBB`) on the `colors` property. The Array may be sparse to set only some pixels.
+
+`colorNames` and `colors` start at the first pixel, or at `msg.start`.
 
 [Here is a list](https://html-color-codes.info/color-names/) of html color names.
 
-You can also select shift modes where a single color pixel is added to either the start or the end of the strip.
+You can also select shift modes where a single color pixel is added to either the start or the end of the strip. Send a CSV string *r,g,b* to add a pixel.
 
-The *nth* pixel is set by `msg.payload` with a CSV string *n,r,g,b*
-<!-- The whole strip is set by `msg.payload` with a CSV string *r,g,b</i> -->
-A range of pixels from *x* to *y* can be set by `msg.payload`
-with a CSV string *x,y,r,g,b*
-`msg.brightness` can be used to dynamically set brightness level
+In bar and needle modes, a CSV string *r,g,b* fills the strip, *n,r,g,b* sets the *nth* pixel, and *x,y,r,g,b* sets pixels *x* to *y*. Pixels are numbered from 1.
+
+`msg.brightness` sets the brightness, from 0 to 100.
+
+"Wipe Time" is the delay between pixels as they change. With 0, they change at once.
 
 Based on the <a href="https://flows.nodered.org/node/node-red-node-pi-neopixel">Raspberry Pi NeoPixels Node</a>.
 </script>

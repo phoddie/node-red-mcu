@@ -105,8 +105,8 @@
 		<dd>data to be sent via the serial port</dd>
 		<dt class="optional">baudrate <span class="property-type">string</span></dt>
 		<dd>baudrate of the serial port (optional)</dd>
-		<dt class="optional">withoutResponse <span class="property-type">boolean</span></dt>
-		<dd>Bluetooth LE central: write without response (faster, not acknowledged)</dd>
+		<dt class="optional">response <span class="property-type">boolean</span></dt>
+		<dd>Bluetooth LE central: <code>false</code> writes without response (faster, not acknowledged)</dd>
 	</dl>
 	<p>Only the <code>msg.payload</code> is sent.</p>
 	<p>Optionally the baudrate of a UART can be changed using <code>msg.baudrate</code>.</p>

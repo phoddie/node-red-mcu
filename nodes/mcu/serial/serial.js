@@ -47,9 +47,9 @@ function unescape(value) {
 	return value.replace("\\n","\n").replace("\\r","\r").replace("\\t","\t").replace("\\e","\e").replace("\\f","\f").replace("\\0","\0"); // jshint ignore:line
 }
 
-const withoutResponse = Object.freeze({withoutResponse: true});
-function writeOptions(msg) {		// msg.withoutResponse: a Bluetooth LE central writes without response. Other transports ignore it.
-	return msg.withoutResponse ? withoutResponse : undefined;
+const noResponse = Object.freeze({response: false});
+function writeOptions(msg) {		// msg.response false: a Bluetooth LE central writes without response. Other transports ignore it.
+	return (false === msg.response) ? noResponse : undefined;
 }
 
 function toBytes(value) {

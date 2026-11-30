@@ -54,7 +54,7 @@ class BLECentralTransport {
 	#rx;
 	#tx;
 	#connected = false;
-	#pending = [];		// {bytes, offset, callback, withoutResponse}
+	#pending = [];		// {bytes, offset, callback, response}
 	#busy = false;
 	#timer;
 	#retry;
@@ -66,7 +66,7 @@ class BLECentralTransport {
 	write(bytes, callback, options) {
 		if (!this.#connected)
 			return;		// as in Node-RED: a write to a port that is not open waits for it to open, which it does not
-		this.#pending.push({bytes, offset: 0, callback, withoutResponse: options?.withoutResponse});
+		this.#pending.push({bytes, offset: 0, callback, response: options?.response});
 		this.#drain();
 	}
 	update(options, callback) {
@@ -269,7 +269,7 @@ class BLECentralTransport {
 			this.#written(write, chunk.length, error);
 		};
 		try {
-			if (write.withoutResponse)
+			if (false === write.response)
 				client.write(this.#rx, chunk, noResponse, written);
 			else
 				client.write(this.#rx, chunk, written);

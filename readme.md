@@ -1,7 +1,7 @@
 # Node-RED MCU Edition
-Copyright 2022-2025, Moddable Tech, Inc. All rights reserved.<br>
+Copyright 2022-2026, Moddable Tech, Inc. All rights reserved.<br>
 Peter Hoddie<br>
-Updated August 14, 2025<br>
+Updated November 30, 2026<br>
 
 <img src="./assets/node-red-mcu-logo.png" width=200 height=200/>
 
@@ -10,7 +10,7 @@ This document introduces an implementation of the Node-RED runtime that runs on 
 
 Node-RED is built on Node.js and, consequently, runs where Node.js does: desktop computers and single-board computers like the Raspberry Pi. Because of the dependency on Node.js, Node-RED cannot run where Node cannot, notably the low-cost MCUs found in many IoT products and popular in the maker community.
 
-These MCUs are able to run the same JavaScript language used by Node-RED thanks to the XS JavaScript engine in the [Moddable SDK](https://github.com/Moddable-OpenSource/moddable). However, these MCUs have much less RAM, much less CPU power, and an RTOS instead of a Unix-derived OS. As a result, they require a very different implementation. A typical target microcontroller is the ESP32, running FreeRTOS with about 280&nbsp;KB of free RAM and a 160&nbsp;MHz CPU clock. 
+These MCUs are able to run the same JavaScript language used by Node-RED thanks to the XS JavaScript engine in the [Moddable SDK](https://github.com/Moddable-OpenSource/moddable). However, these MCUs have much less RAM, much less CPU power, and a relatively simple RTOS instead of a Unix-style OS. As a result, they require a very different implementation. A typical target microcontroller is the ESP32, running FreeRTOS with about 280&nbsp;KB of free RAM and a 160&nbsp;MHz CPU clock. 
 
 The implementation converts the JSON descriptions output by Node-RED to JavaScript objects that are compatible with MCUs. The implementation uses standard JavaScript running in the Moddable SDK runtime. The [ECMA-419](https://419.ecma-international.org) standard, the ECMAScript® Embedded Systems API Specification, is used for I/O such as access to pin hardware and networking.
 
@@ -24,7 +24,7 @@ This effort is intended to evaluate whether it is feasible to support Node-RED o
 Efficiency is essential for resource constrained device, but it is not a priority yet. For the current goal of determining if it is realistic to support Node-RED on MCUs, the projects just need to run, not run optimally. 
 
 ## Method
-The conversion from Node-RED JSON objects to JavaScript objects happens in two separate phase. The first phase happens while building a Node-RED MCU project; the second phase, while running the project.
+The conversion from Node-RED JSON objects to JavaScript objects happens in two separate phases. The first phase happens while building a Node-RED MCU project; the second phase, while running the project.
 
 The following sections look at some examples of the transform, starting from the Node-RED configuration of each object.
 
@@ -48,8 +48,10 @@ Node-RED generates this JSON for the HTTP Request.
     "tls": "",
     "persist": false,
     "proxy": "",
+    "insecureHTTPParser": false,
     "authType": "",
     "senderr": true,
+    "headers": [],
     "credentials": {},
     "x": 420,
     "y": 420,
@@ -61,25 +63,25 @@ Node-RED generates this JSON for the HTTP Request.
 }
 ```
 
-The `nodered2mcu` tool converts this JSON to two JavaScript calls. The first creates the node and adds it to the flow. The second initializes the node with a subset of the properties of the Node-RED generated JSON:
+The `nodered2mcu` tool converts this JSON to two JavaScript calls. The first creates the node and adds it to the flow. The second, made after all the nodes of the flows have been created, initializes the node with a subset of the properties of the Node-RED generated JSON. Properties with default values, such as `paytoqs`, `proxy`, and `authType` here, are removed.
 
 ```js
 createNode("http request", "b0bc5df11987f5b1", "JSON Request", flow);
-
-node.onStart({
+...
+node = nodes.next().value;	// http request - b0bc5df11987f5b1
+start(node, {
 	method: "GET",
 	ret: "obj",
-	paytoqs: "ignore",
 	url: "",
 	tls: "",
 	persist: false,
-	proxy: "",
-	authType: "",
 	senderr: true,
 	credentials: {},
 	wires: [["601862f19774933c"]],
 });
 ```
+
+The `start` function calls the node's `onStart` method with the configuration. If `onStart` throws an exception, `start` reports the error and sets the node's status.
 
 This JavaScript is compiled into the Node-RED MCU Edition project and run on the device. The implementation of the `HTTPRequestNode` uses this JSON to implement the HTTP request. In this case, the URL for the HTTP request is provided by an Inject node. The next section shows the implementation of the inject.
 
@@ -117,13 +119,13 @@ Node-RED generates this JSON for the Inject node.
     ]
 }
 ```
-The `nodered2mcu` tool optimize this JSON considerably by converting the data to two JavaScript functions.
+The `nodered2mcu` tool optimizes this JSON considerably by converting the data to two JavaScript functions.
 
 ```js
 createNode("inject", "b0afa70581ce895a", "GET httpbin/json", flow);
-
+...
 node = nodes.next().value;	// inject - b0afa70581ce895a
-node.onStart({
+start(node, {
 	wires: [["b0bc5df11987f5b1"]],
 	trigger: function () {
 		const msg = {};
@@ -136,14 +138,14 @@ node.onStart({
 });
 ```
 
-By converting to JavaScript, `nodered2mcu` can include JavaScript functions in addition to JSON values. It creates a `trigger` function to perform the inject operation described by the JSON and an `initialize` function to set up a timer that invokes `trigger` after the initial delay. This optimization allows the Inject node to run more quickly than interpreting the JSON configuration on the MCU. It also tends to require less RAM.
+By converting JSON flows to JavaScript, `nodered2mcu` can include JavaScript functions in addition to JSON values. Here it creates a `trigger` function to perform the inject operation described by the JSON and an `initialize` function to set up a timer that invokes `trigger` after the initial delay. This optimization allows the Inject node to run more quickly than interpreting the JSON configuration on the MCU. It also tends to require less RAM.
 
-## Change
+### Change
 Here is a typical Change node.
 
 <img src="./assets/change-configure.png" width=400/>
 
-Node-RED generates this JSON for the HTTP Request.
+Node-RED generates this JSON for the Change node.
 
 ```json
 {
@@ -186,14 +188,19 @@ The `nodered2mcu` tool is able to reduce this large block of JSON to a JavaScrip
 
 ```js
 createNode("change", "734223794d10f7cc", "", flow);
-
-node.onStart({
+...
+node = nodes.next().value;	// change - 734223794d10f7cc
+start(node, {
 	wires: [["e34b347db64fcdc8"]],
 	onMessage: function (msg) {
-		let temp = msg.payload;
-		delete msg.payload
-		msg.DEBUGGER = temp;
-		this.flow.set("one", "one one one one");
+		try {
+			const temp = msg.payload;
+			delete msg.payload;
+			msg.DEBUGGER = temp;
+		} catch {}
+		{
+			this.flow.set("one", "one one one one");
+		}
 		return msg;
 	},
 });
@@ -211,7 +218,7 @@ Based on these early results, it seems possible to provide a valuable implementa
 ## Ways to Help
 Based on this investigation, bringing Node-RED to MCUs seems both possible and desirable. It is not a small effort, however. It will require expertise in embedded software development, ECMA-419, the Moddable SDK, the Node-RED runtime, and developing flows with Node-RED. Here are some ways you might help:
 
-- Help spread the world. 
+- Help spread the word.
 - Give it a try. Share what you find – what works and what doesn't.
 - Help implement some of the incomplete features of the initial node suite
 - Implement additional nodes
@@ -224,9 +231,11 @@ Based on this investigation, bringing Node-RED to MCUs seems both possible and d
 Please open an issue or submit a pull request on this repository on GitHub. You can also reach out to [@phoddie](https://twitter.com/phoddie) and [@moddabletech](https://twitter.com/moddabletech) on Twitter or chat in real time on our [Gitter page](https://gitter.im/embedded-javascript/moddable).
 
 ## Running Flows on an MCU
-Node-RED MCU Edition is a Moddable SDK project. It is built and run just like any Moddable SDK project. Flows run on ESP8266, ESP32, and Raspberry Pi Pico MCUs, and in the Moddable SDK simulator on macOS and Linux computers. Node-RED MCU Edition requires the Moddable SDK from August 8, 2022 (or later).
+Node-RED MCU Edition is a Moddable SDK project. It is built and run just like any Moddable SDK project. Flows run on ESP8266, ESP32, Gecko Series 2, and Raspberry Pi Pico MCUs, on boards supported by the Moddable SDK's Zephyr port, and in the Moddable SDK simulator on macOS and Linux computers. Node-RED MCU Edition requires the Moddable SDK 10.2.0 (or later).
 
-Of course, the Node-RED flows must be added to the project. The JSON version of the flows is stored in the `nodes.json` source file. There are two part to moving a Node-RED project to the Node-RED MCU Edition project.
+The behaviors described in this document are those of Node-RED 5. Flows created with from earlier versions of Node-RED are also supported.
+
+Of course, the Node-RED flows must be added to the project. The JSON version of the flows is stored in the `flows.json` source file. There are two parts to moving a Node-RED project to the Node-RED MCU Edition project.
 
 The first is exporting the project from Node-RED.
 
@@ -237,7 +246,7 @@ The first is exporting the project from Node-RED.
 1. Select JSON (not Export nodes)
 1. Select "Copy to Clipboard"
 
-> **Warning**: Experienced Node-RED users may choose "selected nodes" or "current flow" on the Export tab in Step 3. Often this does work. However, in some cases the flow fails to operate correctly because Node-RED will not export all required global confirmation nodes. For example, "selected nodes" does not export MQTT Broker nodes required by MQTT In and MQTT Out nodes and exporting "current flow" does not export the global dashboard configuration node required by UI nodes.
+> **Warning**: Experienced Node-RED users may choose "selected nodes" or "current flow" on the Export tab in Step 3. Often this does work. However, in some cases the flow fails to operate correctly because Node-RED doesn't export all required global configuration nodes. For example, "selected nodes" does not export MQTT Broker nodes required by MQTT In and MQTT Out nodes and exporting "current flow" does not export the global dashboard configuration node required by UI nodes. Node-RED MCU Edition omits disabled flows, so the runtime overhead is not impacted if they are inculded in the export.  
 
 The JSON version of the flows is now on the clipboard. The second step is adding this JSON to the Moddable SDK project:
 
@@ -247,8 +256,6 @@ The JSON version of the flows is now on the clipboard. The second step is adding
 Build and run the Moddable SDK project as usual for the target device. The flows.json file is transformed by `nodered2mcu` as part of the build. If an error is detected, such as an unsupported feature, an error message is output and the build stops.
 
 This process is quick and easy for early exploration. Of course, there are many ways it could be streamlined to improve the developer experience.  
-
-> **Note**: When building for Moddable Two, the recommended build target is `esp32/moddable_two_io`, not `esp32/moddable_two`. The `esp32/moddable_two_io` target uses the ECMA-419 compatible FocalTouch touch screen driver which avoids I²C conflicts with sensors.
 
 ## Structure
 The Node-RED runtime executes the nodes and flows. This runtime architecture determines how nodes interact with each other. It also is a key factor in how efficiently the execution uses the limited RAM and CPU power available. 
@@ -296,7 +303,9 @@ This is a summary of what is implemented in the Node-RED for MCUs runtime:
 	- [X] Environment variables
 
 ### Credentials
-Some nodes contain credentials such as a user name and password. Node-RED stores [credentials](https://nodered.org/docs/creating-nodes/credentials) separately from the flows in a file named `flows_cred.json`. The credentials files is encrypted with a key stored locally. In addition, Node-RED does not include credentials when exporting flows. All of this is done to prevent accidental sharing of credentials.
+Some nodes contain credentials such as a user name and password. Node-RED stores [credentials](https://nodered.org/docs/creating-nodes/credentials) separately from the flows in a file named `flows_cred.json`. The credentials file is encrypted with a key stored locally. In addition, Node-RED does not include credentials when exporting flows. All of this is done to prevent accidental sharing of credentials.
+
+> **Note**: The Node-RED Plug-in by @ralphwetzel automatically generates `flows_cred.json` when it builds flows.
 
 Unfortunately, this means that credentials are not available to Node-RED MCU Edition when flows are exported. The `nodered2mcu` tool provides a solution. If a `flows_cred_mcu.json` file is in the same directory as the `flows.json` file processed by `nodered2mcu`, the credentials are merged back into the flows. In the following, the object on the `"8b6e5226cefdb00e"` property is merged into the node with ID `8b6e5226cefdb00e` in `flows.json`.
 
@@ -314,7 +323,9 @@ Unfortunately, this means that credentials are not available to Node-RED MCU Edi
 This solution does not provide protection against unintentional sharing. This is an area for further work.
 
 ## Nodes
-This section lists the supported nodes. The implemented features are checked.
+This section lists the supported nodes. Implemented features are checked.
+
+Where practical, `nodered2mcu` reports an error when building flows that use a feature that isn't implemented, rather than building a flow that behaves differently from Node-RED. Most unchecked features below are reported this way.
 
 ### Comment
 - [X] Supported
@@ -337,10 +348,15 @@ The Debug node displays binary data (`ArrayBuffer`, `Buffer`, `TypedArray`, and 
 - [X] Access to Node context, flow context, and global context
 - [X] Report uncaught exceptions to Catch nodes
 - [X] Import modules (Setup)
-- [X] `env(()` to access flow's environment variables
+- [X] `env.get()` to access flow's environment variables
 - [ ] When "On Start" returns Promise, queue received messages until ready
+- [ ] Timeout
+- [ ] `node.linkcall()`
+- [ ] "On Stop" (flows on the MCU do not stop, so this code is never run)
 
 Function node implements support for calling `done()` if function's source code does not appear to do so. The check for the presence of `node.done()` is simpler than full Node-RED. Perhaps in the future Node-RED can export this setting in the flow so `nodered2mcu` doesn't need to try to duplicate it.
+
+Some global variables available in Node-RED, such as `URL` and `URLSearchParams`, are not automatically available in Node-RED MCU Edition. You can add import their modules in Setup to use them.
 
 ### Inject
 - [X] Injects multiple properties
@@ -348,8 +364,8 @@ Function node implements support for calling `done()` if function's source code 
 - [X] "Inject once after"
 - [X] "Repeat after"
 - [X] Property values msg., flow., global.
-- [X] Property values expression
 - [X] Environment variables
+- [ ] Property values expression (JSONata)
 - [ ] Interval between times
 - [ ] At a specific time
 
@@ -357,6 +373,7 @@ Function node implements support for calling `done()` if function's source code 
 - [X] Implemented
 - [X] Timeout
 - [X] Nested Link Calls
+- [X] Dynamic link target (`msg.target`)
 
 ### Link In
 - [X] Implemented
@@ -368,11 +385,13 @@ Function node implements support for calling `done()` if function's source code 
 ### Catch
 - [X] "Catch errors from all nodes"
 - [X] "Catch errors from selected nodes"
+- [X] "Catch errors from nodes in same group"
 - [X] "Ignore errors handled by other Catch nodes"
 
 ### Status
 - [X] "Report status from all nodes"
 - [X] "Report status from selected nodes"
+- [X] "Report status from nodes in same group"
 - [X] Status relayed to Node-RED Editor
 
 ### Complete
@@ -410,7 +429,6 @@ If the "rpi-gpio out" node from node-red-node-pi-gpio is used in digital output 
 
 ### MCU PWM Out
 - [X] Select pin
-- [X] Initialize initial pin state option
 - [X] Multiple nodes can share a single GPIO
 - [X] Set frequency
 - [X] Status & Done
@@ -426,7 +444,7 @@ If the "rpi-gpio out" node from node-red-node-pi-gpio is used in PWM mode in flo
 - [ ] Use `topic` to select single sensor
 - [ ] `id` property in output matches Node-RED
 
-Implemented using "rpi-ds18b20" node from node-red-contrib-ds18b20-sensor, with OneWire bus module and DS18X20 temperature sensor module. Uses simulated temperature sensors on platforms without OneWire support.
+Implemented using "rpi-ds18b20" node from node-red-contrib-ds18b20-sensor, with OneWire bus module and DS18X20 temperature sensor module. The OneWire bus is available on ESP8266 and ESP32. The simulator uses simulated temperature sensors. Building for platforms without OneWire support fails.
 
 ### MCU Neopixels
 - [X] Set number of LEDs in string
@@ -499,18 +517,20 @@ Implemented with ECMA-419 Real-Time Clock class drivers.
 - [X] Clean session flag (defaults to true)
 - [X] User name and password credentials
 - [X] Birth message
-- [ ] Close & will messages
-- [ ] Protocol version (always 3.1.1)
-- [ ] TLS (always insecure)
+- [X] TLS (`mqtts`, with a TLS configuration)
 - [X] Auto-connect
-- [ ] Session expiry
-- [ ] QoS 1 and 2
-- [ ] Fragmented read and write
+- [X] QoS 0, 1, and 2
+- [X] Fragmented read and write
+- [X] WebSocket (`ws` and `wss` URLs, `wss` with a TLS configuration)
+- [ ] Close & will messages
+- [ ] Protocol version 3.1 and 5 (always 3.1.1)
+- [ ] Auto-connect off
+- [ ] Session expiry (MQTT 5)
 
-Implemented using ECMA-419 MQTT Client draft.
+Implemented using ECMA-419 MQTT Client draft. For `ws` and `wss` URLs, the MQTT Client connects using the ECMA-419 WebSocket Client draft.
 
 ### MQTT In
-- [X] Subscribe to topic with QoS 0
+- [X] Subscribe to topic with QoS 0, 1, and 2
 - [X] Payload formats: UTF-8, buffer, JSON, and Base64
 - [X] Wildcards in topic
 - [X] Payload format: auto-detect 
@@ -523,16 +543,19 @@ Implemented using ECMA-419 MQTT Client draft.
 ### HTTP Request
 - [X] Method (from Node or incoming message)
 - [X] URL (from Node or incoming message, applies {{template}})
-- [X] Set request headers from incoming message
-- [X] Payload: ignore, append to query-string parameters, send as request body 
-- [X] Enable connection keep-alive (maybe)
+- [X] Request headers from node and incoming message
+- [X] Payload: ignore, append to query-string parameters, send as request body
+- [X] Enable connection keep-alive
 - [X] Return (response body): UTF-8 string, binary buffer, parsed JSON object
 - [X] Status in outgoing message
 - [X] Response headers in outgoing message
-- [ ] TLS (always insecure)
+- [X] Follows redirects, with `msg.responseUrl`
+- [X] TLS, with a TLS configuration
+- [X] Only send non-2xx responses to Catch node
+- [ ] Send as request body with GET (the implementation uses `fetch`, and the Fetch standard does not allow a body with GET)
+- [ ] `multipart/form-data` request body
 - [ ] Use authentication
 - [ ] Use proxy
-- [ ] Only send non-2xx responses to Catch node
 
 Implemented using `fetch` based on ECMA-419 HTTP Client draft.
 
@@ -543,10 +566,15 @@ Implemented using `fetch` based on ECMA-419 HTTP Client draft.
 - [X] 404 on non-matching route
 - [X] Request body parsing from `text/plain`, `application/json`, `application/x-www-form-urlencoded` to `msg.payload`
 - [X] `msg.req.headers`, `msg.req.query`, and `msg.req.params`
+- [X] Cookies in `msg.req.cookies`
 - [ ] Accept file uploads
-- [ ] Cookies
+- [ ] Skip body parsing
 
-> **Note**: The full Node-RED listens on port 1880; the Node-RED MCU Edition, on port 80. A way to configure this is likely appropriate. If there is one in full Node-RED perhaps it can be used.
+> **Note**: The full Node-RED listens on port 1880; the Node-RED MCU Edition, on port 80. To use another port, set `config.noderedmcu.httpPort` in the project manifest, or in the flows with a `moddable_manifest` comment node (see [Nodes Providing Manifests](#nodes-providing-manifests)):
+>
+> ```json
+> {"config": {"noderedmcu": {"httpPort": 1880}}}
+> ```
 
 Implemented using `HTTPServer` based on ECMA-419 HTTP Server draft.
 
@@ -554,7 +582,7 @@ Implemented using `HTTPServer` based on ECMA-419 HTTP Server draft.
 - [X] Status code from node and `msg.statusCode`
 - [X] Response headers from node and `msg.headers`
 - [X] Response body from `msg.payload` – `string` as UTF-8, `ArrayBuffer` as binary, `TypedArray` as binary, other as JSON string
-- [ ] Cookies
+- [X] Cookies from `msg.cookies` (one cookie per response)
 
 Implemented using `HTTPServer` based on ECMA-419 HTTP Server draft.
 
@@ -565,7 +593,8 @@ Implemented using `HTTPServer` based on ECMA-419 HTTP Server draft.
 - [X] Send/receive entire message
 - [X] Updates status on connect & disconnect 
 - [X] Send heartbeat (ping)
-- [ ] TLS (always insecure)
+- [X] TLS, with a TLS configuration
+- [ ] Headers
 
 Implemented using HTML5 `WebSocket` based on ECMA-419 WebSocket Client draft.
 
@@ -593,10 +622,10 @@ Implemented using HTML5 `WebSocket` extensions in Moddable SDK and `HTTPServer` 
 - [X] Split stream by delimiter
 - [X] Re-attach delimiter
 - [X] Topic
-- [ ] Status
-- [ ] TLS (always insecure)
+- [X] Status of "Connect to" connections
+- [ ] TLS
 
-Implemented using ECMA-419 `TCP` and `Listener` sockets,
+Implemented using ECMA-419 `TCP` and `Listener` sockets.
 
 ### TCP Out
 - [X] "Connect to"
@@ -604,8 +633,8 @@ Implemented using ECMA-419 `TCP` and `Listener` sockets,
 - [X] "Reply to TCP"
 - [X] "Close connection after each message is sent"
 - [X] "Decode Base64 message"
-- [ ] Status
-- [ ] TLS (always insecure)
+- [X] Status of "Connect to" connections
+- [ ] TLS
 
 Implemented using ECMA-419 `TCP` and `Listener` sockets.
 
@@ -618,10 +647,13 @@ Not yet
 - [X] Listen port
 - [X] ipv4
 - [X] Output String, Buffer, Base64 encoded string
-- [ ] "Listen for multicast messages"
+- [X] "Listen for multicast messages"
+- [ ] Local interface
 - [ ] ipv6
 
 Implemented using `UDP` I/O class from ECMA-419.
+
+> **Note**: Multicast is available on ESP32, ESP8266, Raspberry Pi Pico, Zephyr, and the macOS simulator. On other platforms, UDP In and UDP Out nodes that use multicast report an error when they start.
 
 ### UDP Out
 - [X] "Send udp message"
@@ -629,8 +661,9 @@ Implemented using `UDP` I/O class from ECMA-419.
 - [X] ipv4
 - [X] Bind to "local random port" and "local port" number
 - [X] "Decode Base64 encoded payload'
+- [X] "Send multicast message"
 - [ ] "Send broadcast message"
-- [ ] "Send multicast message"
+- [ ] Local interface
 - [ ] ipv6
 
 Implemented using `UDP` I/O class from ECMA-419.
@@ -657,23 +690,27 @@ Implemented using `UDP` I/O class from ECMA-419.
 - [X] "checking all rules"
 - [X] "stopping after first match"
 - [X] ==, !=, <, <=, >, >=, is between, is true, is false, is null, is not null, is of type, otherwise, has key
-- [X] flow., global., expression
+- [X] msg., flow., global.
 - [X] "recreate message sequences"
 - [X] env variable
 - [x] is empty, is not empty
 - [ ] contains, matches regexp, sequence rules, JSONata exp
+- [ ] Property or rule value expression (JSONata)
 
 ### Filter
 - [X] "block unless value changes"
 - [X] "block unless value changes (ignore initial value)"
-- [X] msg.payload
-- [X] "Apply mode separately for each" msg.topic
-- [X] Compare by number, string, and object (shallow)
+- [X] "Block unless value change is greater or equal to"
+- [X] "Block unless value change is greater than"
+- [X] "Block if value change is greater or equal to"
+- [X] "Block if value change is greater than"
+- [X] Change by value or percentage, compared to the last input or last output value
+- [X] Any message property
+- [X] "Apply mode separately for each" message property
+- [X] Reset with `msg.reset`
 - [X] Deep object compare
-- [ ] "Block unless value change is greater or equal to"
-- [ ] "Block unless value change is greater than"
-- [ ] "Block if value change is greater or equal to"
-- [ ] "Block if value change is greater than"
+
+**Note:** The Filter node is based on the full Node-RED implementation with a few changes to take advantage of the `nodered2mcu` preprocessor.
 
 ### Split
 - [X] Array
@@ -683,12 +720,14 @@ Implemented using `UDP` I/O class from ECMA-419.
 - [X] Binary
 - [X] "Handle as a stream of messages"
 - [X] Works with Complete nodes
+- [ ] Property other than `msg.payload`
 
 The split implementation has some obscure differences in how it triggers Complete nodes from the Node-RED implementation. These differences are noted in issue reports [3982](https://github.com/node-red/node-red/issues/3982) and [3983](https://github.com/node-red/node-red/issues/3983). The intent is for the MCU implementation to match Node-RED once the expected behavior is better understood.
 
 ### JSON
 - [X] Convert between JSON String & Object, Always Convert to JSON String, Always Convert to JSON Object
 - [X] Format JSON string
+- [ ] JSON Schema validation (a message with `msg.schema` is reported as an error)
 
 ### Template
 - [X] Mustache template format
@@ -696,32 +735,35 @@ The split implementation has some obscure differences in how it triggers Complet
 - [X] Output as Plain text
 - [X] Output as parsed JSON
 - [X] msg.template
-- [X] `env.*`, `flow.*`, `global.*` substitutions
+- [X] `env.*`, `flow.*`, `global.*` substitutions, including paths (`flow.obj.name`) and context stores (`flow[store].name`)
 - [ ] Output as parsed YAML
 - [ ] msg.* property (output always to msg.payload)
 
 The Template node uses the [mustache.js](https://github.com/janl/mustache.js) module.
 
 ### File Write
-- [X] Filename from node or msg.payload
-- [ ] Filename from msg.* and flow.*
+- [X] Filename from node, `msg.filename`, msg.*, flow.*, global.*, and environment variable
+- [ ] Filename from JSONata expression
 - [X] Encoding from node or message
 - [X] Encodings: auto, UTF-8, binary, hex, Base64
 - [X] Actions: append to file, overwrite file, delete file
 - [X] Add newline to each payload
 - [X] Create directory if doesn't exist
 
-The File Write node is implemented using the Moddable SDK of integration LittleFS.
+Implemented using ECMA-419 File storage.
+
 
 ### File Read
-- [X] Filename from node or msg.payload
-- [ ] Filename from msg.* and flow.*
+- [X] Filename from node, `msg.filename`, msg.*, flow.*, global.*, and environment variable
+- [ ] Filename from JSONata expression
 - [X] Encodings: UTF-8, binary, hex, Base64
 - [X] Read full file
 - [X] Stream one line or buffer at a time
+- [X] "Send message properties"
 - [X] Report errors to Catch nodes
+- [X] "Send message on error"
 
-The File Read node is implemented using the Moddable SDK of integration LittleFS.
+Implemented using ECMA-419 File storage.
 
 ### MCU Sensor
 - [X] Select sensor driver
@@ -730,17 +772,101 @@ The File Read node is implemented using the Moddable SDK of integration LittleFS
 - [X] Simulated implementation for testing in full Node-RED
 - [X] Properties sheet for configuration in Node-RED editor
 
-See the MCU Sensor module's [documentation](./nodes/sensor/readme.md) for further details.
+See the Sensor node's help in the Node-RED editor and the [MCU Nodes](./nodes/mcu/readme.md) overview for further details.
+
+### MCU Serial In, Out, Request, Control
+- [X] Serial port over UART, configured by bus or pins
+- [X] Serial port over Bluetooth LE, as a peripheral or a central
+- [X] Bluetooth LE central: `msg.response` set to `false` writes without response
+- [X] Baud rate
+- [X] Split input on a character, after a timeout, after a silence, or into fixed lengths
+- [X] Wait for a start character
+- [X] Output strings or binary buffers
+- [X] Add a character to output messages
+- [X] Request: each reply goes to the request waiting for it, in order; timeout; `msg.count`
+- [X] Control: query, enable, disable, change baud rate
+- [ ] Data bits, parity, and stop bits (always 8 data bits, no parity, 1 stop bit)
+- [ ] DTR, RTS, CTS, and DSR
+- [ ] Control: change port
+- [ ] Flows using the nodes of node-red-node-serialport
+
+The serial nodes are adapted from [node-red-node-serialport](https://flows.nodered.org/node/node-red-node-serialport). Serial nodes support physical UART connections and virtual BLE Serial connections using the Nordic UART Service.
+
+Implemented using ECMA-419 Serial IO, and Bluetooth LE Client Central and Peripheral.
+
+### MCU Audio Out
+- [X] WAVE, audio/l16, and SBC streams over HTTP
+- [X] Audio from resources and buffers
+- [X] Sequences of tones
+
+Implemented using the Moddable SDK's AudioOut class. See the Audio Out node's [documentation](./nodes/audioout/readme.md) for further details.
+
+### MCU OTA Update
+- [X] Pull: download a firmware image with HTTP GET
+- [X] Push: receive a firmware image with HTTP PUT
+- [X] Messages: receive a firmware image in messages from other nodes, for example a File In node
+- [X] HTTP can be turned off for projects that update only from messages
+
+Implemented for the ESP32 family, for Zephyr boards with MCUboot, ESP8266, and Gecko Series 2. The update is installed when the MCU restarts, which a flow may do with the Restart node. See the OTA Update node's [documentation](./nodes/ota-update/readme.md) for further details.
+
+Implemented using ECMA-419 Update storage.
+
+### MCU Restart
+- [X] Restart the MCU on any message
+
+In the simulator, the Restart node exits the simulator. See the Restart node's [documentation](./nodes/restart/readme.md).
+
+Implemented using ECMA-419 System object.
 
 ### CSV
 - [X] Everything
+- [X] RFC 4180 parser (the default for new CSV nodes)
+- [X] Legacy parser
 
-**Note:** The CSV node is the full Node-RED implementation with small changes to reduce its RAM footprint. This is possible by using the Compatibility Node.
+**Note:** The CSV node is the full Node-RED implementation with small changes to reduce its RAM footprint. The RFC 4180 parser and the legacy parser are separate modules; `nodered2mcu` selects the one each CSV node uses. This is possible by using the Compatibility Node.
+
+### XML
+- [X] XML to object, object to XML, with the same results as Node-RED
+- [X] Attribute and text property names, from the node or `msg.options`
+- [X] `msg.options` `headless` and `renderOpts` `{pretty: false}`
+- [ ] Other `msg.options` (an error)
+- [ ] Pretty printing
+- [ ] Nested property (`msg.payload` and other top-level properties only)
+
+**Note:** The XML node is the full Node-RED implementation, using the Moddable SDK XML parser in place of xml2js. Unlike xml2js, the parser rejects content after the root element. This is possible by using the Compatibility Node.
+
+Implemented using the XML module by Mark Wharton in the Moddable SDK.
+
+### YAML
+- [X] YAML to object, object to YAML, with the same results as Node-RED
+- [ ] Nested property (`msg.payload` and other top-level properties only)
+
+**Note:** The YAML node is the full Node-RED implementation, with the same YAML library as Node-RED ([js-yaml](https://github.com/nodeca/js-yaml)). js-yaml is large: about 60 KB of bytecode. This is possible by using the Compatibility Node.
+
+### HTML
+- [X] Return the inner HTML, text, attributes, or inner HTML and attributes of each match
+- [X] One message with an array, or one message per match with `msg.parts`
+- [X] CSS selectors from the node or `msg.select`
+- [ ] Nested property (`msg.payload` and other top-level properties only)
+
+**Note:** The HTML node is the full Node-RED implementation. Node-RED uses [cheerio](https://cheerio.js.org) 1.0.0-rc.10 with the parse5 HTML parser; the MCU uses cheerio 1.2.0 with the htmlparser2 parser (cheerio's "slim" build), which is several times faster on a microcontroller. htmlparser2's tokenizer and parser run as native code, `nodes/parser/html/modHTMLParser.c`, a port that builds the same DOM. Serializing (`html()`, `xml()`) and `text()` are native too, `nodes/parser/html/modHTMLSerializer.c`, a port of dom-serializer and domutils that gives the same results. The rest of cheerio is JavaScript. The HTML node adds about 350 KB of flash, including about 28 KB of native code. The bundle is built and patched for XS by `nodes/parser/html/bundle/build.mjs`. This is possible by using the Compatibility Node.
+
+Results are the same as Node-RED for well-formed documents, with these differences:
+
+- `text()` includes the contents of `<script>` and `<style>` elements.
+- Character references in returned HTML use lowercase hex digits (`&#xe9;` rather than `&#xE9;`).
+- htmlparser2 does not perform the HTML5 tree construction of parse5: no implied elements such as `<tbody>`, no newline dropped after `<pre>` and `<textarea>`, and different recovery from malformed HTML.
+- SVG attribute names are lowercase (`viewbox` rather than `viewBox`).
+- Returning attributes (`attr` and `compl`) reports an error for an element with an attribute named like a property of `Object.prototype`, such as `constructor`: the node copies attributes with `Object.assign`, and the MCU's `Object.prototype` is frozen.
+
+As with Node-RED, CR LF and CR line endings in HTML are converted to LF before parsing.
+
+Parsing HTML is a stretch for an MCU. Parsing takes time and quite a bit of memory. But, it works well enough to be useful for many situations. 
 
 ### Delay
 - [X] Everything
 
-**Note:** The Delay node is the full Node-RED implementation (with a small, optional change to reduce its RAM footprint). This is possible by using the Compatibility Node.
+**Note:** The Delay node is the full Node-RED implementation (with a small change to reduce its RAM footprint). This is possible by using the Compatibility Node.
 
 ### Trigger
 - [X] Everything...
@@ -758,7 +884,7 @@ See the MCU Sensor module's [documentation](./nodes/sensor/readme.md) for furthe
 - [X] Everything...
 - [ ] ...except JSONata expressions
 
-Further optimizations should be possible by having `nodered2mcu` generate a targeted handle for simple cases (sorting property of a single message, no JSONata, etc.).
+Further optimizations should be possible by having `nodered2mcu` generate a targeted handler for simple cases (sorting property of a single message, no JSONata, etc.).
 
 **Note:** The Sort node is based on the full Node-RED implementation with a few changes to take advantage of the `nodered2mcu` preprocessor. This is possible by using the Compatibility Node.
 
@@ -775,7 +901,7 @@ Further optimizations should be possible by having `nodered2mcu` generate a targ
 - [X] Language
 - [ ] "Combined current weather/forecast for" (requires TLS)
 
-The API key is not exported by the Node-RED editor. Currently it must be entered manually in the source code of the weather node.
+The API key is a credential, so exported as described in [Credentials](#credentials).
 
 **Note:** The [openweathermap node](https://flows.nodered.org/node/node-red-node-openweathermap) is the full Node-RED implementation with modifications to use `fetch` and to reduce its RAM footprint. This is possible by using the Compatibility Node.
 
@@ -788,6 +914,7 @@ There are a few details to be aware of:
 
 - The BLE In node payload is an `ArrayBuffer` rather than a Node `Buffer`. As a result, downstream nodes may need to be written a bit differently than in the examples. An easy workaround that works on both Node-RED desktop and Node-RED MCU Edition is to wrap `msg.payload` in a `Buffer` so that `var buffer = msg.payload;` becomes `var buffer = new Buffer(msg.payload);`.
 - The `name` and `type` fields for services and characteristics are unavailable.
+- BLE Out writes without response, as does the desktop Node-RED module. `msg.response` set to `true` writes with response. A characteristic that does not support writing without response is written with response.
 - Handling of service `1800` (Generic Access) is inconsistent across platforms because of host restrictions. Don't be surprised by failures accessing characteristics of this service.
 
 ### Compatibility Node
@@ -799,7 +926,8 @@ The Node-RED nodes, including the `lower-case` example, are written as CommonJS 
 
 - [X] `config` passed to node implementation for initialization
 - [X] `.on()` and `.off()` to register event handlers
-- [X] `"input"` and `"close"` events
+- [X] `"input"` event
+- [ ] `"close"` event (flows on the MCU do not stop)
 - [X] `node.send()` and `send()` to send messages
 - [X] `.log()`, `.warn()`, and `.error()`
 - [X] `.status()`
@@ -807,7 +935,7 @@ The Node-RED nodes, including the `lower-case` example, are written as CommonJS 
 
 While a degree of source code compatibility is provided, the Compatibility Node does not attempt to emulate the (substantial) Node.js runtime. Consequently, it only runs nodes compatible with the features available in the Moddable SDK runtime. Nodes must be added to the Node-RED manifest to be included in the build. See the `lower-case` example in this repository for an example.
 
-> **Note**: The `CompatibilityNode` is implemented as a subclass of `Node`, the fundamental node type of the Node-RED MCU Edition runtime. The `CompatibilityClass` adds features for compatibility that use more memory and CPU power. For efficiency, internal nodes (`inject`, `split`, `http-request`, etc.) are implemented as subclasses of `Node`.
+> **Note**: The `CompatibilityNode` is implemented as a subclass of `Node`, the fundamental node type of the Node-RED MCU Edition runtime. The `CompatibilityNode` class adds features for compatibility that use more memory and CPU power. For efficiency, internal nodes (`inject`, `split`, `http-request`, etc.) are subclasses of `Node`.
 
 ## Future Work
 This prototype is a breadth-first effort to implement all the steps required to execute meaningful Node-RED flows on a resource-constrained microcontroller. For compatibility and completeness, a great deal of work remains. That work requires many different kinds of experience and expertise. Evolving this early proof-of-concept to a generally useful implementation will require contributions from many motivated individuals.
@@ -825,8 +953,7 @@ The compatibility goal should be to provide the same behaviors as much as possib
 Possible future work on built-in nodes:
 
 - **Function nodes**. Exec may not make sense.
-- **Network nodes**. TLS client is possible and pending.
-- **Parser**. XML may be possible. HTML, YAML are likely impractical. 
+- **Network nodes**. TLS for TCP, and TLS servers.
 - **Storage** Watch file may not be useful, since there are no other processes modifying files. At best, it could monitor for changes made by other nodes.
 
 The built-in nodes are useful for compatibility with the standard Node-RED behaviors. Additional nodes should be added to support embedded features. For example, Display node, etc.
@@ -839,7 +966,7 @@ The JSON node has an option to use [JSON Schema](http://json-schema.org/draft/20
 ## Implementation Notes
 
 ### Nodes Providing Manifests
-A node may include a `moddable_manifest` property at the root of its exported JSON configuration. The `nodered2mcu` tool processes the contents of the property as a Moddable SDK manifest. This allows nodes to automatically include  modules, data, and configurations. The MCU sensor and clock nodes use this capability, for example, to include the required driver.
+A node may include a `moddable_manifest` property at the root of its exported JSON configuration. When building, `mcconfig` processes the contents of the property as a Moddable SDK manifest. This allows nodes to automatically include modules, data, and configurations. The MCU sensor and clock nodes use this capability, for example, to include the required driver.
 
 ```jsonc
 {
@@ -855,26 +982,34 @@ A node may include a `moddable_manifest` property at the root of its exported JS
 ```
 
 > **Note**: Nodes providing manifests should not use relative paths because the root for the relative path is the location of the flows.json file, which is not consistent.
- 
+
+Nodes that don't have a `moddable_manifest` property, including the Node-RED core nodes, are mapped to their manifests by the `node_types.json` file in this repository. For example, it includes the manifest for the `csv` node when a flow contains a CSV node. Types mapped to an empty string are built into the runtime.
+
+A flow may also provide a manifest with a Comment node whose name begins with `moddable_manifest`. The comment's text is the manifest JSON. This is useful for configuration a flow depends on, such as the port of the HTTP server:
+
+```json
+{"config": {"noderedmcu": {"httpPort": 1880}}}
+```
+
 ### Contexts
 Node-RED uses [contexts](https://nodered.org/docs/user-guide/context) to "to store information that can be shared between different nodes without using the messages that pass through a flow." Contexts are stored in memory by default, but may also be persisted to a file.
 
-Node-RED memory-based contexts are stored in-memory using a JavaScript `Map`.  This gives a consistent behavior with full Node-RED. Memory-based contexts use memory and are not persisted across runs. Memory-based contexts the default in Node-RED. File-based contexts are an alternative that maybe enabled in the Node-RED settings file. Both Node-RED file-based contexts and memory-based contexts may be used in a single project. Node-RED MCU Edition supports only memory and file-based contexts; use of any other generates an error.
+Node-RED memory-based contexts are stored in-memory using a JavaScript `Map`.  This gives a consistent behavior with full Node-RED. Memory-based contexts use memory and are not persisted across runs. Memory-based contexts are the default in Node-RED. File-based contexts are an alternative that may be enabled in the Node-RED settings file. Both Node-RED file-based contexts and memory-based contexts may be used in a single project. Node-RED MCU Edition supports only memory and file-based contexts; use of any other generates an error.
 
-Node-RED file contexts are stored using the Preference module of the Moddable SDK. This provides reliable, persistent storage across a variety of MCU families. Data is stored in non-volatile flash memory. Most implementations guarantee that if power is lost while updating the preferences, they will not be corrupted. Because of the resource constraints of microcontrollers, there are come constraints to be aware of:
+Node-RED file contexts are stored using the ECMA-419 Key-Value module of the Moddable SDK. This provides reliable, persistent storage across a variety of MCU families. Data is stored in non-volatile flash memory. Most implementations guarantee that if power is lost while updating the Key-Value storage, they will not be corrupted. Because of the resource constraints of microcontrollers, there are some constraints to be aware of:
 
 - Total storage space for file-based context data is limited. The size varies by device and is sometimes configurable. The ESP8266 has just 4 KB of space for context data.
-- The size of each individual context data item is also limited by the implementation. Earlier versions of ESP-IDF, for example limited each item to no more than 64-bytes.
-- Context data is not reset when changing flows. With limited storage space, this can eventually lead to out-of-storage errors. Erasing the device's flash is the most reliable way to full reset preferences.
+- The size of each individual context data item is also limited by the implementation. Earlier versions of ESP-IDF, for example, limited each item to no more than 64 bytes.
+- Context data is not reset when changing flows. With limited storage space, this can eventually lead to out-of-storage errors. Erasing the device's flash is the most reliable way to fully reset the Key-Value store.
 - Global context data is stored using the same domain for all flows. This is convenient if several different projects want to share the same context data.
 - Currently supported data types for storing in file-based context data are: number, string, boolean, Buffer, and JSON. Because of the size limits noted above, use of JSON is generally discouraged. 
-- Setting a context value to `undefined` or `null` deletes the value. This behavior is consistent with full Node-RED.
-- File-based context data is stored in flash memory which has a limited number of write cycles. Updating file-based context data too frequently (e.g. once a second) will eventually wear-out your flash memory. Experiencing this problem is rare but real.
+- Setting a context value to `undefined` deletes the value. This behavior is consistent with full Node-RED.
+- File-based context data is stored in flash memory which has a limited number of write cycles. Updating file-based context data too frequently (e.g. once a second) will eventually wear-out your flash memory. Encountering this problem is rare but real.
 - The values of file-based context data use no memory except when in use.
 
-Despite these warnings, file-based context data works well when used within their constraints: limit the number of piece of context data stored, keep each as small as practical, and update them infrequently.
+Despite these warnings, file-based context data works well when used within their constraints: limit the number of pieces of context data stored, keep each as small as practical, and update them infrequently.
 
-An alternative to using file-based contexts is to use a File In and File Out nodes to store state. This is more effort and foregoes the convenience of the file-based context's integration with the Change and Inject nodes, and the context APIs provided by the Function node.
+An alternative to using file-based contexts is to use File In and File Out nodes to store state. This is more effort and foregoes the convenience of the file-based context's integration with the Change and Inject nodes, and the context APIs provided by the Function node.
 
 ### Complete and Catch Nodes
 The Complete and Catch nodes receive messages from one or more nodes referenced by their `scope` property. This organization reflects the UI of the Node-RED Editor, where the user configures the scope of Complete and Catch nodes by selecting the nodes they reference. From a runtime perspective, this organization is inefficient as it requires each node receiving a message to check if the node is in-scope for any Complete or Catch nodes.

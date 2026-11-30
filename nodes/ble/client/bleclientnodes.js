@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Moddable Tech, Inc.
+ * Copyright (c) 2025-2026 Moddable Tech, Inc.
  *
  *   This file is part of the Moddable SDK Runtime.
  *
@@ -41,6 +41,8 @@ class BLENode extends Node {
 }
 
 const state = {};
+const noResponse = Object.freeze({response: false});
+const withResponse = Object.freeze({response: true});
 
 class BLEScanner extends BLENode {
 	#scan;
@@ -293,10 +295,10 @@ class BLEDevice extends BLENode {
 			return void callback?.(new Error("not connected"));
 		this.#client.read(characteristic, callback);
 	}
-	write(characteristic, value, callback) {
+	write(characteristic, value, options, callback) {
 		if (!this.#client)
 			return void callback?.(new Error("not connected"));
-		this.#client.write(characteristic, value, callback);
+		this.#client.write(characteristic, value, options, callback);
 	}
 
 	static type = "BLE device";
@@ -389,7 +391,7 @@ class BLEOut extends BLENode {
 			;
 		else
 			return void this.error("invalid payload", msg);
-		device.write(characteristic, payload, error => {
+		device.write(characteristic, payload, msg.response ? withResponse : noResponse, error => {
 			done(error);
 			if (error)
 				this.error("write failed");

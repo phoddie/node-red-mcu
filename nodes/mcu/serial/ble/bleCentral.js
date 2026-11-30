@@ -36,6 +36,8 @@ import Timer from "timer";
 import {SERVICE, RX, TX} from "mcu/serial/ble/uuids";
 
 const rescanDelay = 1000;
+const retryDelay = 5;		// ms before sending a chunk again when the central's buffers are full
+const noResponse = Object.freeze({response: false});		// a write command: faster, not acknowledged
 
 // shared by the ports. Module variables, not static fields: this module is preloaded, which freezes what it creates (the Sets are created at runtime)
 let waiting;		// ports scanning for their peripheral
@@ -52,18 +54,19 @@ class BLECentralTransport {
 	#rx;
 	#tx;
 	#connected = false;
-	#pending = [];		// {bytes, offset, callback}
+	#pending = [];		// {bytes, offset, callback, withoutResponse}
 	#busy = false;
 	#timer;
+	#retry;
 
 	constructor(options) {
 		this.#options = options;
 		BLECentralTransport.#wait(this);
 	}
-	write(bytes, callback) {
+	write(bytes, callback, options) {
 		if (!this.#connected)
 			return;		// as in Node-RED: a write to a port that is not open waits for it to open, which it does not
-		this.#pending.push({bytes, offset: 0, callback});
+		this.#pending.push({bytes, offset: 0, callback, withoutResponse: options?.withoutResponse});
 		this.#drain();
 	}
 	update(options, callback) {
@@ -76,6 +79,8 @@ class BLECentralTransport {
 		this.#options = undefined;
 		Timer.clear(this.#timer);
 		this.#timer = undefined;
+		Timer.clear(this.#retry);
+		this.#retry = undefined;
 		this.#client?.close();
 		this.#client = undefined;
 		this.#connected = false;
@@ -224,6 +229,8 @@ class BLECentralTransport {
 		const connected = this.#connected;
 		this.#connected = false;
 		this.#busy = false;
+		Timer.clear(this.#retry);
+		this.#retry = undefined;
 		this.#rx = this.#tx = undefined;
 		this.#client?.close();
 		this.#client = undefined;
@@ -247,13 +254,25 @@ class BLECentralTransport {
 		const write = this.#pending[0];
 		const chunk = write.bytes.subarray(write.offset, write.offset + (client.maximumWrite ?? 20));
 		this.#busy = true;
+		const written = error => {
+			if (client !== this.#client)		// connection lost
+				return;
+			if ("would block" === error?.message) {		// the central's buffers are full: send the chunk again
+				this.#retry = Timer.set(() => {
+					this.#retry = undefined;
+					this.#busy = false;
+					this.#drain();
+				}, retryDelay);
+				return;
+			}
+			this.#busy = false;
+			this.#written(write, chunk.length, error);
+		};
 		try {
-			client.write(this.#rx, chunk, error => {
-				if (client !== this.#client)		// connection lost
-					return;
-				this.#busy = false;
-				this.#written(write, chunk.length, error);
-			});
+			if (write.withoutResponse)
+				client.write(this.#rx, chunk, noResponse, written);
+			else
+				client.write(this.#rx, chunk, written);
 		}
 		catch (e) {		// the client is closing, so no write can succeed (failing them one by one would recurse once per write)
 			this.#busy = false;

@@ -590,12 +590,14 @@ function isIdentifier(key) {
 
 function inspect(value, depth = 0) {		// Node.js util.inspect on one line, for the Debug node status: only enough to fill its 32 characters
 	switch (typeof value) {
-		case "string":
+		case "string": {
 			const quote = value.includes("'") ? '"' : "'";
 			return quote + value.slice(0, 32) + quote;
+		}
 		case "object":
 			if (null !== value)
 				break;
+			// fallthrough
 		default:
 			return String(value);
 	}
@@ -1070,6 +1072,7 @@ class FilterNode extends Node {		// rbe.js, with configuration resolved by noder
 			topic = this.#getTopic(msg);
 		}
 		catch {
+			/* this space intentionally left blank */
 			}
 		if (msg.hasOwnProperty("reset")) {
 			if (this.#septopics && topic && ("string" === typeof topic))
@@ -1082,6 +1085,7 @@ class FilterNode extends Node {		// rbe.js, with configuration resolved by noder
 			value = this.#getProperty(msg);
 		}
 		catch {
+			/* this space intentionally left blank */
 		}
 		if (undefined === value)
 			return;		// ignore msg with no property

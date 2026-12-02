@@ -28,8 +28,8 @@ mcrun -d -m -p esp32 ./mods/mod/manifest.json
 ### Configuring Wi-Fi
 There are two options for configuring Wi-Fi:
 
-1. Pass the ssid and password to `mcconfig` as usual. These will be the default credentials for any mod loaded
-2. Pass the ssid and password to `mcrun`. These will be used in place of the default credentials
+1. Pass the SSID and password to `mcconfig` as usual. These will be the default credentials for any mod loaded
+2. Pass the SSID and password to `mcrun`. These will be used in place of the default credentials
 
 ```
 mcrun -d -m -p esp32 ssid="my wi-fi" password="secret" ./mods/mod/manifest.json

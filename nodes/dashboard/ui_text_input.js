@@ -134,6 +134,9 @@ class REDTextInputBehavior extends REDKeyboardInputBehavior {
 		super.onTextInputOK(container, value);
 		this.data.onChanged();
 	}
+	onUpdate(container) {
+		this.data.FIELD?.delegate("onUpdate");
+	}
 }
 const REDTextInput = Row.template($ => ({
 	left:$.left, width:$.width, top:$.top, height:$.height, clip:true, Behavior:REDTextInputBehavior,

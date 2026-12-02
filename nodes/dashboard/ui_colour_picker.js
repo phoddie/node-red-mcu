@@ -27,14 +27,14 @@ class UIColorPickerNode extends UIControlNode {
 		else {
 			if (this.format == "hsl") {
 				const hsl = this.hsl;
-				if (rgb.a != 1) 
+				if (hsl.a != 1) 
 					payload = `hsla(${hsl.h},${hsl.s},${hsl.l},${hsl.a.toFixed(2)})`;
 				else
 					payload = `hsl(${hsl.h},${hsl.s},${hsl.l})`;
 			}
 			else if (this.format == "hsv") {
 				const hsv = this.hsv;
-				if (rgb.a != 1) 
+				if (hsv.a != 1) 
 					payload = `hsva(${hsv.h},${hsv.s},${hsv.v},${hsv.a.toFixed(2)})`;
 				else
 					payload = `hsv(${hsv.h},${hsv.s},${hsv.v})`;
@@ -53,7 +53,6 @@ class UIColorPickerNode extends UIControlNode {
 	}
 	onMessage(msg) {
 		const payload = msg.payload;
-		const r = 0, g = 0, b = 0, a = 255;
 		if (typeof(payload) == "object") {
 			if (payload.hasOwnProperty("r") && payload.hasOwnProperty("g") && payload.hasOwnProperty("b"))
 				this.rgb = payload;
@@ -64,12 +63,43 @@ class UIColorPickerNode extends UIControlNode {
 					this.hsv = payload;
 			}
 		}
-		else if (typeof(payload) == "string") {
-			debugger
-		}
+		else if (typeof(payload) == "string")
+			this.parseColor(payload);
 		this.container?.delegate("onUpdate");
 		if (this.passthru && (this.msg._msgid != msg._msgid))
-			this.send(this.msg);
+			this.send(msg);
+	}
+	parseColor(string) {
+		// color name, hex with or without #, rgb(), hsl(), hsv() and their alpha forms
+		string = string.trim().toLowerCase();
+		const open = string.indexOf("(");
+		if ((open > 0) && string.endsWith(")")) {
+			const model = string.slice(0, 3);
+			const values = string.slice(open + 1, -1).split(/[\s,\/]+/).filter(value => value).map((value, index) => {
+				if (!value.endsWith("%"))
+					return parseFloat(value);
+				value = parseFloat(value) / 100;
+				return ((model == "rgb") && (index < 3)) ? value * 255 : value;
+			});
+			if ((values.length < 3) || values.some(value => isNaN(value)))
+				return;
+			const color = (values.length > 3) ? { a: values[3] } : {};
+			if (model == "rgb")
+				this.rgb = { ...color, r: values[0], g: values[1], b: values[2] };
+			else if (model == "hsl")
+				this.hsl = { ...color, h: values[0], s: values[1], l: values[2] };
+			else if (model == "hsv")
+				this.hsv = { ...color, h: values[0], s: values[1], v: values[2] };
+			return;
+		}
+		if (!string.startsWith("#") && [3, 4, 6, 8].includes(string.length) && !/[^0-9a-f]/.test(string))
+			string = "#" + string;
+		try {
+			const value = blendColors(0, string, string);	// Piu parses names and hex
+			this.rgb = { r: value >>> 24, g: (value >>> 16) & 0xFF, b: (value >>> 8) & 0xFF, a: (value & 0xFF) / 255 };
+		}
+		catch {
+		}
 	}
 	onStart(config) {
 		super.onStart(config);

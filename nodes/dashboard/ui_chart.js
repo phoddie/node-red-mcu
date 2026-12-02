@@ -242,10 +242,16 @@ class UIChartNode extends UIControlNode {
 			samples[index] = payload;
 			if (this.sum)
 				serie.ysum = samples.reduce((previousValue, currentValue) => previousValue + currentValue, 0);
+			else if (this.adjustMin) {
+				const value = (this.zero && (payload > 0)) ? 0 : payload;
+				if ((ymin == undefined) || (ymin > value))
+					this.ymin = value;
+			}
 		}
 		if (this.adjustMax) {
-			if ((ymax == undefined) || (ymax < payload))
-				this.ymax = payload;
+			const value = (this.zero && (payload < 0)) ? 0 : payload;
+			if ((ymax == undefined) || (ymax < value))
+				this.ymax = value;
 		}
 		if (this.adjustMin || this.adjustMax) {
 			if (this.ymin < this.ymax)
@@ -561,7 +567,7 @@ let REDChartVerticalBar = Container.template($ => ({
 					const { series, labels, ticks, nodata, ymin, ymax, colors, margins } = this.data;
 					const width = port.width;
 					const height = port.height;
-					if (!series) {
+					if (!series || !labels || !ticks) {
 						port.drawStyle(nodata,  REDTheme.styles.chartNoData, 0, 0, port.width, port.height);
 						return;
 					}
@@ -670,7 +676,7 @@ let REDChartHorizontalBar = Container.template($ => ({
 					const { series, labels, ticks, nodata, ymin, ymax, colors, margins } = this.data;
 					const width = port.width;
 					const height = port.height;
-					if (!series) {
+					if (!series || !labels || !ticks) {
 						port.drawStyle(nodata,  REDTheme.styles.chartNoData, 0, 0, port.width, port.height);
 						return;
 					}

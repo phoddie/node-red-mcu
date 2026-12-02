@@ -127,6 +127,17 @@
 				}
 			}
 		},
+		"embedded:sensor/AmbientLight/VEML6035": {
+			"model": "VEML6035",
+			"manufacturer": "Vishay",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/veml6035/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x29"
+				}
+			}
+		},
 		"embedded:sensor/AmbientLight-Gesture-Proximity/APDS9960": {
 			"model": "APDS-9960",
 			"manufacturer": "Broadcom",
@@ -210,6 +221,17 @@
 				"sensor": {
 					"type": "I2C",
 					"address": "0x76,0x77"
+				}
+			}
+		},
+		"embedded:sensor/Barometer-Temperature/BMP384": {
+			"model": "BMP384",
+			"manufacturer": "Bosch",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/bmp384/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x77,0x76"
 				}
 			}
 		},
@@ -378,6 +400,17 @@
 				}
 			}
 		},
+		"embedded:sensor/Magnetometer/SI7210": {
+			"model": "SI7210",
+			"manufacturer": "Silicon Labs",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/si7210/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "SMBus",
+					"address": "0x30,0x31,0x32,0x33"
+				}
+			}
+		},
 		"embedded:sensor/Oxygen/SEN0322": {
 			"model": "SEN0322",
 			"manufacturer": "DFRobot",
@@ -535,6 +568,22 @@
 					"mode": "Input",
 					"optional": true,
 					"callback": "onAlert"
+				}
+			}
+		},
+		"embedded:sensor/Touch/CHSC6X": {
+			"model": "CHSC6X",
+			"manufacturer": "Chipsemi",
+			"driver": "$(MODDABLE)/modules/drivers/sensors/chsc6x/manifest.json",
+			"io": {
+				"sensor": {
+					"type": "I2C",
+					"address": "0x2E"
+				},
+				"interrupt": {
+					"type": "Digital",
+					"mode": "Input",
+					"callback": "onSample"
 				}
 			}
 		},
@@ -1345,6 +1394,49 @@
 			"clock": {
 				"embedded:RTC/PCF85063": {
 					"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf85063/manifest.json",
+					"reference": "device.rtc"
+				}
+			}
+		},
+		"gecko2/xg26": {
+			"name": "xG26 Dev Kit",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/gecko2/gecko2.md",
+			"sensor": {
+				"embedded:sensor/Accelerometer-Gyroscope/ICM40627": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/icm40627/manifest.json",
+					"reference": "device.sensor.IMU"
+				},
+				"embedded:sensor/AmbientLight/VEML6035": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/veml6035/manifest.json",
+					"reference": "device.sensor.Light"
+				},
+				"embedded:sensor/Barometer-Temperature/BMP384": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/bmp384/manifest.json",
+					"reference": "device.sensor.Barometer"
+				},
+				"embedded:sensor/Humidity-Temperature/SI7020": {
+					"url": "https://github.com/EcmaTC53/spec/blob/master/docs/Hardware%20Components/sensors/Humidity-Temperature-SiliconLabs-SI7020.md",
+					"driver": "$(MODDABLE)/modules/drivers/sensors/si7020/manifest.json",
+					"reference": "device.sensor.Humidity"
+				},
+				"embedded:sensor/Magnetometer/SI7210": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/si7210/manifest.json",
+					"reference": "device.sensor.Magnetometer"
+				}
+			}
+		},
+		"gecko2/xiao_mg24_round_128": {
+			"name": "XIAO MG24 Sense with Round Display",
+			"url": "https://github.com/Moddable-OpenSource/moddable/blob/public/documentation/devices/gecko2/gecko2.md",
+			"sensor": {
+				"embedded:sensor/Touch/CHSC6X": {
+					"driver": "$(MODDABLE)/modules/drivers/sensors/chsc6x/manifest.json",
+					"reference": "device.sensor.Touch"
+				}
+			},
+			"clock": {
+				"embedded:RTC/PCF8563": {
+					"driver": "$(MODDABLE)/modules/drivers/peripherals/pcf8563/manifest.json",
 					"reference": "device.rtc"
 				}
 			}

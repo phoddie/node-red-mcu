@@ -61,6 +61,7 @@
 	<p>If no split character is specified, or a timeout or buffer size of 0,
 	   then a stream of single characters is sent -
 	   again either as ASCII chars or size 1 binary buffers.</p>
+	<p>Based on the serial in node of <a href="https://flows.nodered.org/node/node-red-node-serialport">node-red-node-serialport</a>.</p>
 </script>
 
 <script type="text/html" data-template-name="mcu_serial_out">
@@ -113,6 +114,7 @@
 	<p>Optionally the new line character used to split the input
 	   can be appended to every message sent out to the serial port.</p>
 	<p>Binary payloads can be sent by using a buffer object.</p>
+	<p>Based on the serial out node of <a href="https://flows.nodered.org/node/node-red-node-serialport">node-red-node-serialport</a>.</p>
 </script>
 
 <script type="text/html" data-template-name="mcu_serial_request">
@@ -170,7 +172,7 @@
 		<li><code>msg.count</code> if set this will override the configured number of characters
 			as long as it is less than the number configured.</li>
 		<li>Optionally the baudrate of a UART can be changed using <code>msg.baudrate</code></li>
-		<li><code>msg.withoutResponse</code> set to <code>true</code> makes a Bluetooth LE central write without response (faster, not acknowledged).</li>
+		<li><code>msg.response</code> set to <code>false</code> makes a Bluetooth LE central write without response (faster, not acknowledged).</li>
 	</ul>
 	<h3>Outputs</h3>
 	<ul>
@@ -179,6 +181,7 @@
 			or <code>"ERR_TIMEOUT"</code> if a timeout occurs.</li>
 		<li>Any other property coming from the input will be preserved.</li>
 	</ul>
+	<p>Based on the serial request node of <a href="https://flows.nodered.org/node/node-red-node-serialport">node-red-node-serialport</a>.</p>
 </script>
 
 <script type="text/html" data-template-name="mcu_serial_control">
@@ -248,6 +251,7 @@
 
 	<h3>Outputs</h3>
 	<p><code>msg.payload</code> containing the serial port configuration.</p>
+	<p>Based on the serial control node of <a href="https://flows.nodered.org/node/node-red-node-serialport">node-red-node-serialport</a>.</p>
 </script>
 
 <script type="text/html" data-template-name="mcu_serial_port">
@@ -526,4 +530,5 @@
 	   again either as ASCII chars or size 1 binary buffers.</p>
 	<p>Optionally the new line character used to split the input
 	   can be appended to every message sent out to the serial port.</p>
+	<p>Based on the serial port configuration node of <a href="https://flows.nodered.org/node/node-red-node-serialport">node-red-node-serialport</a>.</p>
 </script>

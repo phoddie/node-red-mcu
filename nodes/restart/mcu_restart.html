@@ -42,14 +42,14 @@ None
 
 ### Details
 
-The MCU is restarted when any message is received. This is useful in many situations:
+When any message is received, the "On Stop" code of Function nodes runs and then the MCU is restarted. Restart is useful in many situations:
 
 - Following the installation of an OTA update
 - After changing global settings
 - To restart long-running devices periodically
 - In response to unexpected errors
 
-When used in the Moddable SDK simulator (mcsim), the restart node exits the simulator.
+When used in the Moddable SDK simulator (mcsim), the restart node reloads the flow.
 
 ### References
 

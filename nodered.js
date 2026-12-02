@@ -147,6 +147,18 @@ class RED {
 				current = next;
 			}
 		}
+		static stop() {
+			for (const flow of globalThis.flows.values()) {
+				for (const node of flow.nodes()) {
+					try {
+						node.onStop?.();
+					}
+					catch (e) {
+						node.error(e);
+					}
+				}
+			}
+		}
 	}
 
 	static build(builder) {
@@ -824,6 +836,17 @@ class FunctionNode extends Node {
 
 		const context = this.context;
 		config.initialize?.(this, context, context.flow, context.global, this.#libs, {get: name => this.getSetting(name)});		// an exception disables the node (see start in nodered2mcu)
+
+		const finalize = config.finalize;
+		if (finalize) {		// On Stop. Only nodes with On Stop have onStop
+			Object.defineProperty(this, "onStop", {value: () => {
+				const context = this.context;
+				const node = Object.create(this, {
+					send: {value: () => this.error("Cannot send from close function")}		// as 10-function.js
+				});
+				finalize(node, context, context.flow, context.global, this.#libs, {get: name => this.getSetting(name)});
+			}});
+		}
 	}
 	onMessage(msg, done) {
 		const context = this.context;

@@ -22,6 +22,7 @@ import {Node} from "nodered";
 
 class Restart extends Node {
 	onMessage() {
+		RED.mcu.stop();
 		device.system.restart()
 	}
 

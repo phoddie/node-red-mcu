@@ -1,0 +1,21 @@
+Node-RED MCU Edition documentation, review copy
+
+The site needs a web server. Opening index.html directly does not work.
+
+macOS and Linux
+
+	1. Open Terminal
+	2. cd to this folder
+	3. python3 -m http.server 8000
+	4. Open http://localhost:8000 in a browser
+
+Windows
+
+	1. Open Command Prompt
+	2. cd to this folder
+	3. py -m http.server 8000
+	4. Open http://localhost:8000 in a browser
+
+Press Control-C in the terminal to stop the server.
+
+"Edit this page on GitHub" links work once the documentation is published.

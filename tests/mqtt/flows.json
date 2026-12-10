@@ -1,0 +1,9978 @@
+[
+	{
+		"id": "3a77e0aa5c0f1e00",
+		"type": "tab",
+		"label": "MQTT tests",
+		"disabled": false,
+		"info": "MQTT In and MQTT Out against the MQTT broker of the test server (tests/server/server.js). Each test uses topics under nrmcu-test/<key>/ (key t1, t2, ...); a function after MQTT In restores msg._test, because MQTT In creates new messages.\n\nThe broker reports what clients send on nrmcu-meta/ topics (see server.js): publish records (topic, qos, retain, payload, and the publisher's connect record) and replies to requests.\n\nThe broker host (jphair2026.local) and ports are in the mqtt-broker configuration nodes: they are global configuration nodes, so they cannot use this tab's environment variables. For a device, regenerate with make_mqtt_tests.py --host <address of the computer running the server> --ip-host <same address>.\n\nTLS tests use the test-only CA in tests/server/certs (credentials in flows_cred_mcu.json).",
+		"env": []
+	},
+	{
+		"id": "3a77e00000000001",
+		"type": "tls-config",
+		"name": "test CA",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "",
+		"keyname": "",
+		"caname": "ca.pem",
+		"servername": "",
+		"verifyservercert": true,
+		"alpnprotocol": ""
+	},
+	{
+		"id": "3a77e00000000002",
+		"type": "tls-config",
+		"name": "no CA",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "",
+		"keyname": "",
+		"caname": "",
+		"servername": "",
+		"verifyservercert": true,
+		"alpnprotocol": ""
+	},
+	{
+		"id": "3a77e00000000003",
+		"type": "tls-config",
+		"name": "verify off",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "",
+		"keyname": "",
+		"caname": "",
+		"servername": "",
+		"verifyservercert": false,
+		"alpnprotocol": ""
+	},
+	{
+		"id": "3a77e00000000004",
+		"type": "tls-config",
+		"name": "Server Name other.nrmcu-test.local",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "",
+		"keyname": "",
+		"caname": "ca.pem",
+		"servername": "other.nrmcu-test.local",
+		"verifyservercert": true,
+		"alpnprotocol": ""
+	},
+	{
+		"id": "3a77e00000000005",
+		"type": "tls-config",
+		"name": "client certificate",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "client.pem",
+		"keyname": "client.key",
+		"caname": "ca.pem",
+		"servername": "",
+		"verifyservercert": true,
+		"alpnprotocol": ""
+	},
+	{
+		"id": "3a77e00000000006",
+		"type": "tls-config",
+		"name": "ALPN nrmcu-test",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "",
+		"keyname": "",
+		"caname": "ca.pem",
+		"servername": "",
+		"verifyservercert": true,
+		"alpnprotocol": "nrmcu-test"
+	},
+	{
+		"id": "3a77e00000000007",
+		"type": "mqtt-broker",
+		"name": "main",
+		"broker": "jphair2026.local",
+		"port": "18883",
+		"clientid": "nrmcu-main",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000008",
+		"type": "mqtt-broker",
+		"name": "client id, keepalive 45, not clean",
+		"broker": "jphair2026.local",
+		"port": "18883",
+		"clientid": "nrmcu-ka",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "45",
+		"cleansession": false,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000009",
+		"type": "mqtt-broker",
+		"name": "keepalive 0",
+		"broker": "jphair2026.local",
+		"port": "18883",
+		"clientid": "nrmcu-ka0",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "0",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e0000000000a",
+		"type": "mqtt-broker",
+		"name": "user and password",
+		"broker": "jphair2026.local",
+		"port": "18887",
+		"clientid": "nrmcu-auth",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e0000000000b",
+		"type": "mqtt-broker",
+		"name": "wrong password",
+		"broker": "jphair2026.local",
+		"port": "18887",
+		"clientid": "nrmcu-badpw",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e0000000000c",
+		"type": "mqtt-broker",
+		"name": "birth message",
+		"broker": "jphair2026.local",
+		"port": "18883",
+		"clientid": "nrmcu-birth",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "nrmcu-test/birth",
+		"birthQos": "1",
+		"birthRetain": "true",
+		"birthPayload": "born",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e0000000000d",
+		"type": "mqtt-broker",
+		"name": "mqtt:// URL",
+		"broker": "mqtt://jphair2026.local:18883",
+		"port": "1883",
+		"clientid": "nrmcu-url",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e0000000000e",
+		"type": "mqtt-broker",
+		"name": "connection refused",
+		"broker": "jphair2026.local",
+		"port": "18899",
+		"clientid": "nrmcu-refused",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e0000000000f",
+		"type": "mqtt-broker",
+		"name": "publish without topic",
+		"broker": "jphair2026.local",
+		"port": "18883",
+		"clientid": "nrmcu-notopic",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000010",
+		"type": "mqtt-broker",
+		"name": "large publish",
+		"broker": "jphair2026.local",
+		"port": "18883",
+		"clientid": "nrmcu-large",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000011",
+		"type": "mqtt-broker",
+		"name": "TLS test CA",
+		"broker": "jphair2026.local",
+		"port": "18884",
+		"clientid": "nrmcu-tls-ca",
+		"autoConnect": true,
+		"usetls": true,
+		"tls": "3a77e00000000001",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000012",
+		"type": "mqtt-broker",
+		"name": "TLS untrusted",
+		"broker": "jphair2026.local",
+		"port": "18884",
+		"clientid": "nrmcu-tls-noca",
+		"autoConnect": true,
+		"usetls": true,
+		"tls": "3a77e00000000002",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000013",
+		"type": "mqtt-broker",
+		"name": "TLS verify off",
+		"broker": "jphair2026.local",
+		"port": "18884",
+		"clientid": "nrmcu-tls-off",
+		"autoConnect": true,
+		"usetls": true,
+		"tls": "3a77e00000000003",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000014",
+		"type": "mqtt-broker",
+		"name": "TLS wrong name",
+		"broker": "jphair2026.local",
+		"port": "18886",
+		"clientid": "nrmcu-tls-wrongname",
+		"autoConnect": true,
+		"usetls": true,
+		"tls": "3a77e00000000001",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000015",
+		"type": "mqtt-broker",
+		"name": "TLS Server Name, host by IP",
+		"broker": "127.0.0.1",
+		"port": "18886",
+		"clientid": "nrmcu-tls-sn-ip",
+		"autoConnect": true,
+		"usetls": true,
+		"tls": "3a77e00000000004",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000016",
+		"type": "mqtt-broker",
+		"name": "TLS Server Name, host by name",
+		"broker": "jphair2026.local",
+		"port": "18886",
+		"clientid": "nrmcu-tls-sn",
+		"autoConnect": true,
+		"usetls": true,
+		"tls": "3a77e00000000004",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000017",
+		"type": "mqtt-broker",
+		"name": "TLS client certificate",
+		"broker": "jphair2026.local",
+		"port": "18885",
+		"clientid": "nrmcu-tls-client",
+		"autoConnect": true,
+		"usetls": true,
+		"tls": "3a77e00000000005",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000018",
+		"type": "mqtt-broker",
+		"name": "TLS missing client certificate",
+		"broker": "jphair2026.local",
+		"port": "18885",
+		"clientid": "nrmcu-tls-noclient",
+		"autoConnect": true,
+		"usetls": true,
+		"tls": "3a77e00000000001",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000019",
+		"type": "mqtt-broker",
+		"name": "TLS ALPN",
+		"broker": "jphair2026.local",
+		"port": "18884",
+		"clientid": "nrmcu-tls-alpn",
+		"autoConnect": true,
+		"usetls": true,
+		"tls": "3a77e00000000006",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e0000000001a",
+		"type": "status",
+		"name": "connections",
+		"scope": [
+			"3a77e00000000128",
+			"3a77e0000000013d",
+			"3a77e00000000142",
+			"3a77e00000000195",
+			"3a77e00000000147",
+			"3a77e00000000076",
+			"3a77e0000000007c",
+			"3a77e00000000173",
+			"3a77e00000000187",
+			"3a77e00000000191",
+			"3a77e0ffff000003",
+			"3a77e0ffff00001a"
+		],
+		"wires": [
+			[
+				"3a77e0000000001c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 40
+	},
+	{
+		"id": "3a77e0000000001b",
+		"type": "inject",
+		"name": "fallback (30 s)",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "30",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"3a77e0000000001c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 40
+	},
+	{
+		"id": "3a77e0000000001c",
+		"type": "function",
+		"name": "run tests (when connections are ready)",
+		"func": "// starts the tests once each connection that should succeed is ready, or when the fallback fires\nconst WAITING = {\n\t\"3a77e0ffff00001a\": \"WebSocket TLS test CA\",\n\t\"3a77e0ffff000003\": \"WebSocket\",\n\t\"3a77e00000000128\": \"client id, keepalive 45, not clean\",\n\t\"3a77e0000000013d\": \"keepalive 0\",\n\t\"3a77e00000000142\": \"user and password\",\n\t\"3a77e00000000195\": \"birth message\",\n\t\"3a77e00000000147\": \"mqtt:// URL\",\n\t\"3a77e00000000076\": \"publish without topic\",\n\t\"3a77e0000000007c\": \"large publish\",\n\t\"3a77e00000000173\": \"TLS verify off\",\n\t\"3a77e00000000187\": \"TLS client certificate\",\n\t\"3a77e00000000191\": \"TLS ALPN\",\n\t\"3a77e00000000196\": \"main\",\n\t\"3a77e00000000198\": \"TLS test CA\",\n\t\"3a77e0000000019a\": \"meta 1 (inspection)\",\n\t\"3a77e0000000019c\": \"meta 2 (inspection)\",\n\t\"3a77e0000000019e\": \"many subscriptions\",\n\t\"3a77e000000001a0\": \"meta 3 (inspection)\",\n\t\"3a77e000000001a2\": \"meta 4 (inspection)\"\n};\t\t// id of the node reporting the connection's status, or of its {ready: id} message: connection name\nif (context.get(\"started\"))\n\treturn null;\nlet waiting = context.get(\"waiting\") ?? WAITING, id;\nif (msg.status) {\n\tif (\"green\" !== msg.status.fill)\n\t\treturn null;\n\tid = msg.status.source?.id;\n}\nelse\n\tid = msg.ready;\nif (undefined !== id) {\n\twaiting = Object.fromEntries(Object.entries(waiting).filter(([key]) => key !== id));\n\tcontext.set(\"waiting\", waiting);\n\tif (Object.keys(waiting).length)\n\t\treturn null;\n}\nelse\n\tnode.warn(\"starting the tests before every connection was ready, still waiting for: \" + Object.values(waiting).join(\", \"));\ncontext.set(\"started\", true);\nreturn {};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "// context outlives a deploy (until Node-RED restarts): start each run without the earlier state\ncontext.set(\"started\", undefined);\ncontext.set(\"waiting\", undefined);\n",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000001d"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 40
+	},
+	{
+		"id": "3a77e0000000001d",
+		"type": "mcu_test",
+		"name": "publish string [t1]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t1/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "hello",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000001e"
+			],
+			[
+				"3a77e00000000023"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "3a77e0000000001e",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "3a77e0000000001f",
+		"type": "mqtt-broker",
+		"name": "meta 1 (inspection)",
+		"broker": "jphair2026.local",
+		"port": "18883",
+		"clientid": "nrmcu-meta1",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000020",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t1/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000001f",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000021"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "3a77e00000000021",
+		"type": "function",
+		"name": "_test t1, pick",
+		"func": "msg._test = \"3a77e0000000001d\";\nmsg.payload = [msg.payload.topic.split('/').pop(), msg.payload.payload, msg.payload.qos, msg.payload.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000022"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 160
+	},
+	{
+		"id": "3a77e00000000022",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"out\",\"hello\",0,false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 160
+	},
+	{
+		"id": "3a77e00000000023",
+		"type": "mcu_test",
+		"name": "publish UTF-8 string [t2]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t2/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "h\u00e9llo \u20ac",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000024"
+			],
+			[
+				"3a77e00000000028"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "3a77e00000000024",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "3a77e00000000025",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t2/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000001f",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000026"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 220
+	},
+	{
+		"id": "3a77e00000000026",
+		"type": "function",
+		"name": "_test t2, pick",
+		"func": "msg._test = \"3a77e00000000023\";\nmsg.payload = [msg.payload.payload, msg.payload.length];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000027"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 220
+	},
+	{
+		"id": "3a77e00000000027",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"h\u00e9llo \u20ac\",10]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 220
+	},
+	{
+		"id": "3a77e00000000028",
+		"type": "mcu_test",
+		"name": "publish number [t3]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t3/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "42",
+				"vt": "num"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000029"
+			],
+			[
+				"3a77e0000000002d"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "3a77e00000000029",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "3a77e0000000002a",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t3/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000001f",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000002b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 280
+	},
+	{
+		"id": "3a77e0000000002b",
+		"type": "function",
+		"name": "_test t3, pick",
+		"func": "msg._test = \"3a77e00000000028\";\nmsg.payload = msg.payload.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000002c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 280
+	},
+	{
+		"id": "3a77e0000000002c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "42",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 280
+	},
+	{
+		"id": "3a77e0000000002d",
+		"type": "mcu_test",
+		"name": "publish boolean [t4]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t4/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "true",
+				"vt": "bool"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000002e"
+			],
+			[
+				"3a77e00000000032"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "3a77e0000000002e",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "3a77e0000000002f",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t4/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000001f",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000030"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 340
+	},
+	{
+		"id": "3a77e00000000030",
+		"type": "function",
+		"name": "_test t4, pick",
+		"func": "msg._test = \"3a77e0000000002d\";\nmsg.payload = msg.payload.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000031"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 340
+	},
+	{
+		"id": "3a77e00000000031",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "true",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 340
+	},
+	{
+		"id": "3a77e00000000032",
+		"type": "mcu_test",
+		"name": "publish object as JSON [t5]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t5/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "{\"a\":1,\"b\":\"x\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000033"
+			],
+			[
+				"3a77e00000000037"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "3a77e00000000033",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 400
+	},
+	{
+		"id": "3a77e00000000034",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t5/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000001f",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000035"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 400
+	},
+	{
+		"id": "3a77e00000000035",
+		"type": "function",
+		"name": "_test t5, pick",
+		"func": "msg._test = \"3a77e00000000032\";\nmsg.payload = msg.payload.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000036"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 400
+	},
+	{
+		"id": "3a77e00000000036",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\":1,\"b\":\"x\"}",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 400
+	},
+	{
+		"id": "3a77e00000000037",
+		"type": "mcu_test",
+		"name": "publish array as JSON [t6]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t6/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "[1,\"b\"]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000038"
+			],
+			[
+				"3a77e0000000003c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "3a77e00000000038",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "3a77e00000000039",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t6/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000001f",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000003a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 460
+	},
+	{
+		"id": "3a77e0000000003a",
+		"type": "function",
+		"name": "_test t6, pick",
+		"func": "msg._test = \"3a77e00000000037\";\nmsg.payload = msg.payload.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000003b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 460
+	},
+	{
+		"id": "3a77e0000000003b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,\"b\"]",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 460
+	},
+	{
+		"id": "3a77e0000000003c",
+		"type": "mcu_test",
+		"name": "publish buffer [t7]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t7/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "[0,1,255]",
+				"vt": "bin"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000003d"
+			],
+			[
+				"3a77e00000000041"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "3a77e0000000003d",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 520
+	},
+	{
+		"id": "3a77e0000000003e",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t7/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000001f",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000003f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 520
+	},
+	{
+		"id": "3a77e0000000003f",
+		"type": "function",
+		"name": "_test t7, pick",
+		"func": "msg._test = \"3a77e0000000003c\";\nmsg.payload = msg.payload.base64;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000040"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 520
+	},
+	{
+		"id": "3a77e00000000040",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "AAH/",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 520
+	},
+	{
+		"id": "3a77e00000000041",
+		"type": "mcu_test",
+		"name": "publish null payload is empty [t8]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t8/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "null",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000042"
+			],
+			[
+				"3a77e00000000046"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "3a77e00000000042",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 580
+	},
+	{
+		"id": "3a77e00000000043",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t8/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000001f",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000044"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 580
+	},
+	{
+		"id": "3a77e00000000044",
+		"type": "function",
+		"name": "_test t8, pick",
+		"func": "msg._test = \"3a77e00000000041\";\nmsg.payload = [msg.payload.payload, msg.payload.length];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000045"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 580
+	},
+	{
+		"id": "3a77e00000000045",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"\",0]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 580
+	},
+	{
+		"id": "3a77e00000000046",
+		"type": "mcu_test",
+		"name": "no payload, nothing published [t9]",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t9/out",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000047"
+			],
+			[
+				"3a77e0000000004b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "3a77e00000000047",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 640
+	},
+	{
+		"id": "3a77e00000000048",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t9/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000001f",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000049"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 640
+	},
+	{
+		"id": "3a77e00000000049",
+		"type": "function",
+		"name": "_test t9, pick",
+		"func": "msg._test = \"3a77e00000000046\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000004a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 640
+	},
+	{
+		"id": "3a77e0000000004a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 640
+	},
+	{
+		"id": "3a77e0000000004b",
+		"type": "mcu_test",
+		"name": "node QoS 1 [t10]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t10/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "q",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000004c"
+			],
+			[
+				"3a77e00000000050"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "3a77e0000000004c",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "1",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 700
+	},
+	{
+		"id": "3a77e0000000004d",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t10/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000001f",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000004e"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 700
+	},
+	{
+		"id": "3a77e0000000004e",
+		"type": "function",
+		"name": "_test t10, pick",
+		"func": "msg._test = \"3a77e0000000004b\";\nmsg.payload = [msg.payload.qos, msg.payload.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000004f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 700
+	},
+	{
+		"id": "3a77e0000000004f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 700
+	},
+	{
+		"id": "3a77e00000000050",
+		"type": "mcu_test",
+		"name": "node QoS 2 [t11]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t11/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "q",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000051"
+			],
+			[
+				"3a77e00000000056"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 760
+	},
+	{
+		"id": "3a77e00000000051",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "2",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 760
+	},
+	{
+		"id": "3a77e00000000052",
+		"type": "mqtt-broker",
+		"name": "meta 2 (inspection)",
+		"broker": "jphair2026.local",
+		"port": "18883",
+		"clientid": "nrmcu-meta2",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000053",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t11/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000052",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000054"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 760
+	},
+	{
+		"id": "3a77e00000000054",
+		"type": "function",
+		"name": "_test t11, pick",
+		"func": "msg._test = \"3a77e00000000050\";\nmsg.payload = [msg.payload.qos, msg.payload.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000055"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 760
+	},
+	{
+		"id": "3a77e00000000055",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[2,false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 760
+	},
+	{
+		"id": "3a77e00000000056",
+		"type": "mcu_test",
+		"name": "msg.qos used when node QoS is empty [t12]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t12/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "q",
+				"vt": "str"
+			},
+			{
+				"p": "qos",
+				"v": "2",
+				"vt": "num"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000057"
+			],
+			[
+				"3a77e0000000005b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "3a77e00000000057",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 820
+	},
+	{
+		"id": "3a77e00000000058",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t12/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000052",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000059"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 820
+	},
+	{
+		"id": "3a77e00000000059",
+		"type": "function",
+		"name": "_test t12, pick",
+		"func": "msg._test = \"3a77e00000000056\";\nmsg.payload = [msg.payload.qos, msg.payload.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000005a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 820
+	},
+	{
+		"id": "3a77e0000000005a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[2,false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 820
+	},
+	{
+		"id": "3a77e0000000005b",
+		"type": "mcu_test",
+		"name": "node QoS 0 overrides msg.qos [t13]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t13/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "q",
+				"vt": "str"
+			},
+			{
+				"p": "qos",
+				"v": "2",
+				"vt": "num"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000005c"
+			],
+			[
+				"3a77e00000000060"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 880
+	},
+	{
+		"id": "3a77e0000000005c",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "0",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 880
+	},
+	{
+		"id": "3a77e0000000005d",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t13/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000052",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000005e"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 880
+	},
+	{
+		"id": "3a77e0000000005e",
+		"type": "function",
+		"name": "_test t13, pick",
+		"func": "msg._test = \"3a77e0000000005b\";\nmsg.payload = [msg.payload.qos, msg.payload.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000005f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 880
+	},
+	{
+		"id": "3a77e0000000005f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 880
+	},
+	{
+		"id": "3a77e00000000060",
+		"type": "mcu_test",
+		"name": "node retain true [t14]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t14/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "r",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000061"
+			],
+			[
+				"3a77e00000000065"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "3a77e00000000061",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "true",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 940
+	},
+	{
+		"id": "3a77e00000000062",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t14/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000052",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000063"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 940
+	},
+	{
+		"id": "3a77e00000000063",
+		"type": "function",
+		"name": "_test t14, pick",
+		"func": "msg._test = \"3a77e00000000060\";\nmsg.payload = [msg.payload.qos, msg.payload.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000064"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 940
+	},
+	{
+		"id": "3a77e00000000064",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,true]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 940
+	},
+	{
+		"id": "3a77e00000000065",
+		"type": "mcu_test",
+		"name": "msg.retain used when node retain is empty [t15]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t15/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "r",
+				"vt": "str"
+			},
+			{
+				"p": "retain",
+				"v": "true",
+				"vt": "bool"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000066"
+			],
+			[
+				"3a77e0000000006a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "3a77e00000000066",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1000
+	},
+	{
+		"id": "3a77e00000000067",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t15/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000052",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000068"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1000
+	},
+	{
+		"id": "3a77e00000000068",
+		"type": "function",
+		"name": "_test t15, pick",
+		"func": "msg._test = \"3a77e00000000065\";\nmsg.payload = [msg.payload.qos, msg.payload.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000069"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1000
+	},
+	{
+		"id": "3a77e00000000069",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,true]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 1000
+	},
+	{
+		"id": "3a77e0000000006a",
+		"type": "mcu_test",
+		"name": "node retain false overrides msg.retain [t16]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t16/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "r",
+				"vt": "str"
+			},
+			{
+				"p": "retain",
+				"v": "true",
+				"vt": "bool"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000006b"
+			],
+			[
+				"3a77e0000000006f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "3a77e0000000006b",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "false",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1060
+	},
+	{
+		"id": "3a77e0000000006c",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t16/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000052",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000006d"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1060
+	},
+	{
+		"id": "3a77e0000000006d",
+		"type": "function",
+		"name": "_test t16, pick",
+		"func": "msg._test = \"3a77e0000000006a\";\nmsg.payload = [msg.payload.qos, msg.payload.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000006e"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1060
+	},
+	{
+		"id": "3a77e0000000006e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 1060
+	},
+	{
+		"id": "3a77e0000000006f",
+		"type": "mcu_test",
+		"name": "node topic overrides msg.topic [t17]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t17/msg",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "t",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000070"
+			],
+			[
+				"3a77e00000000074"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1120
+	},
+	{
+		"id": "3a77e00000000070",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "nrmcu-test/t17/node",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1120
+	},
+	{
+		"id": "3a77e00000000071",
+		"type": "mqtt in",
+		"name": "publish records",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t17/+",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000052",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000072"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1120
+	},
+	{
+		"id": "3a77e00000000072",
+		"type": "function",
+		"name": "_test t17, pick",
+		"func": "msg._test = \"3a77e0000000006f\";\nmsg.payload = msg.payload.topic;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000073"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1120
+	},
+	{
+		"id": "3a77e00000000073",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "nrmcu-test/t17/node",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 1120
+	},
+	{
+		"id": "3a77e00000000074",
+		"type": "mcu_test",
+		"name": "publish without topic is dropped, connection stays up [t18]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000075"
+			],
+			[
+				"3a77e0000000007a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "3a77e00000000075",
+		"type": "function",
+		"name": "no topic, then topic",
+		"func": "const first = {_test: msg._test, payload: \"no topic\"};\nconst second = {_test: msg._test, topic: \"nrmcu-test/t18/after\", payload: \"after\"};\nreturn [[first, second]];\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000076"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1180
+	},
+	{
+		"id": "3a77e00000000076",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e0000000000f",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1180
+	},
+	{
+		"id": "3a77e00000000077",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t18/after",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000052",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000078"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1180
+	},
+	{
+		"id": "3a77e00000000078",
+		"type": "function",
+		"name": "_test t18, pick",
+		"func": "msg._test = \"3a77e00000000074\";\nmsg.payload = msg.payload.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000079"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 1180
+	},
+	{
+		"id": "3a77e00000000079",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "after",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1270,
+		"y": 1180
+	},
+	{
+		"id": "3a77e0000000007a",
+		"type": "mcu_test",
+		"name": "publish large payload [t19]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000007b"
+			],
+			[
+				"3a77e00000000080"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1240
+	},
+	{
+		"id": "3a77e0000000007b",
+		"type": "function",
+		"name": "20000 bytes",
+		"func": "msg.topic = \"nrmcu-test/t19/large\";\nmsg.payload = \"0123456789\".repeat(2000);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000007c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1240
+	},
+	{
+		"id": "3a77e0000000007c",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000010",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1240
+	},
+	{
+		"id": "3a77e0000000007d",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t19/large",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000052",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000007e"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1240
+	},
+	{
+		"id": "3a77e0000000007e",
+		"type": "function",
+		"name": "_test t19, pick",
+		"func": "msg._test = \"3a77e0000000007a\";\nmsg.payload = [msg.payload.length, msg.payload.payload.slice(-10)];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000007f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 1240
+	},
+	{
+		"id": "3a77e0000000007f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[20000,\"0123456789\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1270,
+		"y": 1240
+	},
+	{
+		"id": "3a77e00000000080",
+		"type": "mcu_test",
+		"name": "publish and subscribe [t20]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t20/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "round trip",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000081"
+			],
+			[
+				"3a77e00000000085"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "3a77e00000000081",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1300
+	},
+	{
+		"id": "3a77e00000000082",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t20/out",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000083"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1300
+	},
+	{
+		"id": "3a77e00000000083",
+		"type": "function",
+		"name": "_test t20, pick",
+		"func": "msg._test = \"3a77e00000000080\";\nmsg.payload = [msg.topic.split('/').pop(), msg.payload, msg.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000084"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1300
+	},
+	{
+		"id": "3a77e00000000084",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"out\",\"round trip\",false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 1300
+	},
+	{
+		"id": "3a77e00000000085",
+		"type": "mcu_test",
+		"name": "auto-detect: text [t21]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000086"
+			],
+			[
+				"3a77e0000000008b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1360
+	},
+	{
+		"id": "3a77e00000000086",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t21\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t21/in\", \"payload\": \"hello\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000087"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1360
+	},
+	{
+		"id": "3a77e00000000087",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1360
+	},
+	{
+		"id": "3a77e00000000088",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t21/in",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000089"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1360
+	},
+	{
+		"id": "3a77e00000000089",
+		"type": "function",
+		"name": "_test t21, pick",
+		"func": "msg._test = \"3a77e00000000085\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000008a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1360
+	},
+	{
+		"id": "3a77e0000000008a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "hello",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1360
+	},
+	{
+		"id": "3a77e0000000008b",
+		"type": "mcu_test",
+		"name": "auto-detect: JSON is parsed [t22]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000008c"
+			],
+			[
+				"3a77e00000000091"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "3a77e0000000008c",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t22\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t22/in\", \"payload\": \"{\\\"a\\\":1}\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000008d"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "3a77e0000000008d",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1420
+	},
+	{
+		"id": "3a77e0000000008e",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t22/in",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000008f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "3a77e0000000008f",
+		"type": "function",
+		"name": "_test t22, pick",
+		"func": "msg._test = \"3a77e0000000008b\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000090"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1420
+	},
+	{
+		"id": "3a77e00000000090",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\":1}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1420
+	},
+	{
+		"id": "3a77e00000000091",
+		"type": "mcu_test",
+		"name": "auto-detect: number text is parsed [t23]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000092"
+			],
+			[
+				"3a77e00000000097"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1480
+	},
+	{
+		"id": "3a77e00000000092",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t23\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t23/in\", \"payload\": \"42\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000093"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1480
+	},
+	{
+		"id": "3a77e00000000093",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1480
+	},
+	{
+		"id": "3a77e00000000094",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t23/in",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000095"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1480
+	},
+	{
+		"id": "3a77e00000000095",
+		"type": "function",
+		"name": "_test t23, pick",
+		"func": "msg._test = \"3a77e00000000091\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000096"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1480
+	},
+	{
+		"id": "3a77e00000000096",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "42",
+		"expectedType": "num",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1480
+	},
+	{
+		"id": "3a77e00000000097",
+		"type": "mcu_test",
+		"name": "auto-detect: not UTF-8 is a buffer [t24]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000098"
+			],
+			[
+				"3a77e0000000009d"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1540
+	},
+	{
+		"id": "3a77e00000000098",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t24\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t24/in\", \"base64\": \"/wCA\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000099"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1540
+	},
+	{
+		"id": "3a77e00000000099",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1540
+	},
+	{
+		"id": "3a77e0000000009a",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t24/in",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000009b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1540
+	},
+	{
+		"id": "3a77e0000000009b",
+		"type": "function",
+		"name": "_test t24, pick",
+		"func": "msg._test = \"3a77e00000000097\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000009c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1540
+	},
+	{
+		"id": "3a77e0000000009c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[255,0,128]",
+		"expectedType": "bin",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1540
+	},
+	{
+		"id": "3a77e0000000009d",
+		"type": "mcu_test",
+		"name": "utf8: JSON stays text [t25]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000009e"
+			],
+			[
+				"3a77e000000000a3"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1600
+	},
+	{
+		"id": "3a77e0000000009e",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t25\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t25/in\", \"payload\": \"{\\\"a\\\":1}\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000009f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1600
+	},
+	{
+		"id": "3a77e0000000009f",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1600
+	},
+	{
+		"id": "3a77e000000000a0",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t25/in",
+		"qos": "2",
+		"datatype": "utf8",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000a1"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1600
+	},
+	{
+		"id": "3a77e000000000a1",
+		"type": "function",
+		"name": "_test t25, pick",
+		"func": "msg._test = \"3a77e0000000009d\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000a2"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1600
+	},
+	{
+		"id": "3a77e000000000a2",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\":1}",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1600
+	},
+	{
+		"id": "3a77e000000000a3",
+		"type": "mcu_test",
+		"name": "utf8: multi-byte characters [t26]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000a4"
+			],
+			[
+				"3a77e000000000a9"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1660
+	},
+	{
+		"id": "3a77e000000000a4",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t26\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t26/in\", \"payload\": \"h\\u00e9llo \\u20ac\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000a5"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1660
+	},
+	{
+		"id": "3a77e000000000a5",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1660
+	},
+	{
+		"id": "3a77e000000000a6",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t26/in",
+		"qos": "2",
+		"datatype": "utf8",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000a7"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1660
+	},
+	{
+		"id": "3a77e000000000a7",
+		"type": "function",
+		"name": "_test t26, pick",
+		"func": "msg._test = \"3a77e000000000a3\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000a8"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1660
+	},
+	{
+		"id": "3a77e000000000a8",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "h\u00e9llo \u20ac",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1660
+	},
+	{
+		"id": "3a77e000000000a9",
+		"type": "mcu_test",
+		"name": "buffer [t27]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000aa"
+			],
+			[
+				"3a77e000000000af"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1720
+	},
+	{
+		"id": "3a77e000000000aa",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t27\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t27/in\", \"payload\": \"abc\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000ab"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1720
+	},
+	{
+		"id": "3a77e000000000ab",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1720
+	},
+	{
+		"id": "3a77e000000000ac",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t27/in",
+		"qos": "2",
+		"datatype": "buffer",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000ad"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1720
+	},
+	{
+		"id": "3a77e000000000ad",
+		"type": "function",
+		"name": "_test t27, pick",
+		"func": "msg._test = \"3a77e000000000a9\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000ae"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1720
+	},
+	{
+		"id": "3a77e000000000ae",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[97,98,99]",
+		"expectedType": "bin",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1720
+	},
+	{
+		"id": "3a77e000000000af",
+		"type": "mcu_test",
+		"name": "json [t28]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000b0"
+			],
+			[
+				"3a77e000000000b5"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1780
+	},
+	{
+		"id": "3a77e000000000b0",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t28\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t28/in\", \"payload\": \"{\\\"a\\\":[1,2]}\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000b1"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1780
+	},
+	{
+		"id": "3a77e000000000b1",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1780
+	},
+	{
+		"id": "3a77e000000000b2",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t28/in",
+		"qos": "2",
+		"datatype": "json",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000b3"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1780
+	},
+	{
+		"id": "3a77e000000000b3",
+		"type": "function",
+		"name": "_test t28, pick",
+		"func": "msg._test = \"3a77e000000000af\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000b4"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1780
+	},
+	{
+		"id": "3a77e000000000b4",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\":[1,2]}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1780
+	},
+	{
+		"id": "3a77e000000000b5",
+		"type": "mcu_test",
+		"name": "base64 [t29]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000b6"
+			],
+			[
+				"3a77e000000000bb"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1840
+	},
+	{
+		"id": "3a77e000000000b6",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t29\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t29/in\", \"payload\": \"abc\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000b7"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1840
+	},
+	{
+		"id": "3a77e000000000b7",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1840
+	},
+	{
+		"id": "3a77e000000000b8",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t29/in",
+		"qos": "2",
+		"datatype": "base64",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000b9"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1840
+	},
+	{
+		"id": "3a77e000000000b9",
+		"type": "function",
+		"name": "_test t29, pick",
+		"func": "msg._test = \"3a77e000000000b5\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000ba"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1840
+	},
+	{
+		"id": "3a77e000000000ba",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "YWJj",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1840
+	},
+	{
+		"id": "3a77e000000000bb",
+		"type": "mcu_test",
+		"name": "large message [t30]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000bc"
+			],
+			[
+				"3a77e000000000c1"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1900
+	},
+	{
+		"id": "3a77e000000000bc",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t30\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t30/in\", \"pattern\": 20000};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000bd"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1900
+	},
+	{
+		"id": "3a77e000000000bd",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1900
+	},
+	{
+		"id": "3a77e000000000be",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t30/in",
+		"qos": "2",
+		"datatype": "buffer",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000bf"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1900
+	},
+	{
+		"id": "3a77e000000000bf",
+		"type": "function",
+		"name": "_test t30, pick",
+		"func": "msg._test = \"3a77e000000000bb\";\nmsg.payload = (() => {\n\tlet sum = 0;\n\tfor (const b of new Uint8Array(msg.payload))\n\t\tsum = (sum + b) & 0xFFFF;\n\treturn [msg.payload.byteLength ?? msg.payload.length, sum];\n})();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000c0"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1900
+	},
+	{
+		"id": "3a77e000000000c0",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[20000, 59024]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1900
+	},
+	{
+		"id": "3a77e000000000c1",
+		"type": "mcu_test",
+		"name": "json: invalid JSON is an error [t31]",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000c2"
+			],
+			[
+				"3a77e000000000ca"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 1960
+	},
+	{
+		"id": "3a77e000000000c2",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t31\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t31/in\", \"payload\": \"not json\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000c3"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1960
+	},
+	{
+		"id": "3a77e000000000c3",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1960
+	},
+	{
+		"id": "3a77e000000000c4",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t31/in",
+		"qos": "2",
+		"datatype": "json",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000c5"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 1960
+	},
+	{
+		"id": "3a77e000000000c5",
+		"type": "function",
+		"name": "_test t31, pick",
+		"func": "msg._test = \"3a77e000000000c1\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000c6"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 1960
+	},
+	{
+		"id": "3a77e000000000c6",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 1960
+	},
+	{
+		"id": "3a77e000000000c7",
+		"type": "catch",
+		"name": "invalid JSON",
+		"scope": [
+			"3a77e000000000c4"
+		],
+		"uncaught": false,
+		"wires": [
+			[
+				"3a77e000000000c8"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2020
+	},
+	{
+		"id": "3a77e000000000c8",
+		"type": "function",
+		"name": "_test t31",
+		"func": "msg._test = \"3a77e000000000c1\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000c9"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2020
+	},
+	{
+		"id": "3a77e000000000c9",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 2020
+	},
+	{
+		"id": "3a77e000000000ca",
+		"type": "mcu_test",
+		"name": "msg.qos: QoS 2 [t33]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000cb"
+			],
+			[
+				"3a77e000000000d0"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 2080
+	},
+	{
+		"id": "3a77e000000000cb",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t33\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t33/in\", \"payload\": \"q\", \"qos\": 2};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000cc"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2080
+	},
+	{
+		"id": "3a77e000000000cc",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2080
+	},
+	{
+		"id": "3a77e000000000cd",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t33/in",
+		"qos": "2",
+		"datatype": "utf8",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000ce"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2080
+	},
+	{
+		"id": "3a77e000000000ce",
+		"type": "function",
+		"name": "_test t33, pick",
+		"func": "msg._test = \"3a77e000000000ca\";\nmsg.payload = msg.qos;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000cf"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2080
+	},
+	{
+		"id": "3a77e000000000cf",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "2",
+		"expectedType": "num",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 2080
+	},
+	{
+		"id": "3a77e000000000d0",
+		"type": "mcu_test",
+		"name": "msg.qos: QoS 1 [t34]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000d1"
+			],
+			[
+				"3a77e000000000d6"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 2140
+	},
+	{
+		"id": "3a77e000000000d1",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t34\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t34/in\", \"payload\": \"q\", \"qos\": 1};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000d2"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2140
+	},
+	{
+		"id": "3a77e000000000d2",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2140
+	},
+	{
+		"id": "3a77e000000000d3",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t34/in",
+		"qos": "2",
+		"datatype": "utf8",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000d4"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2140
+	},
+	{
+		"id": "3a77e000000000d4",
+		"type": "function",
+		"name": "_test t34, pick",
+		"func": "msg._test = \"3a77e000000000d0\";\nmsg.payload = msg.qos;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000d5"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2140
+	},
+	{
+		"id": "3a77e000000000d5",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "1",
+		"expectedType": "num",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 2140
+	},
+	{
+		"id": "3a77e000000000d6",
+		"type": "mcu_test",
+		"name": "msg.qos: limited by subscription QoS 1 [t35]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000d7"
+			],
+			[
+				"3a77e000000000dc"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 2200
+	},
+	{
+		"id": "3a77e000000000d7",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t35\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t35/in\", \"payload\": \"q\", \"qos\": 2};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000d8"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2200
+	},
+	{
+		"id": "3a77e000000000d8",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2200
+	},
+	{
+		"id": "3a77e000000000d9",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t35/in",
+		"qos": "1",
+		"datatype": "utf8",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000da"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2200
+	},
+	{
+		"id": "3a77e000000000da",
+		"type": "function",
+		"name": "_test t35, pick",
+		"func": "msg._test = \"3a77e000000000d6\";\nmsg.payload = msg.qos;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000db"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2200
+	},
+	{
+		"id": "3a77e000000000db",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "1",
+		"expectedType": "num",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 2200
+	},
+	{
+		"id": "3a77e000000000dc",
+		"type": "mcu_test",
+		"name": "msg.qos: limited by subscription QoS 0 [t36]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000dd"
+			],
+			[
+				"3a77e000000000e2"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 2260
+	},
+	{
+		"id": "3a77e000000000dd",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t36\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t36/in\", \"payload\": \"q\", \"qos\": 2};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000de"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2260
+	},
+	{
+		"id": "3a77e000000000de",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2260
+	},
+	{
+		"id": "3a77e000000000df",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t36/in",
+		"qos": "0",
+		"datatype": "utf8",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000e0"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2260
+	},
+	{
+		"id": "3a77e000000000e0",
+		"type": "function",
+		"name": "_test t36, pick",
+		"func": "msg._test = \"3a77e000000000dc\";\nmsg.payload = msg.qos;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000e1"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2260
+	},
+	{
+		"id": "3a77e000000000e1",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "0",
+		"expectedType": "num",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 2260
+	},
+	{
+		"id": "3a77e000000000e2",
+		"type": "mcu_test",
+		"name": "retained message on subscribe [t37]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000e3"
+			],
+			[
+				"3a77e000000000e7"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 2320
+	},
+	{
+		"id": "3a77e000000000e3",
+		"type": "function",
+		"name": "latched",
+		"func": "msg.payload = flow.get(\"retained\") ?? null;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000e4"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2320
+	},
+	{
+		"id": "3a77e000000000e4",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"topic\":\"nrmcu-test/retained\",\"payload\":\"kept\",\"retain\":true}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2320
+	},
+	{
+		"id": "3a77e000000000e5",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/retained",
+		"qos": "2",
+		"datatype": "utf8",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000e6"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2380
+	},
+	{
+		"id": "3a77e000000000e6",
+		"type": "function",
+		"name": "latch",
+		"func": "flow.set(\"retained\", {topic: msg.topic, payload: msg.payload, retain: msg.retain});\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2380
+	},
+	{
+		"id": "3a77e000000000e7",
+		"type": "mcu_test",
+		"name": "wildcard + [t39]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000e8"
+			],
+			[
+				"3a77e000000000ed"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 2440
+	},
+	{
+		"id": "3a77e000000000e8",
+		"type": "function",
+		"name": "publish to topics",
+		"func": "return [[\n\t{_test: msg._test, topic: \"nrmcu-test/t39/a/end\", payload: \"nrmcu-test/t39/a/end\"},\n\t{_test: msg._test, topic: \"nrmcu-test/t39/a/b/end\", payload: \"nrmcu-test/t39/a/b/end\"},\n\t{_test: msg._test, topic: \"nrmcu-test/t39/end\", payload: \"nrmcu-test/t39/end\"},\n\t{_test: msg._test, topic: \"nrmcu-test/t39/b/end\", payload: \"nrmcu-test/t39/b/end\"}\n]];\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000e9"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2440
+	},
+	{
+		"id": "3a77e000000000e9",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2440
+	},
+	{
+		"id": "3a77e000000000ea",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t39/+/end",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000eb"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2440
+	},
+	{
+		"id": "3a77e000000000eb",
+		"type": "function",
+		"name": "_test t39, pick",
+		"func": "msg._test = \"3a77e000000000e7\";\nmsg.payload = msg.topic;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000ec"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2440
+	},
+	{
+		"id": "3a77e000000000ec",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"nrmcu-test/t39/a/end\", \"nrmcu-test/t39/b/end\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 2440
+	},
+	{
+		"id": "3a77e000000000ed",
+		"type": "mcu_test",
+		"name": "wildcard # [t40]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000ee"
+			],
+			[
+				"3a77e000000000f3"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 2500
+	},
+	{
+		"id": "3a77e000000000ee",
+		"type": "function",
+		"name": "publish to topics",
+		"func": "return [[\n\t{_test: msg._test, topic: \"nrmcu-test/t40/a\", payload: \"nrmcu-test/t40/a\"},\n\t{_test: msg._test, topic: \"nrmcu-test/t40/a/b/c\", payload: \"nrmcu-test/t40/a/b/c\"},\n\t{_test: msg._test, topic: \"nrmcu-test/t40x/a\", payload: \"nrmcu-test/t40x/a\"},\n\t{_test: msg._test, topic: \"nrmcu-test/t40\", payload: \"nrmcu-test/t40\"}\n]];\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000ef"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2500
+	},
+	{
+		"id": "3a77e000000000ef",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2500
+	},
+	{
+		"id": "3a77e000000000f0",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t40/#",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000f1"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2500
+	},
+	{
+		"id": "3a77e000000000f1",
+		"type": "function",
+		"name": "_test t40, pick",
+		"func": "msg._test = \"3a77e000000000ed\";\nmsg.payload = msg.topic;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000f2"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2500
+	},
+	{
+		"id": "3a77e000000000f2",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"nrmcu-test/t40/a\", \"nrmcu-test/t40/a/b/c\", \"nrmcu-test/t40\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 2500
+	},
+	{
+		"id": "3a77e000000000f3",
+		"type": "mcu_test",
+		"name": "two subscribers to one topic [t41]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t41/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "both",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000f4"
+			],
+			[
+				"3a77e000000000fa"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 2560
+	},
+	{
+		"id": "3a77e000000000f4",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2560
+	},
+	{
+		"id": "3a77e000000000f5",
+		"type": "function",
+		"name": "_test t41, pick",
+		"func": "msg._test = \"3a77e000000000f3\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000f7"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2560
+	},
+	{
+		"id": "3a77e000000000f6",
+		"type": "mqtt in",
+		"name": "first",
+		"topic": "nrmcu-test/t41/out",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000f5"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2560
+	},
+	{
+		"id": "3a77e000000000f7",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"both\",\"both\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 2560
+	},
+	{
+		"id": "3a77e000000000f8",
+		"type": "mqtt in",
+		"name": "second",
+		"topic": "nrmcu-test/t41/out",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000f5"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2620
+	},
+	{
+		"id": "3a77e000000000f9",
+		"type": "mqtt-broker",
+		"name": "many subscriptions",
+		"broker": "jphair2026.local",
+		"port": "18883",
+		"clientid": "nrmcu-many",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e000000000fa",
+		"type": "mcu_test",
+		"name": "many subscriptions on one broker [t43]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e000000000fb"
+			],
+			[
+				"3a77e00000000127"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 2680
+	},
+	{
+		"id": "3a77e000000000fb",
+		"type": "function",
+		"name": "publish to topics",
+		"func": "return [[\n\t{_test: msg._test, topic: \"nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-00\", payload: \"nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-00\"},\n\t{_test: msg._test, topic: \"nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-39\", payload: \"nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-39\"}\n]];\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000fc"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 2680
+	},
+	{
+		"id": "3a77e000000000fc",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2680
+	},
+	{
+		"id": "3a77e000000000fd",
+		"type": "function",
+		"name": "_test t43, pick",
+		"func": "msg._test = \"3a77e000000000fa\";\nmsg.payload = msg.topic;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e000000000fe"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 2680
+	},
+	{
+		"id": "3a77e000000000fe",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-00\", \"nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-39\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 2680
+	},
+	{
+		"id": "3a77e000000000ff",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-00",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000fd"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2680
+	},
+	{
+		"id": "3a77e00000000100",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-01",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2740
+	},
+	{
+		"id": "3a77e00000000101",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-02",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2800
+	},
+	{
+		"id": "3a77e00000000102",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-03",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2860
+	},
+	{
+		"id": "3a77e00000000103",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-04",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2920
+	},
+	{
+		"id": "3a77e00000000104",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-05",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 2980
+	},
+	{
+		"id": "3a77e00000000105",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-06",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3040
+	},
+	{
+		"id": "3a77e00000000106",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-07",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3100
+	},
+	{
+		"id": "3a77e00000000107",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-08",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3160
+	},
+	{
+		"id": "3a77e00000000108",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-09",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3220
+	},
+	{
+		"id": "3a77e00000000109",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-10",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3280
+	},
+	{
+		"id": "3a77e0000000010a",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-11",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3340
+	},
+	{
+		"id": "3a77e0000000010b",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-12",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3400
+	},
+	{
+		"id": "3a77e0000000010c",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-13",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3460
+	},
+	{
+		"id": "3a77e0000000010d",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-14",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3520
+	},
+	{
+		"id": "3a77e0000000010e",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-15",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3580
+	},
+	{
+		"id": "3a77e0000000010f",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-16",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3640
+	},
+	{
+		"id": "3a77e00000000110",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-17",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3700
+	},
+	{
+		"id": "3a77e00000000111",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-18",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3760
+	},
+	{
+		"id": "3a77e00000000112",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-19",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3820
+	},
+	{
+		"id": "3a77e00000000113",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-20",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3880
+	},
+	{
+		"id": "3a77e00000000114",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-21",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 3940
+	},
+	{
+		"id": "3a77e00000000115",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-22",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4000
+	},
+	{
+		"id": "3a77e00000000116",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-23",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4060
+	},
+	{
+		"id": "3a77e00000000117",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-24",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4120
+	},
+	{
+		"id": "3a77e00000000118",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-25",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4180
+	},
+	{
+		"id": "3a77e00000000119",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-26",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4240
+	},
+	{
+		"id": "3a77e0000000011a",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-27",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4300
+	},
+	{
+		"id": "3a77e0000000011b",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-28",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4360
+	},
+	{
+		"id": "3a77e0000000011c",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-29",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4420
+	},
+	{
+		"id": "3a77e0000000011d",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-30",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4480
+	},
+	{
+		"id": "3a77e0000000011e",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-31",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4540
+	},
+	{
+		"id": "3a77e0000000011f",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-32",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4600
+	},
+	{
+		"id": "3a77e00000000120",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-33",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4660
+	},
+	{
+		"id": "3a77e00000000121",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-34",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4720
+	},
+	{
+		"id": "3a77e00000000122",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-35",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4780
+	},
+	{
+		"id": "3a77e00000000123",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-36",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4840
+	},
+	{
+		"id": "3a77e00000000124",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-37",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4900
+	},
+	{
+		"id": "3a77e00000000125",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-38",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 4960
+	},
+	{
+		"id": "3a77e00000000126",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t43/subscription-with-a-reasonably-long-topic-name-39",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000000fd"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5020
+	},
+	{
+		"id": "3a77e00000000127",
+		"type": "mcu_test",
+		"name": "client id [t83]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t83/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000128"
+			],
+			[
+				"3a77e0000000012c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5080
+	},
+	{
+		"id": "3a77e00000000128",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000008",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5080
+	},
+	{
+		"id": "3a77e00000000129",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t83/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000052",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000012a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5080
+	},
+	{
+		"id": "3a77e0000000012a",
+		"type": "function",
+		"name": "_test t83, pick",
+		"func": "msg._test = \"3a77e00000000127\";\nmsg.payload = msg.payload.client.clientId;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000012b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5080
+	},
+	{
+		"id": "3a77e0000000012b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "nrmcu-ka",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5080
+	},
+	{
+		"id": "3a77e0000000012c",
+		"type": "mcu_test",
+		"name": "keepalive 45 [t84]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t84/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000012d"
+			],
+			[
+				"3a77e00000000132"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5140
+	},
+	{
+		"id": "3a77e0000000012d",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000008",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5140
+	},
+	{
+		"id": "3a77e0000000012e",
+		"type": "mqtt-broker",
+		"name": "meta 3 (inspection)",
+		"broker": "jphair2026.local",
+		"port": "18883",
+		"clientid": "nrmcu-meta3",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e0000000012f",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t84/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000130"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5140
+	},
+	{
+		"id": "3a77e00000000130",
+		"type": "function",
+		"name": "_test t84, pick",
+		"func": "msg._test = \"3a77e0000000012c\";\nmsg.payload = msg.payload.client.keepalive;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000131"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5140
+	},
+	{
+		"id": "3a77e00000000131",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "45",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5140
+	},
+	{
+		"id": "3a77e00000000132",
+		"type": "mcu_test",
+		"name": "clean session false [t85]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t85/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000133"
+			],
+			[
+				"3a77e00000000137"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5200
+	},
+	{
+		"id": "3a77e00000000133",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000008",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5200
+	},
+	{
+		"id": "3a77e00000000134",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t85/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000135"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5200
+	},
+	{
+		"id": "3a77e00000000135",
+		"type": "function",
+		"name": "_test t85, pick",
+		"func": "msg._test = \"3a77e00000000132\";\nmsg.payload = msg.payload.client.clean;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000136"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5200
+	},
+	{
+		"id": "3a77e00000000136",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "false",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5200
+	},
+	{
+		"id": "3a77e00000000137",
+		"type": "mcu_test",
+		"name": "defaults: keepalive 60, clean session, MQTT 3.1.1 [t86]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t86/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000138"
+			],
+			[
+				"3a77e0000000013c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5260
+	},
+	{
+		"id": "3a77e00000000138",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5260
+	},
+	{
+		"id": "3a77e00000000139",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t86/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000013a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5260
+	},
+	{
+		"id": "3a77e0000000013a",
+		"type": "function",
+		"name": "_test t86, pick",
+		"func": "msg._test = \"3a77e00000000137\";\nmsg.payload = [msg.payload.client.keepalive, msg.payload.client.clean, msg.payload.client.protocolVersion, msg.payload.client.username];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000013b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5260
+	},
+	{
+		"id": "3a77e0000000013b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[60,true,4,null]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5260
+	},
+	{
+		"id": "3a77e0000000013c",
+		"type": "mcu_test",
+		"name": "keepalive 0 [t87]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t87/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000013d"
+			],
+			[
+				"3a77e00000000141"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5320
+	},
+	{
+		"id": "3a77e0000000013d",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000009",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5320
+	},
+	{
+		"id": "3a77e0000000013e",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t87/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000013f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5320
+	},
+	{
+		"id": "3a77e0000000013f",
+		"type": "function",
+		"name": "_test t87, pick",
+		"func": "msg._test = \"3a77e0000000013c\";\nmsg.payload = msg.payload.client.keepalive;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000140"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5320
+	},
+	{
+		"id": "3a77e00000000140",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "0",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5320
+	},
+	{
+		"id": "3a77e00000000141",
+		"type": "mcu_test",
+		"name": "user and password [t88]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t88/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000142"
+			],
+			[
+				"3a77e00000000146"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5380
+	},
+	{
+		"id": "3a77e00000000142",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e0000000000a",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5380
+	},
+	{
+		"id": "3a77e00000000143",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t88/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000144"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5380
+	},
+	{
+		"id": "3a77e00000000144",
+		"type": "function",
+		"name": "_test t88, pick",
+		"func": "msg._test = \"3a77e00000000141\";\nmsg.payload = [msg.payload.client.username, msg.payload.client.password, msg.payload.client.port];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000145"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5380
+	},
+	{
+		"id": "3a77e00000000145",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"nrmcu\",true,\"mqttAuth\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5380
+	},
+	{
+		"id": "3a77e00000000146",
+		"type": "mcu_test",
+		"name": "broker as mqtt:// URL [t89]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t89/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000147"
+			],
+			[
+				"3a77e0000000014b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5440
+	},
+	{
+		"id": "3a77e00000000147",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e0000000000d",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5440
+	},
+	{
+		"id": "3a77e00000000148",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t89/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000149"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5440
+	},
+	{
+		"id": "3a77e00000000149",
+		"type": "function",
+		"name": "_test t89, pick",
+		"func": "msg._test = \"3a77e00000000146\";\nmsg.payload = msg.payload.client.clientId;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000014a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5440
+	},
+	{
+		"id": "3a77e0000000014a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "nrmcu-url",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5440
+	},
+	{
+		"id": "3a77e0000000014b",
+		"type": "mcu_test",
+		"name": "wrong password is refused [t90]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000014c"
+			],
+			[
+				"3a77e00000000151"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5500
+	},
+	{
+		"id": "3a77e0000000014c",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t90\";\nmsg.payload = {\"op\": \"client\", \"clientId\": \"nrmcu-badpw\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000014d"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5500
+	},
+	{
+		"id": "3a77e0000000014d",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5500
+	},
+	{
+		"id": "3a77e0000000014e",
+		"type": "mqtt in",
+		"name": "reply",
+		"topic": "nrmcu-meta/reply/t90",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000014f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5500
+	},
+	{
+		"id": "3a77e0000000014f",
+		"type": "function",
+		"name": "_test t90, pick",
+		"func": "msg._test = \"3a77e0000000014b\";\nmsg.payload = [msg.payload.username, msg.payload.password, msg.payload.accepted];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000150"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5500
+	},
+	{
+		"id": "3a77e00000000150",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"nrmcu\",true,false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5500
+	},
+	{
+		"id": "3a77e00000000151",
+		"type": "mcu_test",
+		"name": "wrong password, nothing published [t91]",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t91/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000152"
+			],
+			[
+				"3a77e00000000156"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5560
+	},
+	{
+		"id": "3a77e00000000152",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e0000000000b",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5560
+	},
+	{
+		"id": "3a77e00000000153",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t91/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000154"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5560
+	},
+	{
+		"id": "3a77e00000000154",
+		"type": "function",
+		"name": "_test t91, pick",
+		"func": "msg._test = \"3a77e00000000151\";\nmsg.payload = msg.payload.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000155"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5560
+	},
+	{
+		"id": "3a77e00000000155",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "sent",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5560
+	},
+	{
+		"id": "3a77e00000000156",
+		"type": "mcu_test",
+		"name": "birth message [t92]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000157"
+			],
+			[
+				"3a77e0000000015c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5620
+	},
+	{
+		"id": "3a77e00000000157",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t92\";\nmsg.payload = {\"op\": \"last\", \"topic\": \"nrmcu-test/birth\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000158"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5620
+	},
+	{
+		"id": "3a77e00000000158",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5620
+	},
+	{
+		"id": "3a77e00000000159",
+		"type": "mqtt in",
+		"name": "reply",
+		"topic": "nrmcu-meta/reply/t92",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000015a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5620
+	},
+	{
+		"id": "3a77e0000000015a",
+		"type": "function",
+		"name": "_test t92, pick",
+		"func": "msg._test = \"3a77e00000000156\";\nmsg.payload = [msg.payload.payload, msg.payload.qos, msg.payload.retain, msg.payload.client.clientId];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000015b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5620
+	},
+	{
+		"id": "3a77e0000000015b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"born\",1,true,\"nrmcu-birth\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5620
+	},
+	{
+		"id": "3a77e0000000015c",
+		"type": "mcu_test",
+		"name": "connection refused, nothing published [t93]",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t93/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000015d"
+			],
+			[
+				"3a77e00000000161"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5680
+	},
+	{
+		"id": "3a77e0000000015d",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e0000000000e",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5680
+	},
+	{
+		"id": "3a77e0000000015e",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t93/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000015f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5680
+	},
+	{
+		"id": "3a77e0000000015f",
+		"type": "function",
+		"name": "_test t93, pick",
+		"func": "msg._test = \"3a77e0000000015c\";\nmsg.payload = msg.payload.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000160"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5680
+	},
+	{
+		"id": "3a77e00000000160",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "sent",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5680
+	},
+	{
+		"id": "3a77e00000000161",
+		"type": "mcu_test",
+		"name": "TLS: test CA [t94]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t94/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000162"
+			],
+			[
+				"3a77e00000000167"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5740
+	},
+	{
+		"id": "3a77e00000000162",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000011",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5740
+	},
+	{
+		"id": "3a77e00000000163",
+		"type": "mqtt-broker",
+		"name": "meta 4 (inspection)",
+		"broker": "jphair2026.local",
+		"port": "18883",
+		"clientid": "nrmcu-meta4",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e00000000164",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t94/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000163",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000165"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5740
+	},
+	{
+		"id": "3a77e00000000165",
+		"type": "function",
+		"name": "_test t94, pick",
+		"func": "msg._test = \"3a77e00000000161\";\nmsg.payload = msg.payload.client.port;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000166"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5740
+	},
+	{
+		"id": "3a77e00000000166",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "mqtts",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5740
+	},
+	{
+		"id": "3a77e00000000167",
+		"type": "mcu_test",
+		"name": "TLS: subscribe [t95]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000168"
+			],
+			[
+				"3a77e0000000016d"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5800
+	},
+	{
+		"id": "3a77e00000000168",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/t95\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/t95/in\", \"payload\": \"secure\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000169"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5800
+	},
+	{
+		"id": "3a77e00000000169",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5800
+	},
+	{
+		"id": "3a77e0000000016a",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/t95/in",
+		"qos": "2",
+		"datatype": "utf8",
+		"broker": "3a77e00000000011",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000016b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5800
+	},
+	{
+		"id": "3a77e0000000016b",
+		"type": "function",
+		"name": "_test t95, pick",
+		"func": "msg._test = \"3a77e00000000167\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000016c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5800
+	},
+	{
+		"id": "3a77e0000000016c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "secure",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5800
+	},
+	{
+		"id": "3a77e0000000016d",
+		"type": "mcu_test",
+		"name": "TLS: untrusted certificate, no connection [t96]",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t96/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000016e"
+			],
+			[
+				"3a77e00000000172"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5860
+	},
+	{
+		"id": "3a77e0000000016e",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000012",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5860
+	},
+	{
+		"id": "3a77e0000000016f",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t96/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000163",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000170"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5860
+	},
+	{
+		"id": "3a77e00000000170",
+		"type": "function",
+		"name": "_test t96, pick",
+		"func": "msg._test = \"3a77e0000000016d\";\nmsg.payload = msg.payload.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000171"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5860
+	},
+	{
+		"id": "3a77e00000000171",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "sent",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5860
+	},
+	{
+		"id": "3a77e00000000172",
+		"type": "mcu_test",
+		"name": "TLS: verify off [t97]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t97/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000173"
+			],
+			[
+				"3a77e00000000177"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5920
+	},
+	{
+		"id": "3a77e00000000173",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000013",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5920
+	},
+	{
+		"id": "3a77e00000000174",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t97/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000163",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000175"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5920
+	},
+	{
+		"id": "3a77e00000000175",
+		"type": "function",
+		"name": "_test t97, pick",
+		"func": "msg._test = \"3a77e00000000172\";\nmsg.payload = msg.payload.client.port;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000176"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5920
+	},
+	{
+		"id": "3a77e00000000176",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "mqtts",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5920
+	},
+	{
+		"id": "3a77e00000000177",
+		"type": "mcu_test",
+		"name": "TLS: certificate for another name, no connection [t98]",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t98/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000178"
+			],
+			[
+				"3a77e0000000017c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 5980
+	},
+	{
+		"id": "3a77e00000000178",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000014",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 5980
+	},
+	{
+		"id": "3a77e00000000179",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t98/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000163",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000017a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 5980
+	},
+	{
+		"id": "3a77e0000000017a",
+		"type": "function",
+		"name": "_test t98, pick",
+		"func": "msg._test = \"3a77e00000000177\";\nmsg.payload = msg.payload.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000017b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 5980
+	},
+	{
+		"id": "3a77e0000000017b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "sent",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 5980
+	},
+	{
+		"id": "3a77e0000000017c",
+		"type": "mcu_test",
+		"name": "TLS: Server Name from tls-config (broker by IP address) [t99]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t99/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000017d"
+			],
+			[
+				"3a77e00000000181"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6040
+	},
+	{
+		"id": "3a77e0000000017d",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000015",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6040
+	},
+	{
+		"id": "3a77e0000000017e",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t99/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000163",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000017f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 6040
+	},
+	{
+		"id": "3a77e0000000017f",
+		"type": "function",
+		"name": "_test t99, pick",
+		"func": "msg._test = \"3a77e0000000017c\";\nmsg.payload = msg.payload.client.port;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000180"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 6040
+	},
+	{
+		"id": "3a77e00000000180",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "mqttsWrongName",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 6040
+	},
+	{
+		"id": "3a77e00000000181",
+		"type": "mcu_test",
+		"name": "TLS: Server Name from tls-config (broker by name) [t100]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t100/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000182"
+			],
+			[
+				"3a77e00000000186"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6100
+	},
+	{
+		"id": "3a77e00000000182",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000016",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6100
+	},
+	{
+		"id": "3a77e00000000183",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t100/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000163",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000184"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 6100
+	},
+	{
+		"id": "3a77e00000000184",
+		"type": "function",
+		"name": "_test t100, pick",
+		"func": "msg._test = \"3a77e00000000181\";\nmsg.payload = msg.payload.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000185"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 6100
+	},
+	{
+		"id": "3a77e00000000185",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "sent",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 6100
+	},
+	{
+		"id": "3a77e00000000186",
+		"type": "mcu_test",
+		"name": "TLS: client certificate [t101]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t101/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000187"
+			],
+			[
+				"3a77e0000000018b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6160
+	},
+	{
+		"id": "3a77e00000000187",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000017",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6160
+	},
+	{
+		"id": "3a77e00000000188",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t101/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000163",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000189"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 6160
+	},
+	{
+		"id": "3a77e00000000189",
+		"type": "function",
+		"name": "_test t101, pick",
+		"func": "msg._test = \"3a77e00000000186\";\nmsg.payload = [msg.payload.client.port, msg.payload.client.cn];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000018a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 6160
+	},
+	{
+		"id": "3a77e0000000018a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"mqttsClient\",\"nrmcu-test-client\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 6160
+	},
+	{
+		"id": "3a77e0000000018b",
+		"type": "mcu_test",
+		"name": "TLS: missing client certificate, no connection [t102]",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t102/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0000000018c"
+			],
+			[
+				"3a77e00000000190"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6220
+	},
+	{
+		"id": "3a77e0000000018c",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000018",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6220
+	},
+	{
+		"id": "3a77e0000000018d",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t102/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000163",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000018e"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 6220
+	},
+	{
+		"id": "3a77e0000000018e",
+		"type": "function",
+		"name": "_test t102, pick",
+		"func": "msg._test = \"3a77e0000000018b\";\nmsg.payload = msg.payload.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000018f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 6220
+	},
+	{
+		"id": "3a77e0000000018f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "sent",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 6220
+	},
+	{
+		"id": "3a77e00000000190",
+		"type": "mcu_test",
+		"name": "TLS: ALPN from tls-config [t103]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/t103/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "sent",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e00000000191"
+			],
+			[
+				"3a77e0ffff000005"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6280
+	},
+	{
+		"id": "3a77e00000000191",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000019",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6280
+	},
+	{
+		"id": "3a77e00000000192",
+		"type": "mqtt in",
+		"name": "publish record",
+		"topic": "nrmcu-meta/publish/nrmcu-test/t103/out",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e00000000163",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000193"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 610,
+		"y": 6280
+	},
+	{
+		"id": "3a77e00000000193",
+		"type": "function",
+		"name": "_test t103, pick",
+		"func": "msg._test = \"3a77e00000000190\";\nmsg.payload = msg.payload.client.alpn;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e00000000194"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 6280
+	},
+	{
+		"id": "3a77e00000000194",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "nrmcu-test",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 6280
+	},
+	{
+		"id": "3a77e00000000195",
+		"type": "mqtt out",
+		"name": "(connects the birth broker)",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e0000000000c",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6340
+	},
+	{
+		"id": "3a77e00000000196",
+		"type": "mqtt in",
+		"name": "ready (subscribed last)",
+		"topic": "+/retained",
+		"qos": "0",
+		"datatype": "utf8",
+		"broker": "3a77e00000000007",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000197"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6400
+	},
+	{
+		"id": "3a77e00000000197",
+		"type": "function",
+		"name": "ready: main",
+		"func": "return {ready: \"3a77e00000000196\"};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000001c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6400
+	},
+	{
+		"id": "3a77e00000000198",
+		"type": "mqtt in",
+		"name": "ready (subscribed last)",
+		"topic": "+/retained",
+		"qos": "0",
+		"datatype": "utf8",
+		"broker": "3a77e00000000011",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e00000000199"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6460
+	},
+	{
+		"id": "3a77e00000000199",
+		"type": "function",
+		"name": "ready: TLS test CA",
+		"func": "return {ready: \"3a77e00000000198\"};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000001c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6460
+	},
+	{
+		"id": "3a77e0000000019a",
+		"type": "mqtt in",
+		"name": "ready (subscribed last)",
+		"topic": "+/retained",
+		"qos": "0",
+		"datatype": "utf8",
+		"broker": "3a77e0000000001f",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000019b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6520
+	},
+	{
+		"id": "3a77e0000000019b",
+		"type": "function",
+		"name": "ready: meta 1 (inspection)",
+		"func": "return {ready: \"3a77e0000000019a\"};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000001c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6520
+	},
+	{
+		"id": "3a77e0000000019c",
+		"type": "mqtt in",
+		"name": "ready (subscribed last)",
+		"topic": "+/retained",
+		"qos": "0",
+		"datatype": "utf8",
+		"broker": "3a77e00000000052",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000019d"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6580
+	},
+	{
+		"id": "3a77e0000000019d",
+		"type": "function",
+		"name": "ready: meta 2 (inspection)",
+		"func": "return {ready: \"3a77e0000000019c\"};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000001c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6580
+	},
+	{
+		"id": "3a77e0000000019e",
+		"type": "mqtt in",
+		"name": "ready (subscribed last)",
+		"topic": "+/retained",
+		"qos": "0",
+		"datatype": "utf8",
+		"broker": "3a77e000000000f9",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0000000019f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6640
+	},
+	{
+		"id": "3a77e0000000019f",
+		"type": "function",
+		"name": "ready: many subscriptions",
+		"func": "return {ready: \"3a77e0000000019e\"};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000001c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6640
+	},
+	{
+		"id": "3a77e000000001a0",
+		"type": "mqtt in",
+		"name": "ready (subscribed last)",
+		"topic": "+/retained",
+		"qos": "0",
+		"datatype": "utf8",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000001a1"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6700
+	},
+	{
+		"id": "3a77e000000001a1",
+		"type": "function",
+		"name": "ready: meta 3 (inspection)",
+		"func": "return {ready: \"3a77e000000001a0\"};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000001c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6700
+	},
+	{
+		"id": "3a77e000000001a2",
+		"type": "mqtt in",
+		"name": "ready (subscribed last)",
+		"topic": "+/retained",
+		"qos": "0",
+		"datatype": "utf8",
+		"broker": "3a77e00000000163",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e000000001a3"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6760
+	},
+	{
+		"id": "3a77e000000001a3",
+		"type": "function",
+		"name": "ready: meta 4 (inspection)",
+		"func": "return {ready: \"3a77e000000001a2\"};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0000000001c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 6760
+	},
+	{
+		"id": "3a77e000000001a4",
+		"type": "catch",
+		"name": "uncaught",
+		"scope": null,
+		"uncaught": true,
+		"wires": [
+			[
+				"3a77e000000001a5"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 830,
+		"y": 6820
+	},
+	{
+		"id": "3a77e000000001a5",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 1050,
+		"y": 6820
+	},
+	{
+		"id": "3a77e000000001a6",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 390,
+		"y": 7620
+	},
+	{
+		"id": "3a77e0ffff000001",
+		"type": "mqtt-broker",
+		"name": "WebSocket",
+		"broker": "ws://jphair2026.local:18080/mqtt",
+		"port": "1883",
+		"clientid": "nrmcu-ws",
+		"autoConnect": true,
+		"usetls": false,
+		"tls": "",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e0ffff000002",
+		"type": "mqtt-broker",
+		"name": "WebSocket TLS test CA",
+		"broker": "wss://jphair2026.local:18443/mqtt",
+		"port": "1883",
+		"clientid": "nrmcu-wss",
+		"autoConnect": true,
+		"usetls": true,
+		"tls": "3a77e00000000001",
+		"protocolVersion": 4,
+		"keepalive": "60",
+		"cleansession": true,
+		"autoUnsubscribe": true,
+		"birthTopic": "",
+		"birthQos": "0",
+		"birthRetain": "false",
+		"birthPayload": "",
+		"birthMsg": {},
+		"closeTopic": "",
+		"closeQos": "0",
+		"closeRetain": "false",
+		"closePayload": "",
+		"closeMsg": {},
+		"willTopic": "",
+		"willQos": "0",
+		"willRetain": "false",
+		"willPayload": "",
+		"willMsg": {},
+		"userProps": "",
+		"sessionExpiry": ""
+	},
+	{
+		"id": "3a77e0ffff000005",
+		"type": "mcu_test",
+		"name": "WebSocket: publish and subscribe [w1]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/w1/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "round trip",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0ffff000003"
+			],
+			[
+				"3a77e0ffff00000b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6880
+	},
+	{
+		"id": "3a77e0ffff000003",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e0ffff000001",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 6880
+	},
+	{
+		"id": "3a77e0ffff000004",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/w1/out",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e0ffff000001",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0ffff000006"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 6920
+	},
+	{
+		"id": "3a77e0ffff000006",
+		"type": "function",
+		"name": "_test w1, pick",
+		"func": "msg._test = \"3a77e0ffff000005\";\nmsg.payload = [msg.topic.split('/').pop(), msg.payload, msg.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff000007"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 6920
+	},
+	{
+		"id": "3a77e0ffff000007",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"out\", \"round trip\", false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 860,
+		"y": 6920
+	},
+	{
+		"id": "3a77e0ffff00000b",
+		"type": "mcu_test",
+		"name": "WebSocket: connection to the broker [w2]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0ffff000008"
+			],
+			[
+				"3a77e0ffff000011"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 6980
+	},
+	{
+		"id": "3a77e0ffff000008",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/w2\";\nmsg.payload = {\"op\": \"client\", \"clientId\": \"nrmcu-ws\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff000009"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 6980
+	},
+	{
+		"id": "3a77e0ffff000009",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 6980
+	},
+	{
+		"id": "3a77e0ffff00000a",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-meta/reply/w2",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0ffff00000c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7020
+	},
+	{
+		"id": "3a77e0ffff00000c",
+		"type": "function",
+		"name": "_test w2, pick",
+		"func": "msg._test = \"3a77e0ffff00000b\";\nmsg.payload = [msg.payload.port, msg.payload.protocolVersion, msg.payload.accepted];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff00000d"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 7020
+	},
+	{
+		"id": "3a77e0ffff00000d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"ws:http\", 4, true]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 860,
+		"y": 7020
+	},
+	{
+		"id": "3a77e0ffff000011",
+		"type": "mcu_test",
+		"name": "WebSocket: publish large payload [w3]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0ffff00000e"
+			],
+			[
+				"3a77e0ffff000017"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 7080
+	},
+	{
+		"id": "3a77e0ffff00000e",
+		"type": "function",
+		"name": "large",
+		"func": "msg.topic = \"nrmcu-test/w3/out\";\nmsg.payload = \"0123456789\".repeat(2000);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff00000f"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7080
+	},
+	{
+		"id": "3a77e0ffff00000f",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e0ffff000001",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 7080
+	},
+	{
+		"id": "3a77e0ffff000010",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/w3/out",
+		"qos": "2",
+		"datatype": "utf8",
+		"broker": "3a77e0ffff000001",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0ffff000012"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7120
+	},
+	{
+		"id": "3a77e0ffff000012",
+		"type": "function",
+		"name": "_test w3, pick",
+		"func": "msg._test = \"3a77e0ffff000011\";\nmsg.payload = [msg.payload.length, msg.payload.slice(-10)];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff000013"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 7120
+	},
+	{
+		"id": "3a77e0ffff000013",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[20000, \"0123456789\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 860,
+		"y": 7120
+	},
+	{
+		"id": "3a77e0ffff000017",
+		"type": "mcu_test",
+		"name": "WebSocket: receive large message [w4]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0ffff000014"
+			],
+			[
+				"3a77e0ffff00001c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 7180
+	},
+	{
+		"id": "3a77e0ffff000014",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/w4\";\nmsg.payload = {\"op\": \"publish\", \"topic\": \"nrmcu-test/w4/in\", \"pattern\": 20000};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff000015"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7180
+	},
+	{
+		"id": "3a77e0ffff000015",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 7180
+	},
+	{
+		"id": "3a77e0ffff000016",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/w4/in",
+		"qos": "2",
+		"datatype": "buffer",
+		"broker": "3a77e0ffff000001",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0ffff000018"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7220
+	},
+	{
+		"id": "3a77e0ffff000018",
+		"type": "function",
+		"name": "_test w4, pick",
+		"func": "msg._test = \"3a77e0ffff000017\";\nmsg.payload = (() => {\n\tlet sum = 0;\n\tfor (const b of new Uint8Array(msg.payload))\n\t\tsum = (sum + b) & 0xFFFF;\n\treturn [msg.payload.byteLength ?? msg.payload.length, sum];\n})();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff000019"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 7220
+	},
+	{
+		"id": "3a77e0ffff000019",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[20000, 59024]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 860,
+		"y": 7220
+	},
+	{
+		"id": "3a77e0ffff00001c",
+		"type": "mcu_test",
+		"name": "WebSocket TLS: publish and subscribe [w5]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "nrmcu-test/w5/out",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "secure round trip",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0ffff00001a"
+			],
+			[
+				"3a77e0ffff000022"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 7280
+	},
+	{
+		"id": "3a77e0ffff00001a",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e0ffff000002",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7280
+	},
+	{
+		"id": "3a77e0ffff00001b",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/w5/out",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e0ffff000002",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0ffff00001d"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7320
+	},
+	{
+		"id": "3a77e0ffff00001d",
+		"type": "function",
+		"name": "_test w5, pick",
+		"func": "msg._test = \"3a77e0ffff00001c\";\nmsg.payload = [msg.topic.split('/').pop(), msg.payload, msg.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff00001e"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 7320
+	},
+	{
+		"id": "3a77e0ffff00001e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"out\", \"secure round trip\", false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 860,
+		"y": 7320
+	},
+	{
+		"id": "3a77e0ffff000022",
+		"type": "mcu_test",
+		"name": "WebSocket TLS: connection to the broker [w6]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0ffff00001f"
+			],
+			[
+				"3a77e0ffff00002a"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 7380
+	},
+	{
+		"id": "3a77e0ffff00001f",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/w6\";\nmsg.payload = {\"op\": \"client\", \"clientId\": \"nrmcu-wss\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff000020"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7380
+	},
+	{
+		"id": "3a77e0ffff000020",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 7380
+	},
+	{
+		"id": "3a77e0ffff000021",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-meta/reply/w6",
+		"qos": "0",
+		"datatype": "json",
+		"broker": "3a77e0000000012e",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0ffff000023"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7420
+	},
+	{
+		"id": "3a77e0ffff000023",
+		"type": "function",
+		"name": "_test w6, pick",
+		"func": "msg._test = \"3a77e0ffff000022\";\nmsg.payload = [msg.payload.port, msg.payload.protocolVersion, msg.payload.accepted];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff000024"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 7420
+	},
+	{
+		"id": "3a77e0ffff000024",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"ws:https\", 4, true]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 860,
+		"y": 7420
+	},
+	{
+		"id": "3a77e0ffff00002a",
+		"type": "mcu_test",
+		"name": "WebSocket: reconnects after the server closes the connection [w7]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 10000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"3a77e0ffff000025",
+				"3a77e0ffff000028"
+			],
+			[
+				"3a77e000000001a6"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 170,
+		"y": 7480
+	},
+	{
+		"id": "3a77e0ffff000025",
+		"type": "function",
+		"name": "request",
+		"func": "msg.topic = \"nrmcu-meta/request/w7\";\nmsg.payload = {\"op\": \"disconnect\", \"clientId\": \"nrmcu-ws\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff000026"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7480
+	},
+	{
+		"id": "3a77e0ffff000026",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e00000000007",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 7480
+	},
+	{
+		"id": "3a77e0ffff000028",
+		"type": "function",
+		"name": "publish in 6 s",
+		"func": "setTimeout(() => node.send({_test: msg._test, topic: \"nrmcu-test/w7/out\", payload: \"after reconnect\"}), 6000);\t\t// after the reconnect (Node-RED waits 5 s)\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff000029"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7520
+	},
+	{
+		"id": "3a77e0ffff000029",
+		"type": "mqtt out",
+		"name": "",
+		"topic": "",
+		"qos": "",
+		"retain": "",
+		"respTopic": "",
+		"contentType": "",
+		"userProps": "",
+		"correl": "",
+		"expiry": "",
+		"broker": "3a77e0ffff000001",
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 7520
+	},
+	{
+		"id": "3a77e0ffff000027",
+		"type": "mqtt in",
+		"name": "",
+		"topic": "nrmcu-test/w7/out",
+		"qos": "2",
+		"datatype": "auto-detect",
+		"broker": "3a77e0ffff000001",
+		"nl": false,
+		"rap": true,
+		"rh": 0,
+		"inputs": 0,
+		"wires": [
+			[
+				"3a77e0ffff00002b"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 420,
+		"y": 7560
+	},
+	{
+		"id": "3a77e0ffff00002b",
+		"type": "function",
+		"name": "_test w7, pick",
+		"func": "msg._test = \"3a77e0ffff00002a\";\nmsg.payload = [msg.topic.split('/').pop(), msg.payload, msg.retain];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"3a77e0ffff00002c"
+			]
+		],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 640,
+		"y": 7560
+	},
+	{
+		"id": "3a77e0ffff00002c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"out\", \"after reconnect\", false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"wires": [],
+		"z": "3a77e0aa5c0f1e00",
+		"x": 860,
+		"y": 7560
+	}
+]

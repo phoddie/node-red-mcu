@@ -1,0 +1,2348 @@
+[
+	{
+		"id": "6d63760000000000",
+		"type": "tab",
+		"label": "MCU node tests (Adafruit Feather ESP32-S3 TFT, Zephyr)",
+		"disabled": false,
+		"info": "Tests of the MCU nodes (nodes/mcu) on the Adafruit Feather ESP32-S3 TFT running Zephyr, with nothing attached. Node-RED MCU Edition only. Build with `-p zephyr/adafruit_feather_esp32s3_tft`. Pins are given as port/pin, as Zephyr names its GPIO ports.\n\n- I2C: the MAX17048 battery monitor on the default bus at 0x36. Its VERSION register, 0x08, reads 0x00 0x12.\n- Digital: the BOOT button, gpio0/0 (do not press it while the tests run); the red LED, gpio0/13, as an output.\n- Clock and Sensor: there is no RTC, and the sensor does not exist, so they test the behavior without a device.\n- Not tested: PWM, analog, NeoPixels, pulse count, and pulse width, which have no Zephyr support on this board, and rpi-gpio, whose BCM pin numbers have no port."
+	},
+	{
+		"id": "6d63760100000001",
+		"type": "mcu_digital_in",
+		"name": "bad pin",
+		"pin": "gpio0/99",
+		"mode": "Input",
+		"edge": "3",
+		"debounce": 0,
+		"initial": false,
+		"invert": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/digital/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 40
+	},
+	{
+		"id": "6d63760100000002",
+		"type": "function",
+		"name": "starts after bad pin",
+		"func": "return msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "flow.set(\"startedAfter\", true);\n",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 40
+	},
+	{
+		"id": "6d63760100000003",
+		"type": "mcu_digital_in",
+		"name": "button",
+		"pin": "gpio0/0",
+		"mode": "InputPullUp",
+		"edge": "3",
+		"debounce": 0,
+		"initial": true,
+		"invert": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/digital/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000004"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "6d63760100000004",
+		"type": "function",
+		"name": "remember button1",
+		"func": "flow.set(\"button1\", [msg.payload, msg.topic]);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "6d63760100000005",
+		"type": "mcu_digital_in",
+		"name": "button, second node",
+		"pin": "gpio0/0",
+		"mode": "InputPullUp",
+		"edge": "3",
+		"debounce": 0,
+		"initial": true,
+		"invert": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/digital/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000006"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "6d63760100000006",
+		"type": "function",
+		"name": "remember button2",
+		"func": "flow.set(\"button2\", [msg.payload, msg.topic]);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 220
+	},
+	{
+		"id": "6d63760100000007",
+		"type": "mcu_digital_out",
+		"name": "output on input pin",
+		"pin": "gpio0/0",
+		"mode": "Output",
+		"initial": "undefined",
+		"invert": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/digital/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "6d63760100000008",
+		"type": "mcu_clock",
+		"name": "clock without RTC",
+		"platform": "",
+		"module": "",
+		"options": {
+			"reference": "device.rtc"
+		},
+		"configuration": "{}",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/clock/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "6d63760100000009",
+		"type": "mcu_sensor",
+		"name": "sensor without device",
+		"platform": "",
+		"module": "",
+		"options": {
+			"reference": "device.sensor.Missing"
+		},
+		"configuration": "{}",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/sensor/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 340
+	},
+	{
+		"id": "6d6376010000000a",
+		"type": "mcu_digital_out",
+		"name": "output, bad pin",
+		"pin": "gpio1/30",
+		"mode": "Output",
+		"initial": "undefined",
+		"invert": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/digital/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 400
+	},
+	{
+		"id": "6d6376010000000b",
+		"type": "mcu_digital_out",
+		"name": "output, bad port",
+		"pin": "nosuch/1",
+		"mode": "Output",
+		"initial": "undefined",
+		"invert": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/digital/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 400
+	},
+	{
+		"id": "6d6376010000000c",
+		"type": "mcu_digital_out",
+		"name": "output, no port",
+		"pin": "13",
+		"mode": "Output",
+		"initial": "undefined",
+		"invert": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/digital/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 830,
+		"y": 400
+	},
+	{
+		"id": "6d6376010000000d",
+		"type": "status",
+		"name": "statuses at startup",
+		"scope": [
+			"6d63760100000001",
+			"6d6376010000000a",
+			"6d6376010000000b",
+			"6d6376010000000c",
+			"6d63760100000007",
+			"6d63760100000008",
+			"6d63760100000009",
+			"6d63760100000049"
+		],
+		"wires": [
+			[
+				"6d6376010000000e"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "6d6376010000000e",
+		"type": "function",
+		"name": "remember statuses",
+		"func": "const statuses = flow.get(\"statuses\") ?? {};\nstatuses[msg.status.source.name] = [msg.status.fill, msg.status.text];\nflow.set(\"statuses\", statuses);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 460
+	},
+	{
+		"id": "6d6376010000000f",
+		"type": "catch",
+		"name": "",
+		"scope": null,
+		"uncaught": false,
+		"wires": [
+			[
+				"6d63760100000010"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 520
+	},
+	{
+		"id": "6d63760100000010",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 520
+	},
+	{
+		"id": "6d63760100000011",
+		"type": "inject",
+		"name": "run tests",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "1",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"6d63760100000012"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "6d63760100000012",
+		"type": "mcu_test",
+		"name": "startup: a node that fails to start does not stop the others",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000013"
+			],
+			[
+				"6d63760100000015"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "6d63760100000013",
+		"type": "function",
+		"name": "started after?",
+		"func": "msg.payload = true === flow.get(\"startedAfter\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000014"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 640
+	},
+	{
+		"id": "6d63760100000014",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "true",
+		"expectedType": "bool",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 640
+	},
+	{
+		"id": "6d63760100000015",
+		"type": "mcu_test",
+		"name": "startup: a node that fails to start shows a red status (pin beyond the port's 32)",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000016"
+			],
+			[
+				"6d63760100000018"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "6d63760100000016",
+		"type": "function",
+		"name": "status of bad pin",
+		"func": "msg.payload = flow.get(\"statuses\")?.[\"bad pin\"] ?? \"none\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000017"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 700
+	},
+	{
+		"id": "6d63760100000017",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"red\",\"invalid bank (in DigitalBank)\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 700
+	},
+	{
+		"id": "6d63760100000018",
+		"type": "mcu_test",
+		"name": "i2c: write the register, then read it (MAX17048 version)",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000019"
+			],
+			[
+				"6d6376010000001e"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 760
+	},
+	{
+		"id": "6d63760100000019",
+		"type": "function",
+		"name": "MAX17048 address",
+		"func": "msg.address = 54;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d6376010000001a"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 760
+	},
+	{
+		"id": "6d6376010000001a",
+		"type": "mcu_i2c_out",
+		"name": "write 0x08",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": "",
+		"command": "",
+		"payload": "[8]",
+		"payloadType": "bin",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000001b"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 760
+	},
+	{
+		"id": "6d6376010000001b",
+		"type": "mcu_i2c_in",
+		"name": "read 2",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": 2,
+		"command": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000001c"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 830,
+		"y": 760
+	},
+	{
+		"id": "6d6376010000001c",
+		"type": "function",
+		"name": "to array",
+		"func": "msg.payload = Array.from(msg.payload);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d6376010000001d"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 1050,
+		"y": 760
+	},
+	{
+		"id": "6d6376010000001d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,18]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 1270,
+		"y": 760
+	},
+	{
+		"id": "6d6376010000001e",
+		"type": "mcu_test",
+		"name": "i2c out: a count of 0 writes only the command",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "1",
+				"vt": "num"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000001f"
+			],
+			[
+				"6d63760100000024"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "6d6376010000001f",
+		"type": "function",
+		"name": "MAX17048 address",
+		"func": "msg.address = 54;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000020"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 820
+	},
+	{
+		"id": "6d63760100000020",
+		"type": "mcu_i2c_out",
+		"name": "write command 0x08, count 0",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": "0",
+		"command": "8",
+		"payload": "payload",
+		"payloadType": "msg",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000021"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 820
+	},
+	{
+		"id": "6d63760100000021",
+		"type": "mcu_i2c_in",
+		"name": "read 2",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": 2,
+		"command": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000022"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 830,
+		"y": 820
+	},
+	{
+		"id": "6d63760100000022",
+		"type": "function",
+		"name": "to array",
+		"func": "msg.payload = Array.from(msg.payload);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000023"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 1050,
+		"y": 820
+	},
+	{
+		"id": "6d63760100000023",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,18]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 1270,
+		"y": 820
+	},
+	{
+		"id": "6d63760100000024",
+		"type": "mcu_test",
+		"name": "i2c out: number payload in one byte",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "8",
+				"vt": "num"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000025"
+			],
+			[
+				"6d6376010000002a"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 880
+	},
+	{
+		"id": "6d63760100000025",
+		"type": "function",
+		"name": "MAX17048 address",
+		"func": "msg.address = 54;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000026"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 880
+	},
+	{
+		"id": "6d63760100000026",
+		"type": "mcu_i2c_out",
+		"name": "write number, 1 byte",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": 1,
+		"command": "",
+		"payload": "payload",
+		"payloadType": "msg",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000027"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 880
+	},
+	{
+		"id": "6d63760100000027",
+		"type": "mcu_i2c_in",
+		"name": "read 2",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": 2,
+		"command": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000028"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 830,
+		"y": 880
+	},
+	{
+		"id": "6d63760100000028",
+		"type": "function",
+		"name": "to array",
+		"func": "msg.payload = Array.from(msg.payload);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000029"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 1050,
+		"y": 880
+	},
+	{
+		"id": "6d63760100000029",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,18]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 1270,
+		"y": 880
+	},
+	{
+		"id": "6d6376010000002a",
+		"type": "mcu_test",
+		"name": "i2c in: one byte is a number",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000002b"
+			],
+			[
+				"6d6376010000002f"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "6d6376010000002b",
+		"type": "function",
+		"name": "MAX17048 address",
+		"func": "msg.address = 54;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d6376010000002c"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 940
+	},
+	{
+		"id": "6d6376010000002c",
+		"type": "mcu_i2c_out",
+		"name": "write 0x08",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": "",
+		"command": "",
+		"payload": "[8]",
+		"payloadType": "bin",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000002d"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 940
+	},
+	{
+		"id": "6d6376010000002d",
+		"type": "mcu_i2c_in",
+		"name": "read 1",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": 1,
+		"command": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000002e"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 830,
+		"y": 940
+	},
+	{
+		"id": "6d6376010000002e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "0",
+		"expectedType": "num",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 1050,
+		"y": 940
+	},
+	{
+		"id": "6d6376010000002f",
+		"type": "mcu_test",
+		"name": "i2c in: number of bytes from msg.bytes",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "bytes",
+				"v": "2",
+				"vt": "num"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000030"
+			],
+			[
+				"6d63760100000035"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "6d63760100000030",
+		"type": "function",
+		"name": "MAX17048 address",
+		"func": "msg.address = 54;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000031"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1000
+	},
+	{
+		"id": "6d63760100000031",
+		"type": "mcu_i2c_out",
+		"name": "write 0x08",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": "",
+		"command": "",
+		"payload": "[8]",
+		"payloadType": "bin",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000032"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1000
+	},
+	{
+		"id": "6d63760100000032",
+		"type": "mcu_i2c_in",
+		"name": "read msg.bytes",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": "",
+		"command": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000033"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 830,
+		"y": 1000
+	},
+	{
+		"id": "6d63760100000033",
+		"type": "function",
+		"name": "to array",
+		"func": "msg.payload = Array.from(msg.payload);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000034"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 1050,
+		"y": 1000
+	},
+	{
+		"id": "6d63760100000034",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,18]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 1270,
+		"y": 1000
+	},
+	{
+		"id": "6d63760100000035",
+		"type": "mcu_test",
+		"name": "i2c in: msg.size, msg.command, msg.address",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000036"
+			],
+			[
+				"6d6376010000003b"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "6d63760100000036",
+		"type": "function",
+		"name": "MAX17048 address",
+		"func": "msg.address = 54;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000037"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1060
+	},
+	{
+		"id": "6d63760100000037",
+		"type": "mcu_i2c_out",
+		"name": "write 0x08",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": "",
+		"command": "",
+		"payload": "[8]",
+		"payloadType": "bin",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000038"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1060
+	},
+	{
+		"id": "6d63760100000038",
+		"type": "mcu_i2c_in",
+		"name": "read 2",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": 2,
+		"command": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000039"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 830,
+		"y": 1060
+	},
+	{
+		"id": "6d63760100000039",
+		"type": "function",
+		"name": "describe",
+		"func": "msg.payload = [msg.size, Number.isNaN(msg.command), msg.address === 54];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d6376010000003a"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 1050,
+		"y": 1060
+	},
+	{
+		"id": "6d6376010000003a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[2,true,true]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 1270,
+		"y": 1060
+	},
+	{
+		"id": "6d6376010000003b",
+		"type": "mcu_test",
+		"name": "i2c in: no number of bytes is an error",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "expectError",
+				"v": "number of bytes to read not set",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000003c"
+			],
+			[
+				"6d6376010000003e"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1120
+	},
+	{
+		"id": "6d6376010000003c",
+		"type": "function",
+		"name": "MAX17048 address",
+		"func": "msg.address = 54;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d6376010000003d"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1120
+	},
+	{
+		"id": "6d6376010000003d",
+		"type": "mcu_i2c_in",
+		"name": "read, no count",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": "",
+		"command": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1120
+	},
+	{
+		"id": "6d6376010000003e",
+		"type": "mcu_test",
+		"name": "i2c out: number payload without a number of bytes is an error",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "1",
+				"vt": "num"
+			},
+			{
+				"p": "expectError",
+				"v": "number of bytes to send not set",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000003f"
+			],
+			[
+				"6d63760100000041"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "6d6376010000003f",
+		"type": "function",
+		"name": "MAX17048 address",
+		"func": "msg.address = 54;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000040"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1180
+	},
+	{
+		"id": "6d63760100000040",
+		"type": "mcu_i2c_out",
+		"name": "write number, no count",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": "",
+		"command": "",
+		"payload": "payload",
+		"payloadType": "msg",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1180
+	},
+	{
+		"id": "6d63760100000041",
+		"type": "mcu_test",
+		"name": "i2c: no device at the address is an error",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "address",
+				"v": "16",
+				"vt": "num"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000042"
+			],
+			[
+				"6d63760100000043"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1240
+	},
+	{
+		"id": "6d63760100000042",
+		"type": "mcu_i2c_in",
+		"name": "read 0x10",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": 1,
+		"command": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1240
+	},
+	{
+		"id": "6d63760100000043",
+		"type": "mcu_test",
+		"name": "i2c: the configured address takes precedence over msg.address",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000045"
+			],
+			[
+				"6d63760100000046"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "6d63760100000044",
+		"type": "mcu_i2c_in",
+		"name": "read configured 0x10",
+		"options": {
+			"bus": "default",
+			"hz": "100000",
+			"address": "16"
+		},
+		"bytes": 1,
+		"command": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1300
+	},
+	{
+		"id": "6d63760100000045",
+		"type": "function",
+		"name": "MAX17048 address",
+		"func": "msg.address = 54;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000044"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1300
+	},
+	{
+		"id": "6d63760100000046",
+		"type": "mcu_test",
+		"name": "i2c: no address is an error",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "expectError",
+				"v": "address not set",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000047"
+			],
+			[
+				"6d63760100000048"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1360
+	},
+	{
+		"id": "6d63760100000047",
+		"type": "mcu_i2c_in",
+		"name": "read, no address",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": 1,
+		"command": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1360
+	},
+	{
+		"id": "6d63760100000048",
+		"type": "mcu_test",
+		"name": "i2c: success clears the status",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000004a"
+			],
+			[
+				"6d6376010000004e"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "6d63760100000049",
+		"type": "mcu_i2c_in",
+		"name": "i2c status",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": 1,
+		"command": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000004c"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 830,
+		"y": 1420
+	},
+	{
+		"id": "6d6376010000004a",
+		"type": "function",
+		"name": "MAX17048 address",
+		"func": "msg.address = 54;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d6376010000004b"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "6d6376010000004b",
+		"type": "mcu_i2c_out",
+		"name": "write 0x08",
+		"options": {
+			"bus": "default",
+			"hz": "100000"
+		},
+		"bytes": "",
+		"command": "",
+		"payload": "[8]",
+		"payloadType": "bin",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/i2c/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000049"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1420
+	},
+	{
+		"id": "6d6376010000004c",
+		"type": "function",
+		"name": "status",
+		"func": "// the status arrives through the Status node and a function, after this message: wait for it\nsetTimeout(() => {\n\tconst status = flow.get(\"statuses\")?.[\"i2c status\"];\n\tmsg.payload = status ? `${status[0] ?? \"\"}|${status[1] ?? \"\"}` : \"none\";\n\tnode.send(msg);\n}, 100);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d6376010000004d"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 1050,
+		"y": 1420
+	},
+	{
+		"id": "6d6376010000004d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "|",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 1270,
+		"y": 1420
+	},
+	{
+		"id": "6d6376010000004e",
+		"type": "mcu_test",
+		"name": "digital in: BOOT button reads 1 at startup (pull-up), topic names the port",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000004f"
+			],
+			[
+				"6d63760100000051"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1480
+	},
+	{
+		"id": "6d6376010000004f",
+		"type": "function",
+		"name": "recall button1",
+		"func": "msg.payload = flow.get(\"button1\") ?? \"none\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000050"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1480
+	},
+	{
+		"id": "6d63760100000050",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,\"gpio/gpio0/0\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1480
+	},
+	{
+		"id": "6d63760100000051",
+		"type": "mcu_test",
+		"name": "digital in: a second node on the same pin",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000052"
+			],
+			[
+				"6d63760100000054"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1540
+	},
+	{
+		"id": "6d63760100000052",
+		"type": "function",
+		"name": "recall button2",
+		"func": "msg.payload = flow.get(\"button2\") ?? \"none\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000053"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1540
+	},
+	{
+		"id": "6d63760100000053",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,\"gpio/gpio0/0\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1540
+	},
+	{
+		"id": "6d63760100000054",
+		"type": "mcu_test",
+		"name": "digital out: on a pin used as an input is a mismatch",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000055"
+			],
+			[
+				"6d63760100000057"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1600
+	},
+	{
+		"id": "6d63760100000055",
+		"type": "function",
+		"name": "status of output on input pin",
+		"func": "msg.payload = flow.get(\"statuses\")?.[\"output on input pin\"] ?? \"none\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000056"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1600
+	},
+	{
+		"id": "6d63760100000056",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"red\",\"mismatch\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1600
+	},
+	{
+		"id": "6d63760100000057",
+		"type": "mcu_test",
+		"name": "digital out: a pin the port does not have shows a red status",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000058"
+			],
+			[
+				"6d6376010000005a"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1660
+	},
+	{
+		"id": "6d63760100000058",
+		"type": "function",
+		"name": "status of output, bad pin",
+		"func": "msg.payload = flow.get(\"statuses\")?.[\"output, bad pin\"] ?? \"none\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000059"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1660
+	},
+	{
+		"id": "6d63760100000059",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"red\",\"invalid pin (in DigitalBank)\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1660
+	},
+	{
+		"id": "6d6376010000005a",
+		"type": "mcu_test",
+		"name": "digital out: an unknown port shows a red status",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000005b"
+			],
+			[
+				"6d6376010000005d"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1720
+	},
+	{
+		"id": "6d6376010000005b",
+		"type": "function",
+		"name": "status of output, bad port",
+		"func": "msg.payload = flow.get(\"statuses\")?.[\"output, bad port\"] ?? \"none\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d6376010000005c"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1720
+	},
+	{
+		"id": "6d6376010000005c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"red\",\"bad port (in DigitalBank)\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1720
+	},
+	{
+		"id": "6d6376010000005d",
+		"type": "mcu_test",
+		"name": "digital out: a pin number without a port shows a red status",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000005e"
+			],
+			[
+				"6d63760100000060"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1780
+	},
+	{
+		"id": "6d6376010000005e",
+		"type": "function",
+		"name": "status of output, no port",
+		"func": "msg.payload = flow.get(\"statuses\")?.[\"output, no port\"] ?? \"none\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d6376010000005f"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1780
+	},
+	{
+		"id": "6d6376010000005f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"red\",\"port required (in DigitalBank)\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1780
+	},
+	{
+		"id": "6d63760100000060",
+		"type": "mcu_test",
+		"name": "digital out: write to the LED completes",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "true",
+				"vt": "bool"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000061"
+			],
+			[
+				"6d63760100000064"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1840
+	},
+	{
+		"id": "6d63760100000061",
+		"type": "mcu_digital_out",
+		"name": "LED",
+		"pin": "gpio0/13",
+		"mode": "Output",
+		"initial": "0",
+		"invert": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/mcu/digital/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1840
+	},
+	{
+		"id": "6d63760100000062",
+		"type": "complete",
+		"name": "complete of LED",
+		"scope": [
+			"6d63760100000061"
+		],
+		"uncaught": false,
+		"wires": [
+			[
+				"6d63760100000063"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1840
+	},
+	{
+		"id": "6d63760100000063",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "true",
+		"expectedType": "bool",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 830,
+		"y": 1840
+	},
+	{
+		"id": "6d63760100000064",
+		"type": "mcu_test",
+		"name": "clock: without an RTC, status is error",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000065"
+			],
+			[
+				"6d63760100000067"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1900
+	},
+	{
+		"id": "6d63760100000065",
+		"type": "function",
+		"name": "status of clock without RTC",
+		"func": "msg.payload = flow.get(\"statuses\")?.[\"clock without RTC\"] ?? \"none\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63760100000066"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 1900
+	},
+	{
+		"id": "6d63760100000066",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"red\",\"cannot coerce undefined to object (in initialize)\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 1900
+	},
+	{
+		"id": "6d63760100000067",
+		"type": "mcu_test",
+		"name": "clock: without an RTC, messages are dropped",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "true",
+				"vt": "bool"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000008"
+			],
+			[
+				"6d6376010000006a"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 1960
+	},
+	{
+		"id": "6d63760100000068",
+		"type": "complete",
+		"name": "complete of clock",
+		"scope": [
+			"6d63760100000008"
+		],
+		"uncaught": false,
+		"wires": [
+			[
+				"6d63760100000069"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 830,
+		"y": 1960
+	},
+	{
+		"id": "6d63760100000069",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "true",
+		"expectedType": "bool",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 1050,
+		"y": 1960
+	},
+	{
+		"id": "6d6376010000006a",
+		"type": "mcu_test",
+		"name": "sensor: without a device, status is error (this host has no device.sensor)",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6376010000006b"
+			],
+			[
+				"6d6376010000006d"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 2020
+	},
+	{
+		"id": "6d6376010000006b",
+		"type": "function",
+		"name": "status of sensor without device",
+		"func": "msg.payload = flow.get(\"statuses\")?.[\"sensor without device\"] ?? \"none\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d6376010000006c"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 390,
+		"y": 2020
+	},
+	{
+		"id": "6d6376010000006c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"red\",\"cannot coerce undefined to object (in initialize)\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 610,
+		"y": 2020
+	},
+	{
+		"id": "6d6376010000006d",
+		"type": "mcu_test",
+		"name": "sensor: without a device, messages are dropped",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "true",
+				"vt": "bool"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d63760100000009"
+			],
+			[
+				"6d63760100000070"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 2080
+	},
+	{
+		"id": "6d6376010000006e",
+		"type": "complete",
+		"name": "complete of sensor",
+		"scope": [
+			"6d63760100000009"
+		],
+		"uncaught": false,
+		"wires": [
+			[
+				"6d6376010000006f"
+			]
+		],
+		"z": "6d63760000000000",
+		"x": 830,
+		"y": 2080
+	},
+	{
+		"id": "6d6376010000006f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "true",
+		"expectedType": "bool",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63760000000000",
+		"x": 1050,
+		"y": 2080
+	},
+	{
+		"id": "6d63760100000070",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "6d63760000000000",
+		"x": 170,
+		"y": 2140
+	}
+]

@@ -1,0 +1,507 @@
+[
+	{
+		"id": "7765610000000000",
+		"type": "tab",
+		"label": "OpenWeatherMap tests",
+		"disabled": false,
+		"info": "The openweathermap query node against the real OpenWeatherMap service. Needs internet access and an OpenWeatherMap API key: copy flows_cred_mcu.example.json to flows_cred_mcu.json (not committed) and put your key in it. The node \"current, rejected API key\" keeps the made-up key."
+	},
+	{
+		"id": "7765610100000001",
+		"type": "inject",
+		"name": "run tests",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "1",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"7765610100000004"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 170,
+		"y": 40
+	},
+	{
+		"id": "7765610100000002",
+		"type": "catch",
+		"name": "",
+		"scope": null,
+		"uncaught": false,
+		"wires": [
+			[
+				"7765610100000003"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 390,
+		"y": 40
+	},
+	{
+		"id": "7765610100000003",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7765610000000000",
+		"x": 610,
+		"y": 40
+	},
+	{
+		"id": "7765610100000004",
+		"type": "mcu_test",
+		"name": "openweathermap: current weather, configured city",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 15000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7765610100000005"
+			],
+			[
+				"776561010000000c"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "7765610100000005",
+		"type": "openweathermap",
+		"name": "current, London",
+		"wtype": "current",
+		"lon": "",
+		"lat": "",
+		"city": "London",
+		"country": "GB",
+		"language": "en",
+		"wires": [
+			[
+				"7765610100000006"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 390,
+		"y": 100
+	},
+	{
+		"id": "7765610100000006",
+		"type": "function",
+		"name": "describe",
+		"func": "// msg.check \"coords\": by latitude and longitude, where the name OpenWeatherMap gives the place may vary\nconst p = msg.payload, l = msg.location;\nmsg.payload = (\"coords\" === msg.check) ? [typeof p.tempc, typeof l.lat, typeof l.lon] : [typeof p.tempc, typeof p.weather, l.city, l.country];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7765610100000007"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 610,
+		"y": 100
+	},
+	{
+		"id": "7765610100000007",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"number\",\"string\",\"London\",\"GB\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7765610000000000",
+		"x": 830,
+		"y": 100
+	},
+	{
+		"id": "7765610100000008",
+		"type": "openweathermap",
+		"name": "current, city from msg",
+		"wtype": "current",
+		"lon": "",
+		"lat": "",
+		"city": "",
+		"country": "",
+		"language": "en",
+		"wires": [
+			[
+				"776561010000000d"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "7765610100000009",
+		"type": "openweathermap",
+		"name": "current, coordinates from msg",
+		"wtype": "current",
+		"lon": "",
+		"lat": "",
+		"city": "",
+		"country": "",
+		"language": "en",
+		"wires": [
+			[
+				"776561010000000d"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "776561010000000a",
+		"type": "openweathermap",
+		"name": "forecast, city from msg",
+		"wtype": "forecast",
+		"lon": "",
+		"lat": "",
+		"city": "",
+		"country": "",
+		"language": "en",
+		"wires": [
+			[
+				"7765610100000011"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 830,
+		"y": 160
+	},
+	{
+		"id": "776561010000000b",
+		"type": "openweathermap",
+		"name": "current, rejected API key",
+		"wtype": "current",
+		"lon": "",
+		"lat": "",
+		"city": "",
+		"country": "",
+		"language": "en",
+		"wires": [
+			[]
+		],
+		"z": "7765610000000000",
+		"x": 1050,
+		"y": 160
+	},
+	{
+		"id": "776561010000000c",
+		"type": "mcu_test",
+		"name": "openweathermap: current weather, msg.location city and country",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 15000,
+		"props": [
+			{
+				"p": "location",
+				"v": "{\"city\":\"Paris\",\"country\":\"FR\"}",
+				"vt": "json"
+			},
+			{
+				"p": "expected",
+				"v": "[\"number\",\"string\",\"Paris\",\"FR\"]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7765610100000008"
+			],
+			[
+				"776561010000000f"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "776561010000000d",
+		"type": "function",
+		"name": "describe current",
+		"func": "// msg.check \"coords\": by latitude and longitude, where the name OpenWeatherMap gives the place may vary\nconst p = msg.payload, l = msg.location;\nmsg.payload = (\"coords\" === msg.check) ? [typeof p.tempc, typeof l.lat, typeof l.lon] : [typeof p.tempc, typeof p.weather, l.city, l.country];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"776561010000000e"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "776561010000000e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "expected",
+		"expectedType": "msg",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7765610000000000",
+		"x": 610,
+		"y": 280
+	},
+	{
+		"id": "776561010000000f",
+		"type": "mcu_test",
+		"name": "openweathermap: current weather, msg.location latitude and longitude",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 15000,
+		"props": [
+			{
+				"p": "location",
+				"v": "{\"lat\":51.5074,\"lon\":-0.1278}",
+				"vt": "json"
+			},
+			{
+				"p": "check",
+				"v": "coords",
+				"vt": "str"
+			},
+			{
+				"p": "expected",
+				"v": "[\"number\",\"number\",\"number\"]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7765610100000009"
+			],
+			[
+				"7765610100000010"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "7765610100000010",
+		"type": "mcu_test",
+		"name": "openweathermap: forecast, msg.location city and country",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 15000,
+		"props": [
+			{
+				"p": "location",
+				"v": "{\"city\":\"London\",\"country\":\"GB\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"776561010000000a"
+			],
+			[
+				"7765610100000013"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "7765610100000011",
+		"type": "function",
+		"name": "describe forecast",
+		"func": "msg.payload = [Array.isArray(msg.payload) && (msg.payload.length > 0), msg.location.city];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7765610100000012"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "7765610100000012",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[true,\"London\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7765610000000000",
+		"x": 610,
+		"y": 460
+	},
+	{
+		"id": "7765610100000013",
+		"type": "mcu_test",
+		"name": "openweathermap: a city that does not exist is an error",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 15000,
+		"props": [
+			{
+				"p": "location",
+				"v": "{\"city\":\"Nowhereville\",\"country\":\"ZZ\"}",
+				"vt": "json"
+			},
+			{
+				"p": "expectError",
+				"v": "city not found",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7765610100000008"
+			],
+			[
+				"7765610100000014"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "7765610100000014",
+		"type": "mcu_test",
+		"name": "openweathermap: a rejected API key is an error",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 15000,
+		"props": [
+			{
+				"p": "location",
+				"v": "{\"city\":\"London\",\"country\":\"GB\"}",
+				"vt": "json"
+			},
+			{
+				"p": "expectError",
+				"v": "nvalid",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"776561010000000b"
+			],
+			[
+				"7765610100000015"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "7765610100000015",
+		"type": "mcu_test",
+		"name": "openweathermap: latitude out of range is an error (no request)",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 15000,
+		"props": [
+			{
+				"p": "location",
+				"v": "{\"lat\":100,\"lon\":10}",
+				"vt": "json"
+			},
+			{
+				"p": "expectError",
+				"v": "lat",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7765610100000009"
+			],
+			[
+				"7765610100000016"
+			]
+		],
+		"z": "7765610000000000",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "7765610100000016",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "7765610000000000",
+		"x": 170,
+		"y": 700
+	}
+]

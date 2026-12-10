@@ -1,0 +1,5434 @@
+[
+	{
+		"id": "f0c71000a5e1b2c3",
+		"type": "tab",
+		"label": "Function node tests (delay, trigger, template)",
+		"disabled": false,
+		"info": "Tests for the delay, trigger, and template nodes. Each row is one test; tests run in order.\nTiming is checked only coarsely: \"elapsed\" tags each output \"now\" (< 100 ms after the test started) or \"later\".\nMulti-output nodes tag each output with its port number, so an assert compares the list of ports that fired.",
+		"env": [
+			{
+				"name": "NAME",
+				"value": "nrmcu",
+				"type": "str"
+			}
+		]
+	},
+	{
+		"id": "f0c7100000000001",
+		"type": "inject",
+		"name": "run tests",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "0.5",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"f0c7100000000002"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 40
+	},
+	{
+		"id": "f0c7100000000002",
+		"type": "mcu_test",
+		"name": "delay: fixed delay",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000004"
+			],
+			[
+				"f0c7100000000007"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "f0c7100000000003",
+		"type": "delay",
+		"name": "delay: fixed delay",
+		"pauseType": "delay",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000005"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 100
+	},
+	{
+		"id": "f0c7100000000004",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000003"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 100
+	},
+	{
+		"id": "f0c7100000000005",
+		"type": "function",
+		"name": "elapsed",
+		"func": "// coarse timing: \"now\" if sent within 100 ms of the test start, otherwise \"later\"\nmsg.payload = [msg.payload, (Date.now() - msg.t0) < 100 ? \"now\" : \"later\"];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000006"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 100
+	},
+	{
+		"id": "f0c7100000000006",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\",\"later\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 100
+	},
+	{
+		"id": "f0c7100000000007",
+		"type": "mcu_test",
+		"name": "delay: fixed delay ignores msg.delay",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\",\"delay\":150},{\"payload\":\"b\",\"delay\":0}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000009"
+			],
+			[
+				"f0c710000000000b"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "f0c7100000000008",
+		"type": "delay",
+		"name": "delay: fixed delay ignores msg.delay",
+		"pauseType": "delay",
+		"timeout": "100",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000000a"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "f0c7100000000009",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000008"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "f0c710000000000a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\",\"b\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 160
+	},
+	{
+		"id": "f0c710000000000b",
+		"type": "mcu_test",
+		"name": "delay: msg.delay overrides",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\",\"delay\":150},{\"payload\":\"b\",\"delay\":20},{\"payload\":\"c\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000000d"
+			],
+			[
+				"f0c710000000000f"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "f0c710000000000c",
+		"type": "delay",
+		"name": "delay: msg.delay overrides",
+		"pauseType": "delayv",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000000e"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 220
+	},
+	{
+		"id": "f0c710000000000d",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000000c"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "f0c710000000000e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"b\",\"a\",\"c\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 220
+	},
+	{
+		"id": "f0c710000000000f",
+		"type": "mcu_test",
+		"name": "delay: random delay",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000011"
+			],
+			[
+				"f0c7100000000014"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "f0c7100000000010",
+		"type": "delay",
+		"name": "delay: random delay",
+		"pauseType": "random",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "10",
+		"randomLast": "50",
+		"randomUnits": "milliseconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000012"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 280
+	},
+	{
+		"id": "f0c7100000000011",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000010"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "f0c7100000000012",
+		"type": "function",
+		"name": "elapsed",
+		"func": "// coarse timing: \"now\" if sent within 100 ms of the test start, otherwise \"later\"\nmsg.payload = [msg.payload, (Date.now() - msg.t0) < 100 ? \"now\" : \"later\"];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000013"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 280
+	},
+	{
+		"id": "f0c7100000000013",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\",\"now\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 280
+	},
+	{
+		"id": "f0c7100000000014",
+		"type": "mcu_test",
+		"name": "delay: msg.reset drops pending",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 600,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":1},{\"payload\":2},{\"reset\":true}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000016"
+			],
+			[
+				"f0c7100000000018"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "f0c7100000000015",
+		"type": "delay",
+		"name": "delay: msg.reset drops pending",
+		"pauseType": "delay",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000017"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 340
+	},
+	{
+		"id": "f0c7100000000016",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000015"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "f0c7100000000017",
+		"type": "mcu_test_assert",
+		"name": "must not arrive",
+		"property": "payload",
+		"compare": "any",
+		"expected": "",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 340
+	},
+	{
+		"id": "f0c7100000000018",
+		"type": "mcu_test",
+		"name": "delay: msg.flush sends pending now",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":1},{\"payload\":2},{\"flush\":true,\"payload\":\"f\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000001a"
+			],
+			[
+				"f0c710000000001d"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "f0c7100000000019",
+		"type": "delay",
+		"name": "delay: msg.flush sends pending now",
+		"pauseType": "delay",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000001b"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 400
+	},
+	{
+		"id": "f0c710000000001a",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000019"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 400
+	},
+	{
+		"id": "f0c710000000001b",
+		"type": "function",
+		"name": "elapsed",
+		"func": "// coarse timing: \"now\" if sent within 100 ms of the test start, otherwise \"later\"\nmsg.payload = [msg.payload, (Date.now() - msg.t0) < 100 ? \"now\" : \"later\"];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000001c"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 400
+	},
+	{
+		"id": "f0c710000000001c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[1,\"now\"],[2,\"now\"],[\"f\",\"now\"]]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 400
+	},
+	{
+		"id": "f0c710000000001d",
+		"type": "mcu_test",
+		"name": "delay: msg.flush count",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":1},{\"payload\":2},{\"flush\":1,\"payload\":\"f\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000001f"
+			],
+			[
+				"f0c7100000000022"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "f0c710000000001e",
+		"type": "delay",
+		"name": "delay: msg.flush count",
+		"pauseType": "delay",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000020"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 460
+	},
+	{
+		"id": "f0c710000000001f",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000001e"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "f0c7100000000020",
+		"type": "function",
+		"name": "elapsed",
+		"func": "// coarse timing: \"now\" if sent within 100 ms of the test start, otherwise \"later\"\nmsg.payload = [msg.payload, (Date.now() - msg.t0) < 100 ? \"now\" : \"later\"];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000021"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 460
+	},
+	{
+		"id": "f0c7100000000021",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[1,\"now\"],[2,\"later\"],[\"f\",\"later\"]]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 460
+	},
+	{
+		"id": "f0c7100000000022",
+		"type": "mcu_test",
+		"name": "rate: queue intermediate messages",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":1},{\"payload\":2},{\"payload\":3}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000024"
+			],
+			[
+				"f0c7100000000027"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "f0c7100000000023",
+		"type": "delay",
+		"name": "rate: queue intermediate messages",
+		"pauseType": "rate",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "5",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000025"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 520
+	},
+	{
+		"id": "f0c7100000000024",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000023"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 520
+	},
+	{
+		"id": "f0c7100000000025",
+		"type": "function",
+		"name": "elapsed",
+		"func": "// coarse timing: \"now\" if sent within 100 ms of the test start, otherwise \"later\"\nmsg.payload = [msg.payload, (Date.now() - msg.t0) < 100 ? \"now\" : \"later\"];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000026"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 520
+	},
+	{
+		"id": "f0c7100000000026",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[1,\"now\"],[2,\"later\"],[3,\"later\"]]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 520
+	},
+	{
+		"id": "f0c7100000000027",
+		"type": "mcu_test",
+		"name": "rate: dropped messages on second output",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":1},{\"payload\":2},{\"payload\":3}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000029"
+			],
+			[
+				"f0c710000000002d"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "f0c7100000000028",
+		"type": "delay",
+		"name": "rate: dropped messages on second output",
+		"pauseType": "rate",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "5",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": true,
+		"allowrate": false,
+		"outputs": 2,
+		"wires": [
+			[
+				"f0c710000000002b"
+			],
+			[
+				"f0c710000000002c"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 580
+	},
+	{
+		"id": "f0c7100000000029",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000028"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 580
+	},
+	{
+		"id": "f0c710000000002a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,1,1]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 580
+	},
+	{
+		"id": "f0c710000000002b",
+		"type": "change",
+		"name": "port 0",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "0",
+				"tot": "num"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"f0c710000000002a"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 580
+	},
+	{
+		"id": "f0c710000000002c",
+		"type": "change",
+		"name": "port 1",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "1",
+				"tot": "num"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"f0c710000000002a"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 580
+	},
+	{
+		"id": "f0c710000000002d",
+		"type": "mcu_test",
+		"name": "rate: msg.reset empties the queue",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":1},{\"payload\":2},{\"payload\":3},{\"reset\":true},{\"payload\":4}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000002f"
+			],
+			[
+				"f0c7100000000032"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "f0c710000000002e",
+		"type": "delay",
+		"name": "rate: msg.reset empties the queue",
+		"pauseType": "rate",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "5",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000030"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 640
+	},
+	{
+		"id": "f0c710000000002f",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000002e"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 640
+	},
+	{
+		"id": "f0c7100000000030",
+		"type": "function",
+		"name": "elapsed",
+		"func": "// coarse timing: \"now\" if sent within 100 ms of the test start, otherwise \"later\"\nmsg.payload = [msg.payload, (Date.now() - msg.t0) < 100 ? \"now\" : \"later\"];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000031"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 640
+	},
+	{
+		"id": "f0c7100000000031",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[1,\"now\"],[4,\"now\"]]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 640
+	},
+	{
+		"id": "f0c7100000000032",
+		"type": "mcu_test",
+		"name": "rate: msg.flush sends the queue now",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":1},{\"payload\":2},{\"payload\":3},{\"flush\":true,\"payload\":\"f\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000034"
+			],
+			[
+				"f0c7100000000037"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "f0c7100000000033",
+		"type": "delay",
+		"name": "rate: msg.flush sends the queue now",
+		"pauseType": "rate",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "5",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000035"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 700
+	},
+	{
+		"id": "f0c7100000000034",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000033"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 700
+	},
+	{
+		"id": "f0c7100000000035",
+		"type": "function",
+		"name": "elapsed",
+		"func": "// coarse timing: \"now\" if sent within 100 ms of the test start, otherwise \"later\"\nmsg.payload = [msg.payload, (Date.now() - msg.t0) < 100 ? \"now\" : \"later\"];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000036"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 700
+	},
+	{
+		"id": "f0c7100000000036",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[1,\"now\"],[2,\"now\"],[3,\"now\"],[\"f\",\"now\"]]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 4,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 700
+	},
+	{
+		"id": "f0c7100000000037",
+		"type": "mcu_test",
+		"name": "rate: msg.toFront jumps the queue",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":1},{\"payload\":2},{\"payload\":3,\"toFront\":true}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000039"
+			],
+			[
+				"f0c710000000003b"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 760
+	},
+	{
+		"id": "f0c7100000000038",
+		"type": "delay",
+		"name": "rate: msg.toFront jumps the queue",
+		"pauseType": "rate",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "5",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000003a"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 760
+	},
+	{
+		"id": "f0c7100000000039",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000038"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 760
+	},
+	{
+		"id": "f0c710000000003a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,3,2]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 760
+	},
+	{
+		"id": "f0c710000000003b",
+		"type": "mcu_test",
+		"name": "rate: msg.rate overrides",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":1,\"rate\":20},{\"payload\":2},{\"payload\":3}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000003d"
+			],
+			[
+				"f0c7100000000040"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "f0c710000000003c",
+		"type": "delay",
+		"name": "rate: msg.rate overrides",
+		"pauseType": "rate",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": true,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000003e"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 820
+	},
+	{
+		"id": "f0c710000000003d",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000003c"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 820
+	},
+	{
+		"id": "f0c710000000003e",
+		"type": "function",
+		"name": "elapsed",
+		"func": "// coarse timing: \"now\" if sent within 100 ms of the test start, otherwise \"later\"\nmsg.payload = [msg.payload, (Date.now() - msg.t0) < 100 ? \"now\" : \"later\"];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000003f"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 820
+	},
+	{
+		"id": "f0c710000000003f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[1,\"now\"],[2,\"now\"],[3,\"now\"]]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 820
+	},
+	{
+		"id": "f0c7100000000040",
+		"type": "mcu_test",
+		"name": "rate: per topic, latest of each topic",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"topic\":\"a\",\"payload\":\"a1\"},{\"topic\":\"b\",\"payload\":\"b1\"},{\"topic\":\"a\",\"payload\":\"a2\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000042"
+			],
+			[
+				"f0c7100000000044"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 880
+	},
+	{
+		"id": "f0c7100000000041",
+		"type": "delay",
+		"name": "rate: per topic, latest of each topic",
+		"pauseType": "queue",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "5",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000043"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 880
+	},
+	{
+		"id": "f0c7100000000042",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000041"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 880
+	},
+	{
+		"id": "f0c7100000000043",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a2\",\"b1\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 880
+	},
+	{
+		"id": "f0c7100000000044",
+		"type": "mcu_test",
+		"name": "rate: per topic, replaced on second output",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"topic\":\"a\",\"payload\":\"a1\"},{\"topic\":\"b\",\"payload\":\"b1\"},{\"topic\":\"a\",\"payload\":\"a2\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000046"
+			],
+			[
+				"f0c710000000004a"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "f0c7100000000045",
+		"type": "delay",
+		"name": "rate: per topic, replaced on second output",
+		"pauseType": "queue",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "5",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 2,
+		"wires": [
+			[
+				"f0c7100000000048"
+			],
+			[
+				"f0c7100000000049"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 940
+	},
+	{
+		"id": "f0c7100000000046",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000045"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 940
+	},
+	{
+		"id": "f0c7100000000047",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,0,0]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 940
+	},
+	{
+		"id": "f0c7100000000048",
+		"type": "change",
+		"name": "port 0",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "0",
+				"tot": "num"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"f0c7100000000047"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 940
+	},
+	{
+		"id": "f0c7100000000049",
+		"type": "change",
+		"name": "port 1",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "1",
+				"tot": "num"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"f0c7100000000047"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 940
+	},
+	{
+		"id": "f0c710000000004a",
+		"type": "mcu_test",
+		"name": "rate: all topics at once",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"topic\":\"a\",\"payload\":\"a1\"},{\"topic\":\"b\",\"payload\":\"b1\"},{\"topic\":\"a\",\"payload\":\"a2\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000004c"
+			],
+			[
+				"f0c710000000004e"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "f0c710000000004b",
+		"type": "delay",
+		"name": "rate: all topics at once",
+		"pauseType": "timed",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "5",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000004d"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1000
+	},
+	{
+		"id": "f0c710000000004c",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000004b"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1000
+	},
+	{
+		"id": "f0c710000000004d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a2\",\"b1\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1000
+	},
+	{
+		"id": "f0c710000000004e",
+		"type": "mcu_test",
+		"name": "trigger: send, then send second",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000004f"
+			],
+			[
+				"f0c7100000000052"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "f0c710000000004f",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000050"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1060
+	},
+	{
+		"id": "f0c7100000000050",
+		"type": "trigger",
+		"name": "trigger: send, then send second",
+		"op1": "first",
+		"op2": "second",
+		"op1type": "str",
+		"op2type": "str",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000051"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1060
+	},
+	{
+		"id": "f0c7100000000051",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"first\",\"second\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1060
+	},
+	{
+		"id": "f0c7100000000052",
+		"type": "mcu_test",
+		"name": "trigger: number then boolean",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000053"
+			],
+			[
+				"f0c7100000000056"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1120
+	},
+	{
+		"id": "f0c7100000000053",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000054"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1120
+	},
+	{
+		"id": "f0c7100000000054",
+		"type": "trigger",
+		"name": "trigger: number then boolean",
+		"op1": "5",
+		"op2": "false",
+		"op1type": "num",
+		"op2type": "bool",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000055"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1120
+	},
+	{
+		"id": "f0c7100000000055",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[5,false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1120
+	},
+	{
+		"id": "f0c7100000000056",
+		"type": "mcu_test",
+		"name": "trigger: JSON then buffer",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000057"
+			],
+			[
+				"f0c710000000005b"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "f0c7100000000057",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000058"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1180
+	},
+	{
+		"id": "f0c7100000000058",
+		"type": "trigger",
+		"name": "trigger: JSON then buffer",
+		"op1": "{\"a\":1}",
+		"op2": "[1,2]",
+		"op1type": "json",
+		"op2type": "bin",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000059"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1180
+	},
+	{
+		"id": "f0c7100000000059",
+		"type": "function",
+		"name": "describe",
+		"func": "if (ArrayBuffer.isView(msg.payload)) msg.payload = [\"bin\", ...msg.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000005a"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 1180
+	},
+	{
+		"id": "f0c710000000005a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[{\"a\":1},[\"bin\",1,2]]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1180
+	},
+	{
+		"id": "f0c710000000005b",
+		"type": "mcu_test",
+		"name": "trigger: env variable",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000005c"
+			],
+			[
+				"f0c710000000005f"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1240
+	},
+	{
+		"id": "f0c710000000005c",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000005d"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1240
+	},
+	{
+		"id": "f0c710000000005d",
+		"type": "trigger",
+		"name": "trigger: env variable",
+		"op1": "NAME",
+		"op2": "second",
+		"op1type": "env",
+		"op2type": "str",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000005e"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1240
+	},
+	{
+		"id": "f0c710000000005e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"nrmcu\",\"second\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1240
+	},
+	{
+		"id": "f0c710000000005f",
+		"type": "mcu_test",
+		"name": "trigger: flow and global context, second evaluated when sent",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000060"
+			],
+			[
+				"f0c7100000000064"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "f0c7100000000060",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000061"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1300
+	},
+	{
+		"id": "f0c7100000000061",
+		"type": "function",
+		"name": "before",
+		"func": "global.set(\"trigOp1\", 7);\nflow.set(\"trigOp2\", \"early\");\nsetTimeout(() => flow.set(\"trigOp2\", \"late\"), 30);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000062"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 500.0,
+		"y": 1300
+	},
+	{
+		"id": "f0c7100000000062",
+		"type": "trigger",
+		"name": "trigger: flow and global context, second evaluated when sent",
+		"op1": "trigOp1",
+		"op2": "trigOp2",
+		"op1type": "global",
+		"op2type": "flow",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000063"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1300
+	},
+	{
+		"id": "f0c7100000000063",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[7,\"late\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1300
+	},
+	{
+		"id": "f0c7100000000064",
+		"type": "mcu_test",
+		"name": "trigger: mustache in string",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\",\"topic\":\"t\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000065"
+			],
+			[
+				"f0c7100000000068"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1360
+	},
+	{
+		"id": "f0c7100000000065",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000066"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1360
+	},
+	{
+		"id": "f0c7100000000066",
+		"type": "trigger",
+		"name": "trigger: mustache in string",
+		"op1": "first {{payload}}",
+		"op2": "{{topic}} done",
+		"op1type": "str",
+		"op2type": "str",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000067"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1360
+	},
+	{
+		"id": "f0c7100000000067",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"first a\",\"t done\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1360
+	},
+	{
+		"id": "f0c7100000000068",
+		"type": "mcu_test",
+		"name": "trigger: existing payload, then latest payload",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"},{\"payload\":\"b\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000069"
+			],
+			[
+				"f0c710000000006c"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "f0c7100000000069",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000006a"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "f0c710000000006a",
+		"type": "trigger",
+		"name": "trigger: existing payload, then latest payload",
+		"op1": "first",
+		"op2": "second",
+		"op1type": "pay",
+		"op2type": "payl",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000006b"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1420
+	},
+	{
+		"id": "f0c710000000006b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\",\"b\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1420
+	},
+	{
+		"id": "f0c710000000006c",
+		"type": "mcu_test",
+		"name": "trigger: existing payload, then original payload",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"},{\"payload\":\"b\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000006d"
+			],
+			[
+				"f0c7100000000070"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1480
+	},
+	{
+		"id": "f0c710000000006d",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000006e"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1480
+	},
+	{
+		"id": "f0c710000000006e",
+		"type": "trigger",
+		"name": "trigger: existing payload, then original payload",
+		"op1": "first",
+		"op2": "second",
+		"op1type": "pay",
+		"op2type": "pay",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000006f"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1480
+	},
+	{
+		"id": "f0c710000000006f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\",\"a\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1480
+	},
+	{
+		"id": "f0c7100000000070",
+		"type": "mcu_test",
+		"name": "trigger: send nothing first",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000071"
+			],
+			[
+				"f0c7100000000074"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1540
+	},
+	{
+		"id": "f0c7100000000071",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000072"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1540
+	},
+	{
+		"id": "f0c7100000000072",
+		"type": "trigger",
+		"name": "trigger: send nothing first",
+		"op1": "first",
+		"op2": "second",
+		"op1type": "nul",
+		"op2type": "str",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000073"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1540
+	},
+	{
+		"id": "f0c7100000000073",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"second\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1540
+	},
+	{
+		"id": "f0c7100000000074",
+		"type": "mcu_test",
+		"name": "trigger: second output",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000075"
+			],
+			[
+				"f0c710000000007a"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1600
+	},
+	{
+		"id": "f0c7100000000075",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000076"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1600
+	},
+	{
+		"id": "f0c7100000000076",
+		"type": "trigger",
+		"name": "trigger: second output",
+		"op1": "first",
+		"op2": "second",
+		"op1type": "str",
+		"op2type": "str",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 2,
+		"wires": [
+			[
+				"f0c7100000000078"
+			],
+			[
+				"f0c7100000000079"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1600
+	},
+	{
+		"id": "f0c7100000000077",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,1]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1600
+	},
+	{
+		"id": "f0c7100000000078",
+		"type": "change",
+		"name": "port 0",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "0",
+				"tot": "num"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"f0c7100000000077"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 1600
+	},
+	{
+		"id": "f0c7100000000079",
+		"type": "change",
+		"name": "port 1",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "1",
+				"tot": "num"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"f0c7100000000077"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 1600
+	},
+	{
+		"id": "f0c710000000007a",
+		"type": "mcu_test",
+		"name": "trigger: extend",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"},{\"payload\":\"b\",\"after\":120},{\"payload\":\"c\",\"after\":260}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000007b"
+			],
+			[
+				"f0c710000000007e"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1660
+	},
+	{
+		"id": "f0c710000000007b",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000007c"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1660
+	},
+	{
+		"id": "f0c710000000007c",
+		"type": "trigger",
+		"name": "trigger: extend",
+		"op1": "first",
+		"op2": "second",
+		"op1type": "pay",
+		"op2type": "str",
+		"duration": "200",
+		"extend": true,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000007d"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1660
+	},
+	{
+		"id": "f0c710000000007d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\",\"second\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1660
+	},
+	{
+		"id": "f0c710000000007e",
+		"type": "mcu_test",
+		"name": "trigger: msg.reset",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"},{\"reset\":true},{\"payload\":\"b\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000007f"
+			],
+			[
+				"f0c7100000000082"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1720
+	},
+	{
+		"id": "f0c710000000007f",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000080"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1720
+	},
+	{
+		"id": "f0c7100000000080",
+		"type": "trigger",
+		"name": "trigger: msg.reset",
+		"op1": "first",
+		"op2": "second",
+		"op1type": "pay",
+		"op2type": "str",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000081"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1720
+	},
+	{
+		"id": "f0c7100000000081",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\",\"b\",\"second\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1720
+	},
+	{
+		"id": "f0c7100000000082",
+		"type": "mcu_test",
+		"name": "trigger: reset payload",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"},{\"payload\":\"stop\"},{\"payload\":\"b\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000083"
+			],
+			[
+				"f0c7100000000086"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1780
+	},
+	{
+		"id": "f0c7100000000083",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000084"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1780
+	},
+	{
+		"id": "f0c7100000000084",
+		"type": "trigger",
+		"name": "trigger: reset payload",
+		"op1": "first",
+		"op2": "second",
+		"op1type": "pay",
+		"op2type": "str",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "stop",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000085"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1780
+	},
+	{
+		"id": "f0c7100000000085",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\",\"b\",\"second\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1780
+	},
+	{
+		"id": "f0c7100000000086",
+		"type": "mcu_test",
+		"name": "trigger: wait to be reset",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"},{\"payload\":\"b\"},{\"reset\":true},{\"payload\":\"c\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000087"
+			],
+			[
+				"f0c710000000008a"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1840
+	},
+	{
+		"id": "f0c7100000000087",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000088"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1840
+	},
+	{
+		"id": "f0c7100000000088",
+		"type": "trigger",
+		"name": "trigger: wait to be reset",
+		"op1": "first",
+		"op2": "second",
+		"op1type": "pay",
+		"op2type": "str",
+		"duration": "0",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000089"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1840
+	},
+	{
+		"id": "f0c7100000000089",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\",\"c\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1840
+	},
+	{
+		"id": "f0c710000000008a",
+		"type": "mcu_test",
+		"name": "trigger: msg.delay overrides",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\",\"delay\":50}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000008b"
+			],
+			[
+				"f0c710000000008e"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1900
+	},
+	{
+		"id": "f0c710000000008b",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000008c"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1900
+	},
+	{
+		"id": "f0c710000000008c",
+		"type": "trigger",
+		"name": "trigger: msg.delay overrides",
+		"op1": "first",
+		"op2": "second",
+		"op1type": "pay",
+		"op2type": "str",
+		"duration": "1000",
+		"extend": false,
+		"overrideDelay": true,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000008d"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1900
+	},
+	{
+		"id": "f0c710000000008d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\",\"second\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1900
+	},
+	{
+		"id": "f0c710000000008e",
+		"type": "mcu_test",
+		"name": "trigger: each topic",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"topic\":\"x\",\"payload\":\"a\"},{\"topic\":\"y\",\"payload\":\"b\"},{\"topic\":\"x\",\"payload\":\"c\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000008f"
+			],
+			[
+				"f0c7100000000093"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 1960
+	},
+	{
+		"id": "f0c710000000008f",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000090"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 1960
+	},
+	{
+		"id": "f0c7100000000090",
+		"type": "trigger",
+		"name": "trigger: each topic",
+		"op1": "first",
+		"op2": "end",
+		"op1type": "pay",
+		"op2type": "str",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "topic",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000091"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 1960
+	},
+	{
+		"id": "f0c7100000000091",
+		"type": "function",
+		"name": "describe",
+		"func": "msg.payload = msg.topic + \":\" + msg.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000092"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 1960
+	},
+	{
+		"id": "f0c7100000000092",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"x:a\",\"y:b\",\"x:end\",\"y:end\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 4,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 1960
+	},
+	{
+		"id": "f0c7100000000093",
+		"type": "mcu_test",
+		"name": "trigger: all topics",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"topic\":\"x\",\"payload\":\"a\"},{\"topic\":\"y\",\"payload\":\"b\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000094"
+			],
+			[
+				"f0c7100000000098"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2020
+	},
+	{
+		"id": "f0c7100000000094",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000095"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 2020
+	},
+	{
+		"id": "f0c7100000000095",
+		"type": "trigger",
+		"name": "trigger: all topics",
+		"op1": "first",
+		"op2": "end",
+		"op1type": "pay",
+		"op2type": "str",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c7100000000096"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2020
+	},
+	{
+		"id": "f0c7100000000096",
+		"type": "function",
+		"name": "describe",
+		"func": "msg.payload = msg.topic + \":\" + msg.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c7100000000097"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2020
+	},
+	{
+		"id": "f0c7100000000097",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"x:a\",\"x:end\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 2020
+	},
+	{
+		"id": "f0c7100000000098",
+		"type": "mcu_test",
+		"name": "trigger: resend every interval until reset",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"tick\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c7100000000099"
+			],
+			[
+				"f0c710000000009d"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2080
+	},
+	{
+		"id": "f0c7100000000099",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000009a"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 2080
+	},
+	{
+		"id": "f0c710000000009a",
+		"type": "trigger",
+		"name": "trigger: resend every 50 ms",
+		"op1": "first",
+		"op2": "second",
+		"op1type": "pay",
+		"op2type": "str",
+		"duration": "-50",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c710000000009b"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2080
+	},
+	{
+		"id": "f0c710000000009b",
+		"type": "function",
+		"name": "pass 3, then reset",
+		"func": "const n = (context.get(\"n\") ?? 0) + 1;\ncontext.set(\"n\", n);\nif (n < 3)\n\treturn [msg, null];\nif (3 === n)\n\treturn [msg, {reset: true}];\nreturn null;\n",
+		"outputs": 2,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "// node context outlives a deploy (until Node-RED restarts): start each run from 0\ncontext.set(\"n\", 0);\n",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000009c"
+			],
+			[
+				"f0c710000000009a"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2080
+	},
+	{
+		"id": "f0c710000000009c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"tick\",\"tick\",\"tick\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 2080
+	},
+	{
+		"id": "f0c710000000009d",
+		"type": "mcu_test",
+		"name": "trigger: resend timestamp is current",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\":\"a\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c710000000009e"
+			],
+			[
+				"f0c71000000000d1"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2140
+	},
+	{
+		"id": "f0c710000000009e",
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message\nconst t0 = Date.now();\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test, t0};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c710000000009f"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 2140
+	},
+	{
+		"id": "f0c710000000009f",
+		"type": "trigger",
+		"name": "trigger: resend timestamp every 60 ms",
+		"op1": "",
+		"op2": "second",
+		"op1type": "date",
+		"op2type": "str",
+		"duration": "-60",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c71000000000a0"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2140
+	},
+	{
+		"id": "f0c71000000000a0",
+		"type": "function",
+		"name": "second later than first, then reset",
+		"func": "const first = context.get(\"first\");\nif (undefined === first) {\n\tcontext.set(\"first\", msg.payload);\n\treturn null;\n}\nif (context.get(\"done\"))\n\treturn null;\ncontext.set(\"done\", true);\nmsg.payload = msg.payload > first;\nreturn [msg, {reset: true}];\n",
+		"outputs": 2,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "// node context outlives a deploy (until Node-RED restarts): start each run without the earlier values\ncontext.set(\"first\", undefined);\ncontext.set(\"done\", undefined);\n",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c71000000000a1"
+			],
+			[
+				"f0c710000000009f"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2140
+	},
+	{
+		"id": "f0c71000000000a1",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "true",
+		"expectedType": "bool",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 2140
+	},
+	{
+		"id": "f0c71000000000a2",
+		"type": "mcu_test",
+		"name": "template: msg property",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "world",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000a3"
+			],
+			[
+				"f0c71000000000a5"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2200
+	},
+	{
+		"id": "f0c71000000000a3",
+		"type": "template",
+		"name": "template: msg property",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "Hello {{payload}}!",
+		"output": "str",
+		"wires": [
+			[
+				"f0c71000000000a4"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2200
+	},
+	{
+		"id": "f0c71000000000a4",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "Hello world!",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2200
+	},
+	{
+		"id": "f0c71000000000a5",
+		"type": "mcu_test",
+		"name": "template: escapes HTML, except triple mustache",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "<a&b>",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000a6"
+			],
+			[
+				"f0c71000000000a8"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2260
+	},
+	{
+		"id": "f0c71000000000a6",
+		"type": "template",
+		"name": "template: escapes HTML, except triple mustache",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "{{payload}} {{{payload}}}",
+		"output": "str",
+		"wires": [
+			[
+				"f0c71000000000a7"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2260
+	},
+	{
+		"id": "f0c71000000000a7",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "&lt;a&amp;b&gt; <a&b>",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2260
+	},
+	{
+		"id": "f0c71000000000a8",
+		"type": "mcu_test",
+		"name": "template: missing property is empty",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000a9"
+			],
+			[
+				"f0c71000000000ab"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2320
+	},
+	{
+		"id": "f0c71000000000a9",
+		"type": "template",
+		"name": "template: missing property is empty",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "[{{missing}}]",
+		"output": "str",
+		"wires": [
+			[
+				"f0c71000000000aa"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2320
+	},
+	{
+		"id": "f0c71000000000aa",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[]",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2320
+	},
+	{
+		"id": "f0c71000000000ab",
+		"type": "mcu_test",
+		"name": "template: zero and false",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"z\":0,\"f\":false}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000ac"
+			],
+			[
+				"f0c71000000000ae"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2380
+	},
+	{
+		"id": "f0c71000000000ac",
+		"type": "template",
+		"name": "template: zero and false",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "{{payload.z}},{{payload.f}}",
+		"output": "str",
+		"wires": [
+			[
+				"f0c71000000000ad"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2380
+	},
+	{
+		"id": "f0c71000000000ad",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "0,false",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2380
+	},
+	{
+		"id": "f0c71000000000ae",
+		"type": "mcu_test",
+		"name": "template: section over array",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "[1,2,3]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000af"
+			],
+			[
+				"f0c71000000000b1"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2440
+	},
+	{
+		"id": "f0c71000000000af",
+		"type": "template",
+		"name": "template: section over array",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "{{#payload}}{{.}},{{/payload}}",
+		"output": "str",
+		"wires": [
+			[
+				"f0c71000000000b0"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2440
+	},
+	{
+		"id": "f0c71000000000b0",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "1,2,3,",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2440
+	},
+	{
+		"id": "f0c71000000000b1",
+		"type": "mcu_test",
+		"name": "template: flow context",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000b2"
+			],
+			[
+				"f0c71000000000b5"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2500
+	},
+	{
+		"id": "f0c71000000000b2",
+		"type": "function",
+		"name": "before",
+		"func": "flow.set(\"tplFlow\", 5);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c71000000000b3"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 2500
+	},
+	{
+		"id": "f0c71000000000b3",
+		"type": "template",
+		"name": "template: flow context",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "f={{flow.tplFlow}}",
+		"output": "str",
+		"wires": [
+			[
+				"f0c71000000000b4"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2500
+	},
+	{
+		"id": "f0c71000000000b4",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "f=5",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2500
+	},
+	{
+		"id": "f0c71000000000b5",
+		"type": "mcu_test",
+		"name": "template: global context",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000b6"
+			],
+			[
+				"f0c71000000000b9"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2560
+	},
+	{
+		"id": "f0c71000000000b6",
+		"type": "function",
+		"name": "before",
+		"func": "global.set(\"tplGlobal\", \"gv\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c71000000000b7"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 2560
+	},
+	{
+		"id": "f0c71000000000b7",
+		"type": "template",
+		"name": "template: global context",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "g={{global.tplGlobal}}",
+		"output": "str",
+		"wires": [
+			[
+				"f0c71000000000b8"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2560
+	},
+	{
+		"id": "f0c71000000000b8",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "g=gv",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2560
+	},
+	{
+		"id": "f0c71000000000b9",
+		"type": "mcu_test",
+		"name": "template: env",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000ba"
+			],
+			[
+				"f0c71000000000bc"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2620
+	},
+	{
+		"id": "f0c71000000000ba",
+		"type": "template",
+		"name": "template: env",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "e={{env.NAME}}",
+		"output": "str",
+		"wires": [
+			[
+				"f0c71000000000bb"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2620
+	},
+	{
+		"id": "f0c71000000000bb",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "e=nrmcu",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2620
+	},
+	{
+		"id": "f0c71000000000bc",
+		"type": "mcu_test",
+		"name": "template: parse as JSON",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "5",
+				"vt": "num"
+			},
+			{
+				"p": "topic",
+				"v": "t",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000bd"
+			],
+			[
+				"f0c71000000000bf"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2680
+	},
+	{
+		"id": "f0c71000000000bd",
+		"type": "template",
+		"name": "template: parse as JSON",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "{\"v\":{{payload}},\"s\":\"{{topic}}\"}",
+		"output": "json",
+		"wires": [
+			[
+				"f0c71000000000be"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2680
+	},
+	{
+		"id": "f0c71000000000be",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"v\":5,\"s\":\"t\"}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2680
+	},
+	{
+		"id": "f0c71000000000bf",
+		"type": "mcu_test",
+		"name": "template: JSON output escapes newlines in strings",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"a\\nb\\tc\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000c0"
+			],
+			[
+				"f0c71000000000c2"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2740
+	},
+	{
+		"id": "f0c71000000000c0",
+		"type": "template",
+		"name": "template: JSON output escapes newlines in strings",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "{\"s\":\"{{payload}}\"}",
+		"output": "json",
+		"wires": [
+			[
+				"f0c71000000000c1"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2740
+	},
+	{
+		"id": "f0c71000000000c1",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"s\":\"a\\nb\\tc\"}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2740
+	},
+	{
+		"id": "f0c71000000000c2",
+		"type": "mcu_test",
+		"name": "template: invalid JSON is an error",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000c3"
+			],
+			[
+				"f0c71000000000c5"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2800
+	},
+	{
+		"id": "f0c71000000000c3",
+		"type": "template",
+		"name": "template: invalid JSON is an error",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "{bad {{payload}}",
+		"output": "json",
+		"wires": [
+			[
+				"f0c71000000000c4"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2800
+	},
+	{
+		"id": "f0c71000000000c4",
+		"type": "mcu_test_assert",
+		"name": "must not output",
+		"property": "payload",
+		"compare": "any",
+		"expected": "",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2800
+	},
+	{
+		"id": "f0c71000000000c5",
+		"type": "mcu_test",
+		"name": "template: plain text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000c6"
+			],
+			[
+				"f0c71000000000c8"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2860
+	},
+	{
+		"id": "f0c71000000000c6",
+		"type": "template",
+		"name": "template: plain text",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "plain",
+		"template": "{{payload}} stays",
+		"output": "str",
+		"wires": [
+			[
+				"f0c71000000000c7"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2860
+	},
+	{
+		"id": "f0c71000000000c7",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{{payload}} stays",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2860
+	},
+	{
+		"id": "f0c71000000000c8",
+		"type": "mcu_test",
+		"name": "template: msg.template when template is empty",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "x",
+				"vt": "str"
+			},
+			{
+				"p": "template",
+				"v": "T {{payload}}",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000c9"
+			],
+			[
+				"f0c71000000000cb"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2920
+	},
+	{
+		"id": "f0c71000000000c9",
+		"type": "template",
+		"name": "template: msg.template when template is empty",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "",
+		"output": "str",
+		"wires": [
+			[
+				"f0c71000000000ca"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2920
+	},
+	{
+		"id": "f0c71000000000ca",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "T x",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2920
+	},
+	{
+		"id": "f0c71000000000cb",
+		"type": "mcu_test",
+		"name": "template: msg.template ignored when template is set",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "template",
+				"v": "other",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000cc"
+			],
+			[
+				"f0fe000001"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 2980
+	},
+	{
+		"id": "f0c71000000000cc",
+		"type": "template",
+		"name": "template: msg.template ignored when template is set",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "fixed",
+		"output": "str",
+		"wires": [
+			[
+				"f0c71000000000cd"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 2980
+	},
+	{
+		"id": "f0c71000000000cd",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "fixed",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 2980
+	},
+	{
+		"id": "f0c71000000000ce",
+		"type": "catch",
+		"name": "",
+		"scope": null,
+		"uncaught": false,
+		"wires": [
+			[
+				"f0c71000000000cf"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 3760
+	},
+	{
+		"id": "f0c71000000000cf",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 3760
+	},
+	{
+		"id": "f0c71000000000d0",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 3820
+	},
+	{
+		"id": "f0c71000000000d1",
+		"type": "mcu_test",
+		"name": "trigger: second output date (ISO format) is evaluated when sent",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000d2"
+			],
+			[
+				"f0c71000000000d6"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 3160
+	},
+	{
+		"id": "f0c71000000000d2",
+		"type": "function",
+		"name": "remember when",
+		"func": "msg.t0 = Date.now();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c71000000000d3"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 3160
+	},
+	{
+		"id": "f0c71000000000d3",
+		"type": "trigger",
+		"name": "trigger: nothing, then ISO date after 100 ms",
+		"op1": "",
+		"op2": "iso",
+		"op1type": "nul",
+		"op2type": "date",
+		"duration": "100",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c71000000000d4"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 3160
+	},
+	{
+		"id": "f0c71000000000d4",
+		"type": "function",
+		"name": "ISO string, from when sent",
+		"func": "msg.payload = [typeof msg.payload, (Date.parse(msg.payload) - msg.t0) >= 90];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c71000000000d5"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 3160
+	},
+	{
+		"id": "f0c71000000000d5",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"string\",true]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 1050,
+		"y": 3160
+	},
+	{
+		"id": "f0c71000000000d6",
+		"type": "mcu_test",
+		"name": "trigger: resend with a date format sends it first, then timestamps",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0c71000000000d7"
+			],
+			[
+				"f0c71000000000a2"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 3220
+	},
+	{
+		"id": "f0c71000000000d7",
+		"type": "trigger",
+		"name": "trigger: resend ISO date every 60 ms",
+		"op1": "iso",
+		"op2": "second",
+		"op1type": "date",
+		"op2type": "str",
+		"duration": "-60",
+		"extend": false,
+		"overrideDelay": false,
+		"units": "ms",
+		"reset": "",
+		"bytopic": "all",
+		"topic": "topic",
+		"outputs": 1,
+		"wires": [
+			[
+				"f0c71000000000d8"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 390,
+		"y": 3220
+	},
+	{
+		"id": "f0c71000000000d8",
+		"type": "function",
+		"name": "first and second types, then reset",
+		"func": "const first = context.get(\"first\");\nif (undefined === first) {\n\tcontext.set(\"first\", typeof msg.payload);\n\treturn null;\n}\nif (context.get(\"done\"))\n\treturn null;\ncontext.set(\"done\", true);\nmsg.payload = [first, typeof msg.payload];\nreturn [msg, {reset: true}];\n",
+		"outputs": 2,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "// node context outlives a deploy (until Node-RED restarts): start each run without the earlier values\ncontext.set(\"first\", undefined);\ncontext.set(\"done\", undefined);\n",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f0c71000000000d9"
+			],
+			[
+				"f0c71000000000d7"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 610,
+		"y": 3220
+	},
+	{
+		"id": "f0c71000000000d9",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"string\",\"number\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 830,
+		"y": 3220
+	},
+	{
+		"id": "f0fe000001",
+		"type": "mcu_test",
+		"name": "delay: burst passes a burst of messages, then drops",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\": \"a\"}, {\"payload\": \"b\"}, {\"payload\": \"c\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0fe000002"
+			],
+			[
+				"f0fe000005"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 3280
+	},
+	{
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message (after: ms later)\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"id": "f0fe000002",
+		"z": "f0c71000a5e1b2c3",
+		"x": 370,
+		"y": 3280,
+		"wires": [
+			[
+				"f0fe000003"
+			]
+		]
+	},
+	{
+		"type": "delay",
+		"name": "",
+		"pauseType": "burst",
+		"timeout": "100",
+		"timeoutUnits": "milliseconds",
+		"rate": "2",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"id": "f0fe000003",
+		"z": "f0c71000a5e1b2c3",
+		"x": 570,
+		"y": 3280,
+		"wires": [
+			[
+				"f0fe000004"
+			]
+		]
+	},
+	{
+		"id": "f0fe000004",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\", \"b\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 770,
+		"y": 3280
+	},
+	{
+		"id": "f0fe000005",
+		"type": "mcu_test",
+		"name": "delay: burst sends the dropped message to the second output",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\": \"a\"}, {\"payload\": \"b\"}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0fe000006"
+			],
+			[
+				"f0fe000009"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 3340
+	},
+	{
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message (after: ms later)\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"id": "f0fe000006",
+		"z": "f0c71000a5e1b2c3",
+		"x": 370,
+		"y": 3340,
+		"wires": [
+			[
+				"f0fe000007"
+			]
+		]
+	},
+	{
+		"type": "delay",
+		"name": "",
+		"pauseType": "burst",
+		"timeout": "100",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 2,
+		"id": "f0fe000007",
+		"z": "f0c71000a5e1b2c3",
+		"x": 570,
+		"y": 3340,
+		"wires": [
+			[],
+			[
+				"f0fe000008a"
+			]
+		]
+	},
+	{
+		"id": "f0fe000009",
+		"type": "mcu_test",
+		"name": "delay: rate limit, reset with flush sends what is queued",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\": \"a\"}, {\"payload\": \"b\"}, {\"payload\": \"c\"}, {\"payload\": \"r\", \"reset\": true, \"flush\": true, \"after\": 100}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0fe00000a"
+			],
+			[
+				"f0ff000001"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 3400
+	},
+	{
+		"type": "function",
+		"name": "send sequence",
+		"func": "// send each element of msg.sequence as its own message (after: ms later)\nfor (const m of msg.sequence) {\n\tconst out = {...m, test: msg.test, _test: msg._test};\n\tdelete out.after;\n\tif (undefined === m.after)\n\t\tnode.send(out);\n\telse\n\t\tsetTimeout(() => node.send(out), m.after);\n}\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"id": "f0fe00000a",
+		"z": "f0c71000a5e1b2c3",
+		"x": 370,
+		"y": 3400,
+		"wires": [
+			[
+				"f0fe00000b"
+			]
+		]
+	},
+	{
+		"type": "delay",
+		"name": "",
+		"pauseType": "rate",
+		"timeout": "100",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"id": "f0fe00000b",
+		"z": "f0c71000a5e1b2c3",
+		"x": 570,
+		"y": 3400,
+		"wires": [
+			[
+				"f0fe00000c"
+			]
+		]
+	},
+	{
+		"id": "f0fe00000c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\", \"b\", \"c\", \"r\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 4,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 770,
+		"y": 3400
+	},
+	{
+		"id": "f0fe000008a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"b\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 770,
+		"y": 3340
+	},
+	{
+		"id": "f0ff000001",
+		"type": "mcu_test",
+		"name": "template: a path in a flow context value",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0ff000002"
+			],
+			[
+				"f0ff000005"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 3580
+	},
+	{
+		"type": "change",
+		"name": "",
+		"rules": [
+			{
+				"t": "set",
+				"p": "obj",
+				"pt": "flow",
+				"to": "{\"name\": \"x\", \"list\": [\"a\", \"b\"]}",
+				"tot": "json"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"id": "f0ff000002",
+		"z": "f0c71000a5e1b2c3",
+		"x": 370,
+		"y": 3580,
+		"wires": [
+			[
+				"f0ff000003"
+			]
+		]
+	},
+	{
+		"type": "template",
+		"name": "",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "{{flow.obj.name}} {{flow.obj.list[1]}}",
+		"output": "str",
+		"id": "f0ff000003",
+		"z": "f0c71000a5e1b2c3",
+		"x": 570,
+		"y": 3580,
+		"wires": [
+			[
+				"f0ff000004"
+			]
+		]
+	},
+	{
+		"id": "f0ff000004",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"x b\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 770,
+		"y": 3580
+	},
+	{
+		"id": "f0ff000005",
+		"type": "mcu_test",
+		"name": "template: flow context store",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0ff000006"
+			],
+			[
+				"f0ff000009"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 3640
+	},
+	{
+		"type": "change",
+		"name": "",
+		"rules": [
+			{
+				"t": "set",
+				"p": "stored",
+				"pt": "flow",
+				"to": "{\"name\": \"s\"}",
+				"tot": "json"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"id": "f0ff000006",
+		"z": "f0c71000a5e1b2c3",
+		"x": 370,
+		"y": 3640,
+		"wires": [
+			[
+				"f0ff000007"
+			]
+		]
+	},
+	{
+		"type": "template",
+		"name": "",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "{{flow[default].stored.name}}",
+		"output": "str",
+		"id": "f0ff000007",
+		"z": "f0c71000a5e1b2c3",
+		"x": 570,
+		"y": 3640,
+		"wires": [
+			[
+				"f0ff000008"
+			]
+		]
+	},
+	{
+		"id": "f0ff000008",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"s\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 770,
+		"y": 3640
+	},
+	{
+		"id": "f0ff000009",
+		"type": "mcu_test",
+		"name": "template: context and env inside a section",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "[\"a\", \"b\"]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f0ff00000a"
+			],
+			[
+				"f0c71000000000d0"
+			]
+		],
+		"z": "f0c71000a5e1b2c3",
+		"x": 170,
+		"y": 3700
+	},
+	{
+		"type": "change",
+		"name": "",
+		"rules": [
+			{
+				"t": "set",
+				"p": "sep",
+				"pt": "flow",
+				"to": "\"-\"",
+				"tot": "json"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"id": "f0ff00000a",
+		"z": "f0c71000a5e1b2c3",
+		"x": 370,
+		"y": 3700,
+		"wires": [
+			[
+				"f0ff00000b"
+			]
+		]
+	},
+	{
+		"type": "template",
+		"name": "",
+		"field": "payload",
+		"fieldType": "msg",
+		"format": "handlebars",
+		"syntax": "mustache",
+		"template": "{{#payload}}{{.}}{{flow.sep}}{{env.NAME}};{{/payload}}",
+		"output": "str",
+		"id": "f0ff00000b",
+		"z": "f0c71000a5e1b2c3",
+		"x": 570,
+		"y": 3700,
+		"wires": [
+			[
+				"f0ff00000c"
+			]
+		]
+	},
+	{
+		"id": "f0ff00000c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"a-nrmcu;b-nrmcu;\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f0c71000a5e1b2c3",
+		"x": 770,
+		"y": 3700
+	}
+]

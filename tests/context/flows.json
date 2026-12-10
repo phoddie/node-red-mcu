@@ -1,0 +1,2201 @@
+[
+	{
+		"id": "c0e7e57100000000",
+		"type": "tab",
+		"label": "Context tests",
+		"disabled": false,
+		"info": "Exercises node, flow, and global context with the default (memory) and \"file\" stores.\n\nEach row is one test; tests run in order. Desktop Node-RED needs a context store named \"file\" (for example localfilesystem).\nFile store tests delete their key first and report the value seen before setting it, so a value left from an earlier run cannot produce a false pass."
+	},
+	{
+		"id": "c0e7e57200000000",
+		"type": "tab",
+		"label": "Context tests (second flow)",
+		"disabled": false,
+		"info": "Second flow for the context tests: flow context here is separate from the first flow; global context is shared."
+	},
+	{
+		"id": "c0e7e57300000001",
+		"type": "inject",
+		"name": "run tests",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "0.5",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"c0e7e57300000002"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 40
+	},
+	{
+		"id": "c0e7e57300000002",
+		"type": "mcu_test",
+		"name": "flow: shared between nodes",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000003"
+			],
+			[
+				"c0e7e57300000006"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "c0e7e57300000003",
+		"type": "function",
+		"name": "set",
+		"func": "flow.set(\"count\", 42);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000004"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 100
+	},
+	{
+		"id": "c0e7e57300000004",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = flow.get(\"count\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000005"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 100
+	},
+	{
+		"id": "c0e7e57300000005",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "42",
+		"expectedType": "num",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 100
+	},
+	{
+		"id": "c0e7e57300000006",
+		"type": "mcu_test",
+		"name": "global: shared between nodes",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000007"
+			],
+			[
+				"c0e7e5730000000a"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "c0e7e57300000007",
+		"type": "function",
+		"name": "set",
+		"func": "global.set(\"greeting\", \"hello\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000008"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 160
+	},
+	{
+		"id": "c0e7e57300000008",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = global.get(\"greeting\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000009"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 160
+	},
+	{
+		"id": "c0e7e57300000009",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "hello",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 160
+	},
+	{
+		"id": "c0e7e5730000000a",
+		"type": "mcu_test",
+		"name": "node context: private to its node",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e5730000000b"
+			],
+			[
+				"c0e7e5730000000e"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "c0e7e5730000000b",
+		"type": "function",
+		"name": "set",
+		"func": "context.set(\"secret\", 1);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000000c"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 220
+	},
+	{
+		"id": "c0e7e5730000000c",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = context.get(\"secret\") ?? \"missing\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000000d"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 220
+	},
+	{
+		"id": "c0e7e5730000000d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "missing",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 220
+	},
+	{
+		"id": "c0e7e5730000000e",
+		"type": "mcu_test",
+		"name": "node context: kept between messages",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e5730000000f"
+			],
+			[
+				"c0e7e57300000011"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "c0e7e5730000000f",
+		"type": "function",
+		"name": "count twice",
+		"func": "// first message loops back to this node; second reports the count\nconst n = (context.get(\"n\") ?? 0) + 1;\ncontext.set(\"n\", n);\nif (!msg.again) {\n\tmsg.again = true;\n\treturn [msg, null];\n}\nmsg.payload = n;\nreturn [null, msg];\n",
+		"outputs": 2,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "// node context outlives a deploy (until Node-RED restarts): start each run from 0\ncontext.set(\"n\", 0);\n",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000000f"
+			],
+			[
+				"c0e7e57300000010"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 280
+	},
+	{
+		"id": "c0e7e57300000010",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "2",
+		"expectedType": "num",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 280
+	},
+	{
+		"id": "c0e7e57300000011",
+		"type": "mcu_test",
+		"name": "flow: keys",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000012"
+			],
+			[
+				"c0e7e57300000015"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "c0e7e57300000012",
+		"type": "function",
+		"name": "set",
+		"func": "flow.set(\"keys_a\", 1);\nflow.set(\"keys_b\", 2);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000013"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 340
+	},
+	{
+		"id": "c0e7e57300000013",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = flow.keys().filter(key => key.startsWith(\"keys_\")).sort();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000014"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 340
+	},
+	{
+		"id": "c0e7e57300000014",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"keys_a\",\"keys_b\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 340
+	},
+	{
+		"id": "c0e7e57300000015",
+		"type": "mcu_test",
+		"name": "flow: set undefined deletes",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000016"
+			],
+			[
+				"c0e7e57300000019"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "c0e7e57300000016",
+		"type": "function",
+		"name": "set",
+		"func": "flow.set(\"gone\", 1);\nflow.set(\"gone\", undefined);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000017"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 400
+	},
+	{
+		"id": "c0e7e57300000017",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = [flow.get(\"gone\") ?? \"missing\", flow.keys().includes(\"gone\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000018"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 400
+	},
+	{
+		"id": "c0e7e57300000018",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"missing\",false]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 400
+	},
+	{
+		"id": "c0e7e57300000019",
+		"type": "mcu_test",
+		"name": "memory store keeps the object, not a copy",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e5730000001a"
+			],
+			[
+				"c0e7e5730000001d"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "c0e7e5730000001a",
+		"type": "function",
+		"name": "set",
+		"func": "const o = {a: 1};\nflow.set(\"object\", o);\no.a = 2;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000001b"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 460
+	},
+	{
+		"id": "c0e7e5730000001b",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = flow.get(\"object\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000001c"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 460
+	},
+	{
+		"id": "c0e7e5730000001c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\":2}",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 460
+	},
+	{
+		"id": "c0e7e5730000001d",
+		"type": "mcu_test",
+		"name": "second flow: own flow context, shared global",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e5730000001e"
+			],
+			[
+				"c0e7e57300000023"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "c0e7e5730000001e",
+		"type": "function",
+		"name": "set flow + global",
+		"func": "flow.set(\"perflow\", \"first\");\nglobal.set(\"shared\", \"both\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000001f"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 520
+	},
+	{
+		"id": "c0e7e5730000001f",
+		"type": "link out",
+		"name": "to second flow",
+		"mode": "link",
+		"links": [
+			"c0e7e57300000020"
+		],
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 520
+	},
+	{
+		"id": "c0e7e57300000020",
+		"type": "link in",
+		"name": "from first flow",
+		"links": [
+			"c0e7e5730000001f"
+		],
+		"wires": [
+			[
+				"c0e7e57300000021"
+			]
+		],
+		"z": "c0e7e57200000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "c0e7e57300000021",
+		"type": "function",
+		"name": "get flow + global",
+		"func": "msg.payload = [flow.get(\"perflow\") ?? \"missing\", global.get(\"shared\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000022"
+			]
+		],
+		"z": "c0e7e57200000000",
+		"x": 400,
+		"y": 100
+	},
+	{
+		"id": "c0e7e57300000022",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"missing\",\"both\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57200000000",
+		"x": 630,
+		"y": 100
+	},
+	{
+		"id": "c0e7e57300000023",
+		"type": "mcu_test",
+		"name": "change node: set flow",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000024"
+			],
+			[
+				"c0e7e57300000027"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "c0e7e57300000024",
+		"type": "change",
+		"name": "set flow.fromChange",
+		"rules": [
+			{
+				"t": "set",
+				"p": "fromChange",
+				"pt": "flow",
+				"to": "abc",
+				"tot": "str"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c0e7e57300000025"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 580
+	},
+	{
+		"id": "c0e7e57300000025",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = flow.get(\"fromChange\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000026"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 580
+	},
+	{
+		"id": "c0e7e57300000026",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "abc",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 580
+	},
+	{
+		"id": "c0e7e57300000027",
+		"type": "mcu_test",
+		"name": "change node: read flow",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000028"
+			],
+			[
+				"c0e7e5730000002b"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "c0e7e57300000028",
+		"type": "function",
+		"name": "set",
+		"func": "flow.set(\"toChange\", 7);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000029"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 640
+	},
+	{
+		"id": "c0e7e57300000029",
+		"type": "change",
+		"name": "payload = flow.toChange",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "toChange",
+				"tot": "flow"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c0e7e5730000002a"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 640
+	},
+	{
+		"id": "c0e7e5730000002a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "7",
+		"expectedType": "num",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 640
+	},
+	{
+		"id": "c0e7e5730000002b",
+		"type": "mcu_test",
+		"name": "change node: set flow in file store",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e5730000002c"
+			],
+			[
+				"c0e7e57300000030"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "c0e7e5730000002c",
+		"type": "function",
+		"name": "delete",
+		"func": "flow.set(\"fromChangeFile\", undefined, \"file\");\nmsg.before = flow.get(\"fromChangeFile\", \"file\") ?? \"missing\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000002d"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 700
+	},
+	{
+		"id": "c0e7e5730000002d",
+		"type": "change",
+		"name": "set flow.fromChangeFile (file)",
+		"rules": [
+			{
+				"t": "set",
+				"p": "#:(file)::fromChangeFile",
+				"pt": "flow",
+				"to": "xyz",
+				"tot": "str"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c0e7e5730000002e"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 700
+	},
+	{
+		"id": "c0e7e5730000002e",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = [msg.before, flow.get(\"fromChangeFile\", \"file\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000002f"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 700
+	},
+	{
+		"id": "c0e7e5730000002f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"missing\",\"xyz\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 1090,
+		"y": 700
+	},
+	{
+		"id": "c0e7e57300000030",
+		"type": "mcu_test",
+		"name": "dotted key",
+		"expect": "output",
+		"expectMCU": "error",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000031"
+			],
+			[
+				"c0e7e57300000034"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 760
+	},
+	{
+		"id": "c0e7e57300000031",
+		"type": "function",
+		"name": "set",
+		"func": "flow.set(\"nested.a\", 1);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000032"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 760
+	},
+	{
+		"id": "c0e7e57300000032",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = [flow.get(\"nested\"), flow.get(\"nested.a\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000033"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 760
+	},
+	{
+		"id": "c0e7e57300000033",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[{\"a\":1},1]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 760
+	},
+	{
+		"id": "c0e7e57300000034",
+		"type": "mcu_test",
+		"name": "array of keys",
+		"expect": "output",
+		"expectMCU": "error",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000035"
+			],
+			[
+				"c0e7e57300000038"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "c0e7e57300000035",
+		"type": "function",
+		"name": "set",
+		"func": "flow.set(\"ak1\", 1);\nflow.set(\"ak2\", 2);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000036"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 820
+	},
+	{
+		"id": "c0e7e57300000036",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = flow.get([\"ak1\", \"ak2\"]);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000037"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 820
+	},
+	{
+		"id": "c0e7e57300000037",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,2]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 820
+	},
+	{
+		"id": "c0e7e57300000038",
+		"type": "mcu_test",
+		"name": "get with callback",
+		"expect": "output",
+		"expectMCU": "error",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000039"
+			],
+			[
+				"c0e7e5730000003c"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 880
+	},
+	{
+		"id": "c0e7e57300000039",
+		"type": "function",
+		"name": "set",
+		"func": "flow.set(\"callbackGet\", 5);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000003a"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 880
+	},
+	{
+		"id": "c0e7e5730000003a",
+		"type": "function",
+		"name": "get (callback)",
+		"func": "flow.get(\"callbackGet\", (err, value) => {\n\tmsg.payload = err ? String(err) : value;\n\tnode.send(msg);\n});\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000003b"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 880
+	},
+	{
+		"id": "c0e7e5730000003b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "5",
+		"expectedType": "num",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 880
+	},
+	{
+		"id": "c0e7e5730000003c",
+		"type": "mcu_test",
+		"name": "set with callback",
+		"expect": "output",
+		"expectMCU": "error",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e5730000003d"
+			],
+			[
+				"c0e7e5730000003f"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "c0e7e5730000003d",
+		"type": "function",
+		"name": "set (callback)",
+		"func": "flow.set(\"callbackSet\", 6, err => {\n\tmsg.payload = err ? String(err) : flow.get(\"callbackSet\");\n\tnode.send(msg);\n});\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000003e"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 940
+	},
+	{
+		"id": "c0e7e5730000003e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "6",
+		"expectedType": "num",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 940
+	},
+	{
+		"id": "c0e7e5730000003f",
+		"type": "mcu_test",
+		"name": "file store: number",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000040"
+			],
+			[
+				"c0e7e57300000043"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "c0e7e57300000040",
+		"type": "function",
+		"name": "delete, set",
+		"func": "flow.set(\"fileNumber\", undefined, \"file\");\nmsg.before = flow.get(\"fileNumber\", \"file\") ?? \"missing\";\nflow.set(\"fileNumber\", 3.25, \"file\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000041"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1000
+	},
+	{
+		"id": "c0e7e57300000041",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = [msg.before, flow.get(\"fileNumber\", \"file\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000042"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 1000
+	},
+	{
+		"id": "c0e7e57300000042",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"missing\",3.25]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 1000
+	},
+	{
+		"id": "c0e7e57300000043",
+		"type": "mcu_test",
+		"name": "file store: string",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000044"
+			],
+			[
+				"c0e7e57300000047"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "c0e7e57300000044",
+		"type": "function",
+		"name": "delete, set",
+		"func": "flow.set(\"fileString\", undefined, \"file\");\nmsg.before = flow.get(\"fileString\", \"file\") ?? \"missing\";\nflow.set(\"fileString\", \"h\\u00e9llo \\u2713\", \"file\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000045"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1060
+	},
+	{
+		"id": "c0e7e57300000045",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = [msg.before, flow.get(\"fileString\", \"file\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000046"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 1060
+	},
+	{
+		"id": "c0e7e57300000046",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"missing\",\"h\\u00e9llo \\u2713\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 1060
+	},
+	{
+		"id": "c0e7e57300000047",
+		"type": "mcu_test",
+		"name": "file store: boolean false",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000048"
+			],
+			[
+				"c0e7e5730000004b"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 1120
+	},
+	{
+		"id": "c0e7e57300000048",
+		"type": "function",
+		"name": "delete, set",
+		"func": "flow.set(\"fileBoolean\", undefined, \"file\");\nmsg.before = flow.get(\"fileBoolean\", \"file\") ?? \"missing\";\nflow.set(\"fileBoolean\", false, \"file\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000049"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1120
+	},
+	{
+		"id": "c0e7e57300000049",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = [msg.before, flow.get(\"fileBoolean\", \"file\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000004a"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 1120
+	},
+	{
+		"id": "c0e7e5730000004a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"missing\",false]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 1120
+	},
+	{
+		"id": "c0e7e5730000004b",
+		"type": "mcu_test",
+		"name": "file store: object",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e5730000004c"
+			],
+			[
+				"c0e7e5730000004f"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "c0e7e5730000004c",
+		"type": "function",
+		"name": "delete, set",
+		"func": "flow.set(\"fileObject\", undefined, \"file\");\nmsg.before = flow.get(\"fileObject\", \"file\") ?? \"missing\";\nflow.set(\"fileObject\", {a: [1, 2], b: \"x\"}, \"file\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000004d"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1180
+	},
+	{
+		"id": "c0e7e5730000004d",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = [msg.before, flow.get(\"fileObject\", \"file\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000004e"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 1180
+	},
+	{
+		"id": "c0e7e5730000004e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"missing\",{\"a\":[1,2],\"b\":\"x\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 1180
+	},
+	{
+		"id": "c0e7e5730000004f",
+		"type": "mcu_test",
+		"name": "file store: null",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000050"
+			],
+			[
+				"c0e7e57300000053"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 1240
+	},
+	{
+		"id": "c0e7e57300000050",
+		"type": "function",
+		"name": "delete, set",
+		"func": "flow.set(\"fileNull\", undefined, \"file\");\nmsg.before = flow.get(\"fileNull\", \"file\") ?? \"missing\";\nflow.set(\"fileNull\", null, \"file\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000051"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1240
+	},
+	{
+		"id": "c0e7e57300000051",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = [msg.before, flow.get(\"fileNull\", \"file\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000052"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 1240
+	},
+	{
+		"id": "c0e7e57300000052",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"missing\",null]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 1240
+	},
+	{
+		"id": "c0e7e57300000053",
+		"type": "mcu_test",
+		"name": "node context: file store",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000054"
+			],
+			[
+				"c0e7e57300000056"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "c0e7e57300000054",
+		"type": "function",
+		"name": "delete, set, get",
+		"func": "context.set(\"nodeFile\", undefined, \"file\");\nmsg.before = context.get(\"nodeFile\", \"file\") ?? \"missing\";\ncontext.set(\"nodeFile\", 9, \"file\");\nmsg.payload = [msg.before, context.get(\"nodeFile\", \"file\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000055"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1300
+	},
+	{
+		"id": "c0e7e57300000055",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"missing\",9]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 1300
+	},
+	{
+		"id": "c0e7e57300000056",
+		"type": "mcu_test",
+		"name": "global: file store",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000057"
+			],
+			[
+				"c0e7e5730000005a"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 1360
+	},
+	{
+		"id": "c0e7e57300000057",
+		"type": "function",
+		"name": "delete, set",
+		"func": "global.set(\"globalFile\", undefined, \"file\");\nmsg.before = global.get(\"globalFile\", \"file\") ?? \"missing\";\nglobal.set(\"globalFile\", \"G\", \"file\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000058"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1360
+	},
+	{
+		"id": "c0e7e57300000058",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = [msg.before, global.get(\"globalFile\", \"file\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000059"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 1360
+	},
+	{
+		"id": "c0e7e57300000059",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"missing\",\"G\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 1360
+	},
+	{
+		"id": "c0e7e5730000005a",
+		"type": "mcu_test",
+		"name": "file store: buffer",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e5730000005b"
+			],
+			[
+				"c0e7e5730000005e"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "c0e7e5730000005b",
+		"type": "function",
+		"name": "delete, set",
+		"func": "flow.set(\"fileBuffer\", undefined, \"file\");\nmsg.before = flow.get(\"fileBuffer\", \"file\") ?? \"missing\";\nflow.set(\"fileBuffer\", Buffer.alloc ? Buffer.from([1, 2, 255]) : Uint8Array.of(1, 2, 255), \"file\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000005c"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1420
+	},
+	{
+		"id": "c0e7e5730000005c",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = flow.get(\"fileBuffer\", \"file\");\nmsg.before === \"missing\" || (msg.payload = \"stale: \" + msg.before);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e5730000005d"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 1420
+	},
+	{
+		"id": "c0e7e5730000005d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,2,255]",
+		"expectedType": "bin",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 1420
+	},
+	{
+		"id": "c0e7e5730000005e",
+		"type": "mcu_test",
+		"name": "file store: set undefined deletes",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e5730000005f"
+			],
+			[
+				"c0e7e57300000062"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 1480
+	},
+	{
+		"id": "c0e7e5730000005f",
+		"type": "function",
+		"name": "set",
+		"func": "flow.set(\"fileGone\", 1, \"file\");\nflow.set(\"fileGone\", undefined, \"file\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000060"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1480
+	},
+	{
+		"id": "c0e7e57300000060",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = [flow.get(\"fileGone\", \"file\") ?? \"missing\", flow.keys(\"file\").includes(\"fileGone\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000061"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 1480
+	},
+	{
+		"id": "c0e7e57300000061",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"missing\",false]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 1480
+	},
+	{
+		"id": "c0e7e57300000062",
+		"type": "mcu_test",
+		"name": "file store: keys",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000063"
+			],
+			[
+				"c0e7e57300000066"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 1540
+	},
+	{
+		"id": "c0e7e57300000063",
+		"type": "function",
+		"name": "set",
+		"func": "flow.set(\"fileKeys_a\", 1, \"file\");\nflow.set(\"fileKeys_b\", 2, \"file\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000064"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1540
+	},
+	{
+		"id": "c0e7e57300000064",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = flow.keys(\"file\").filter(key => key.startsWith(\"fileKeys_\")).sort();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000065"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 1540
+	},
+	{
+		"id": "c0e7e57300000065",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"fileKeys_a\",\"fileKeys_b\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 1540
+	},
+	{
+		"id": "c0e7e57300000066",
+		"type": "mcu_test",
+		"name": "file and memory stores are separate",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0e7e57300000067"
+			],
+			[
+				"c0e7e5730000006e"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 170,
+		"y": 1600
+	},
+	{
+		"id": "c0e7e57300000067",
+		"type": "function",
+		"name": "set",
+		"func": "flow.set(\"separate\", \"memory\");\nflow.set(\"separate\", \"file\", \"file\");\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000068"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1600
+	},
+	{
+		"id": "c0e7e57300000068",
+		"type": "function",
+		"name": "get",
+		"func": "msg.payload = [flow.get(\"separate\"), flow.get(\"separate\", \"file\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0e7e57300000069"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 630,
+		"y": 1600
+	},
+	{
+		"id": "c0e7e57300000069",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"memory\",\"file\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 1600
+	},
+	{
+		"id": "c0e7e5730000006a",
+		"type": "catch",
+		"name": "",
+		"scope": null,
+		"uncaught": false,
+		"wires": [
+			[
+				"c0e7e5730000006b"
+			]
+		],
+		"z": "c0e7e57100000000",
+		"x": 860,
+		"y": 1660
+	},
+	{
+		"id": "c0e7e5730000006b",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57100000000",
+		"x": 1090,
+		"y": 1660
+	},
+	{
+		"id": "c0e7e5730000006c",
+		"type": "catch",
+		"name": "",
+		"scope": null,
+		"uncaught": false,
+		"wires": [
+			[
+				"c0e7e5730000006d"
+			]
+		],
+		"z": "c0e7e57200000000",
+		"x": 860,
+		"y": 220
+	},
+	{
+		"id": "c0e7e5730000006d",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c0e7e57200000000",
+		"x": 1090,
+		"y": 220
+	},
+	{
+		"id": "c0e7e5730000006e",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "c0e7e57100000000",
+		"x": 400,
+		"y": 1660
+	}
+]

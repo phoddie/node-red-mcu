@@ -1,0 +1,7303 @@
+[
+	{
+		"id": "5b2ee0aa5c0f1e00",
+		"type": "tab",
+		"label": "WebSocket tests",
+		"disabled": false,
+		"info": "WebSocket In and WebSocket Out, with websocket-client configurations connecting to the WebSocket endpoints of the test server (tests/server/server.js), and with a websocket-listener that the flow's own clients connect to.\n\nSeveral tests share a connection. A function after each test node records the current test in flow context; the function after each WebSocket In passes only messages that arrive during its test, and restores msg._test.\n\nThe test server host (jphair2026.local) and ports are in the websocket-client configuration nodes: they are global configuration nodes, so they cannot use this tab's environment variables. For a device, regenerate with make_ws_tests.py --host <address of the computer running the server> --ip-host <same address>.\n\nThe listener is on the flow's own HTTP server, port 18870: Node-RED's uiPort (run.js sets it), and on the MCU the noderedmcu.httpPort configuration (set by the moddable_manifest comment node). The listener's clients connect to 127.0.0.1.\n\nTLS tests use the test-only CA in tests/server/certs (credentials in flows_cred_mcu.json).",
+		"env": []
+	},
+	{
+		"id": "5b2ee00000000001",
+		"type": "tls-config",
+		"name": "test CA",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "",
+		"keyname": "",
+		"caname": "ca.pem",
+		"servername": "",
+		"verifyservercert": true,
+		"alpnprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000002",
+		"type": "tls-config",
+		"name": "no CA",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "",
+		"keyname": "",
+		"caname": "",
+		"servername": "",
+		"verifyservercert": true,
+		"alpnprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000003",
+		"type": "tls-config",
+		"name": "verify off",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "",
+		"keyname": "",
+		"caname": "",
+		"servername": "",
+		"verifyservercert": false,
+		"alpnprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000004",
+		"type": "tls-config",
+		"name": "Server Name other.nrmcu-test.local",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "",
+		"keyname": "",
+		"caname": "ca.pem",
+		"servername": "other.nrmcu-test.local",
+		"verifyservercert": true,
+		"alpnprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000005",
+		"type": "tls-config",
+		"name": "client certificate",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "client.pem",
+		"keyname": "client.key",
+		"caname": "ca.pem",
+		"servername": "",
+		"verifyservercert": true,
+		"alpnprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000006",
+		"type": "tls-config",
+		"name": "ALPN nrmcu-test",
+		"cert": "",
+		"key": "",
+		"ca": "",
+		"certname": "",
+		"keyname": "",
+		"caname": "ca.pem",
+		"servername": "",
+		"verifyservercert": true,
+		"alpnprotocol": "nrmcu-test"
+	},
+	{
+		"id": "5b2ee00000000007",
+		"type": "websocket-client",
+		"name": "describe",
+		"path": "ws://jphair2026.local:18080/ws/describe",
+		"tls": "",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000008",
+		"type": "websocket-client",
+		"name": "describe, entire message",
+		"path": "ws://jphair2026.local:18080/ws/describe",
+		"tls": "",
+		"wholemsg": "true",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000009",
+		"type": "websocket-client",
+		"name": "command",
+		"path": "ws://jphair2026.local:18080/ws/command",
+		"tls": "",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee0000000000a",
+		"type": "websocket-client",
+		"name": "command, entire message",
+		"path": "ws://jphair2026.local:18080/ws/command",
+		"tls": "",
+		"wholemsg": "true",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee0000000000b",
+		"type": "websocket-client",
+		"name": "query, subprotocols, heartbeat 1",
+		"path": "ws://jphair2026.local:18080/ws/command?x=1&y=two",
+		"tls": "",
+		"wholemsg": "false",
+		"hb": "1",
+		"subprotocol": "nrmcu-a, nrmcu-b"
+	},
+	{
+		"id": "5b2ee0000000000c",
+		"type": "websocket-client",
+		"name": "reconnect after close",
+		"path": "ws://jphair2026.local:18080/ws/command?greet&after=close",
+		"tls": "",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee0000000000d",
+		"type": "websocket-client",
+		"name": "reconnect after terminate",
+		"path": "ws://jphair2026.local:18080/ws/command?greet&after=terminate",
+		"tls": "",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee0000000000e",
+		"type": "websocket-client",
+		"name": "connection refused",
+		"path": "ws://jphair2026.local:18899/ws/command",
+		"tls": "",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee0000000000f",
+		"type": "websocket-client",
+		"name": "TLS test CA",
+		"path": "wss://jphair2026.local:18443/ws/command",
+		"tls": "5b2ee00000000001",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000010",
+		"type": "websocket-client",
+		"name": "TLS untrusted",
+		"path": "wss://jphair2026.local:18443/ws/command",
+		"tls": "5b2ee00000000002",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000011",
+		"type": "websocket-client",
+		"name": "TLS verify off",
+		"path": "wss://jphair2026.local:18443/ws/command",
+		"tls": "5b2ee00000000003",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000012",
+		"type": "websocket-client",
+		"name": "TLS expired",
+		"path": "wss://jphair2026.local:18444/ws/command",
+		"tls": "5b2ee00000000001",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000013",
+		"type": "websocket-client",
+		"name": "TLS wrong name",
+		"path": "wss://jphair2026.local:18446/ws/command",
+		"tls": "5b2ee00000000001",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000014",
+		"type": "websocket-client",
+		"name": "TLS Server Name, host by name",
+		"path": "wss://jphair2026.local:18446/ws/command",
+		"tls": "5b2ee00000000004",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000015",
+		"type": "websocket-client",
+		"name": "TLS Server Name, host by IP",
+		"path": "wss://127.0.0.1:18446/ws/command",
+		"tls": "5b2ee00000000004",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000016",
+		"type": "websocket-client",
+		"name": "TLS client certificate",
+		"path": "wss://jphair2026.local:18445/ws/command",
+		"tls": "5b2ee00000000005",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000017",
+		"type": "websocket-client",
+		"name": "TLS missing client certificate",
+		"path": "wss://jphair2026.local:18445/ws/command",
+		"tls": "5b2ee00000000001",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000018",
+		"type": "websocket-client",
+		"name": "TLS ALPN",
+		"path": "wss://jphair2026.local:18443/ws/command",
+		"tls": "5b2ee00000000006",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee00000000019",
+		"type": "websocket-listener",
+		"name": "listener",
+		"path": "/ws/listen",
+		"wholemsg": "false"
+	},
+	{
+		"id": "5b2ee0000000001a",
+		"type": "websocket-listener",
+		"name": "listener, entire message",
+		"path": "/ws/listen-whole",
+		"wholemsg": "true"
+	},
+	{
+		"id": "5b2ee0000000001b",
+		"type": "websocket-client",
+		"name": "listener client 1",
+		"path": "ws://127.0.0.1:18870/ws/listen",
+		"tls": "",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee0000000001c",
+		"type": "websocket-client",
+		"name": "listener client 2",
+		"path": "ws://127.0.0.1:18870/ws/listen",
+		"tls": "",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee0000000001d",
+		"type": "websocket-client",
+		"name": "listener client, entire message",
+		"path": "ws://127.0.0.1:18870/ws/listen-whole",
+		"tls": "",
+		"wholemsg": "false",
+		"hb": "0",
+		"subprotocol": ""
+	},
+	{
+		"id": "5b2ee0000000001e",
+		"type": "comment",
+		"name": "moddable_manifest",
+		"info": "{\"config\": {\"noderedmcu\": {\"httpPort\": 18870}}}",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": -20
+	},
+	{
+		"id": "5b2ee0000000001f",
+		"type": "status",
+		"name": "connections",
+		"scope": [
+			"5b2ee00000000025",
+			"5b2ee00000000074",
+			"5b2ee00000000080",
+			"5b2ee000000000a4",
+			"5b2ee000000000bc",
+			"5b2ee000000000da",
+			"5b2ee000000000e0",
+			"5b2ee000000000f2",
+			"5b2ee00000000104",
+			"5b2ee00000000116",
+			"5b2ee00000000122",
+			"5b2ee0000000012e",
+			"5b2ee00000000150",
+			"5b2ee0000000015a",
+			"5b2ee0000000018e"
+		],
+		"wires": [
+			[
+				"5b2ee00000000021"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 40
+	},
+	{
+		"id": "5b2ee00000000020",
+		"type": "inject",
+		"name": "fallback (30 s)",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "30",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"5b2ee00000000021"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 40
+	},
+	{
+		"id": "5b2ee00000000021",
+		"type": "function",
+		"name": "run tests (when connections are ready)",
+		"func": "// starts the tests once each connection that should succeed is ready, or when the fallback fires\nconst WAITING = {\n\t\"5b2ee00000000025\": \"describe\",\n\t\"5b2ee00000000074\": \"describe, entire message\",\n\t\"5b2ee00000000080\": \"command\",\n\t\"5b2ee000000000a4\": \"command, entire message\",\n\t\"5b2ee000000000bc\": \"query, subprotocols, heartbeat 1\",\n\t\"5b2ee000000000da\": \"reconnect after close\",\n\t\"5b2ee000000000e0\": \"reconnect after terminate\",\n\t\"5b2ee000000000f2\": \"TLS test CA\",\n\t\"5b2ee00000000104\": \"TLS verify off\",\n\t\"5b2ee00000000116\": \"TLS Server Name, host by name\",\n\t\"5b2ee00000000122\": \"TLS client certificate\",\n\t\"5b2ee0000000012e\": \"TLS ALPN\",\n\t\"5b2ee00000000150\": \"listener client 1\",\n\t\"5b2ee0000000015a\": \"listener client 2\",\n\t\"5b2ee0000000018e\": \"listener client, entire message\"\n};\t\t// id of the node reporting the connection's status, or of its {ready: id} message: connection name\nif (context.get(\"started\"))\n\treturn null;\nlet waiting = context.get(\"waiting\") ?? WAITING, id;\nif (msg.status) {\n\tif (\"green\" !== msg.status.fill)\n\t\treturn null;\n\tid = msg.status.source?.id;\n}\nelse\n\tid = msg.ready;\nif (undefined !== id) {\n\twaiting = Object.fromEntries(Object.entries(waiting).filter(([key]) => key !== id));\n\tcontext.set(\"waiting\", waiting);\n\tif (Object.keys(waiting).length)\n\t\treturn null;\n}\nelse\n\tnode.warn(\"starting the tests before every connection was ready, still waiting for: \" + Object.values(waiting).join(\", \"));\ncontext.set(\"started\", true);\nreturn {};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "// context outlives a deploy (until Node-RED restarts): start each run without the earlier state\ncontext.set(\"started\", undefined);\ncontext.set(\"waiting\", undefined);\n",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000022"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 40
+	},
+	{
+		"id": "5b2ee00000000022",
+		"type": "mcu_test",
+		"name": "send string",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "hello",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000023"
+			],
+			[
+				"5b2ee00000000028"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "5b2ee00000000023",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000024"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "5b2ee00000000024",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "5b2ee00000000025",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee00000000026"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "5b2ee00000000026",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000022\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000022\";\nmsg.payload = [JSON.parse(msg.payload).binary, JSON.parse(msg.payload).text];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000027"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "5b2ee00000000027",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[false,\"hello\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 160
+	},
+	{
+		"id": "5b2ee00000000028",
+		"type": "mcu_test",
+		"name": "send UTF-8 string",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "héllo €",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000029"
+			],
+			[
+				"5b2ee0000000002e"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "5b2ee00000000029",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000002a"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "5b2ee0000000002a",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 220
+	},
+	{
+		"id": "5b2ee0000000002b",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee0000000002c"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "5b2ee0000000002c",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000028\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000028\";\nmsg.payload = [JSON.parse(msg.payload).text, JSON.parse(msg.payload).length];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000002d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 220
+	},
+	{
+		"id": "5b2ee0000000002d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"héllo €\",10]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 220
+	},
+	{
+		"id": "5b2ee0000000002e",
+		"type": "mcu_test",
+		"name": "send number as text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "42",
+				"vt": "num"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000002f"
+			],
+			[
+				"5b2ee00000000034"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "5b2ee0000000002f",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000030"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "5b2ee00000000030",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 280
+	},
+	{
+		"id": "5b2ee00000000031",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee00000000032"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "5b2ee00000000032",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000002e\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000002e\";\nmsg.payload = [JSON.parse(msg.payload).binary, JSON.parse(msg.payload).text];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000033"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 280
+	},
+	{
+		"id": "5b2ee00000000033",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[false,\"42\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 280
+	},
+	{
+		"id": "5b2ee00000000034",
+		"type": "mcu_test",
+		"name": "send zero as text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "0",
+				"vt": "num"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000035"
+			],
+			[
+				"5b2ee0000000003a"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "5b2ee00000000035",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000036"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "5b2ee00000000036",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 340
+	},
+	{
+		"id": "5b2ee00000000037",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee00000000038"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "5b2ee00000000038",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000034\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000034\";\nmsg.payload = [JSON.parse(msg.payload).binary, JSON.parse(msg.payload).text];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000039"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 340
+	},
+	{
+		"id": "5b2ee00000000039",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[false,\"0\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 340
+	},
+	{
+		"id": "5b2ee0000000003a",
+		"type": "mcu_test",
+		"name": "send boolean as text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "false",
+				"vt": "bool"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000003b"
+			],
+			[
+				"5b2ee00000000040"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "5b2ee0000000003b",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000003c"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 400
+	},
+	{
+		"id": "5b2ee0000000003c",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 400
+	},
+	{
+		"id": "5b2ee0000000003d",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee0000000003e"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 400
+	},
+	{
+		"id": "5b2ee0000000003e",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000003a\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000003a\";\nmsg.payload = [JSON.parse(msg.payload).binary, JSON.parse(msg.payload).text];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000003f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 400
+	},
+	{
+		"id": "5b2ee0000000003f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[false,\"false\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 400
+	},
+	{
+		"id": "5b2ee00000000040",
+		"type": "mcu_test",
+		"name": "send object as JSON",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\":1,\"b\":\"x\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000041"
+			],
+			[
+				"5b2ee00000000046"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "5b2ee00000000041",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000042"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "5b2ee00000000042",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 460
+	},
+	{
+		"id": "5b2ee00000000043",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee00000000044"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "5b2ee00000000044",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000040\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000040\";\nmsg.payload = [JSON.parse(msg.payload).binary, JSON.parse(msg.payload).text];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000045"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 460
+	},
+	{
+		"id": "5b2ee00000000045",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[false,\"{\\\"a\\\":1,\\\"b\\\":\\\"x\\\"}\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 460
+	},
+	{
+		"id": "5b2ee00000000046",
+		"type": "mcu_test",
+		"name": "send array as JSON",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "[1,\"b\"]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000047"
+			],
+			[
+				"5b2ee0000000004c"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "5b2ee00000000047",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000048"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 520
+	},
+	{
+		"id": "5b2ee00000000048",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 520
+	},
+	{
+		"id": "5b2ee00000000049",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee0000000004a"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 520
+	},
+	{
+		"id": "5b2ee0000000004a",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000046\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000046\";\nmsg.payload = [JSON.parse(msg.payload).binary, JSON.parse(msg.payload).text];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000004b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 520
+	},
+	{
+		"id": "5b2ee0000000004b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[false,\"[1,\\\"b\\\"]\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 520
+	},
+	{
+		"id": "5b2ee0000000004c",
+		"type": "mcu_test",
+		"name": "send null as JSON",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "null",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000004d"
+			],
+			[
+				"5b2ee00000000052"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "5b2ee0000000004d",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000004e"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 580
+	},
+	{
+		"id": "5b2ee0000000004e",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 580
+	},
+	{
+		"id": "5b2ee0000000004f",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee00000000050"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 580
+	},
+	{
+		"id": "5b2ee00000000050",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000004c\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000004c\";\nmsg.payload = [JSON.parse(msg.payload).binary, JSON.parse(msg.payload).text];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000051"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 580
+	},
+	{
+		"id": "5b2ee00000000051",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[false,\"null\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 580
+	},
+	{
+		"id": "5b2ee00000000052",
+		"type": "mcu_test",
+		"name": "send buffer as binary",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "[0,1,255]",
+				"vt": "bin"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000053"
+			],
+			[
+				"5b2ee00000000058"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "5b2ee00000000053",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000054"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 640
+	},
+	{
+		"id": "5b2ee00000000054",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 640
+	},
+	{
+		"id": "5b2ee00000000055",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee00000000056"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 640
+	},
+	{
+		"id": "5b2ee00000000056",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000052\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000052\";\nmsg.payload = [JSON.parse(msg.payload).binary, JSON.parse(msg.payload).base64];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000057"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 640
+	},
+	{
+		"id": "5b2ee00000000057",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[true, \"AAH/\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 640
+	},
+	{
+		"id": "5b2ee00000000058",
+		"type": "mcu_test",
+		"name": "empty string is not sent",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000059"
+			],
+			[
+				"5b2ee0000000005e"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "5b2ee00000000059",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000005a"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 700
+	},
+	{
+		"id": "5b2ee0000000005a",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 700
+	},
+	{
+		"id": "5b2ee0000000005b",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee0000000005c"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 700
+	},
+	{
+		"id": "5b2ee0000000005c",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000058\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000058\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000005d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 700
+	},
+	{
+		"id": "5b2ee0000000005d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 700
+	},
+	{
+		"id": "5b2ee0000000005e",
+		"type": "mcu_test",
+		"name": "no payload, nothing sent",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "topic",
+				"v": "no payload",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000005f"
+			],
+			[
+				"5b2ee00000000064"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 760
+	},
+	{
+		"id": "5b2ee0000000005f",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000060"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 760
+	},
+	{
+		"id": "5b2ee00000000060",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 760
+	},
+	{
+		"id": "5b2ee00000000061",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee00000000062"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 760
+	},
+	{
+		"id": "5b2ee00000000062",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000005e\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000005e\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000063"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 760
+	},
+	{
+		"id": "5b2ee00000000063",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 760
+	},
+	{
+		"id": "5b2ee00000000064",
+		"type": "mcu_test",
+		"name": "message with websocket msg._session is not sent",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "session",
+				"vt": "str"
+			},
+			{
+				"p": "_session",
+				"v": "{\"type\":\"websocket\",\"id\":\"abc\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000065"
+			],
+			[
+				"5b2ee0000000006a"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "5b2ee00000000065",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000066"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 820
+	},
+	{
+		"id": "5b2ee00000000066",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 820
+	},
+	{
+		"id": "5b2ee00000000067",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee00000000068"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 820
+	},
+	{
+		"id": "5b2ee00000000068",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000064\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000064\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000069"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 820
+	},
+	{
+		"id": "5b2ee00000000069",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 820
+	},
+	{
+		"id": "5b2ee0000000006a",
+		"type": "mcu_test",
+		"name": "send large string",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000006b"
+			],
+			[
+				"5b2ee00000000071"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 880
+	},
+	{
+		"id": "5b2ee0000000006b",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000006c"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 880
+	},
+	{
+		"id": "5b2ee0000000006c",
+		"type": "function",
+		"name": "20000 bytes",
+		"func": "msg.payload = \"0123456789\".repeat(2000);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000006d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 880
+	},
+	{
+		"id": "5b2ee0000000006d",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 880
+	},
+	{
+		"id": "5b2ee0000000006e",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000007",
+		"wires": [
+			[
+				"5b2ee0000000006f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 880
+	},
+	{
+		"id": "5b2ee0000000006f",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000006a\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000006a\";\nmsg.payload = [JSON.parse(msg.payload).binary, JSON.parse(msg.payload).length, JSON.parse(msg.payload).text.slice(-10)];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000070"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 880
+	},
+	{
+		"id": "5b2ee00000000070",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[false,20000,\"0123456789\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 880
+	},
+	{
+		"id": "5b2ee00000000071",
+		"type": "mcu_test",
+		"name": "entire message: sent as JSON",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "topic",
+				"v": "t",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "p",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000072"
+			],
+			[
+				"5b2ee00000000077"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "5b2ee00000000072",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000073"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 940
+	},
+	{
+		"id": "5b2ee00000000073",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000008",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 940
+	},
+	{
+		"id": "5b2ee00000000074",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000008",
+		"wires": [
+			[
+				"5b2ee00000000075"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 940
+	},
+	{
+		"id": "5b2ee00000000075",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000071\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000071\";\nmsg.payload = [msg.binary, JSON.parse(msg.text).topic, JSON.parse(msg.text).payload, typeof JSON.parse(msg.text)._msgid];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000076"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 940
+	},
+	{
+		"id": "5b2ee00000000076",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[false,\"t\",\"p\",\"string\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 940
+	},
+	{
+		"id": "5b2ee00000000077",
+		"type": "mcu_test",
+		"name": "entire message: msg._session is not sent",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "p",
+				"vt": "str"
+			},
+			{
+				"p": "_session",
+				"v": "{\"type\":\"other\",\"id\":\"abc\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000078"
+			],
+			[
+				"5b2ee0000000007d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "5b2ee00000000078",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000079"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1000
+	},
+	{
+		"id": "5b2ee00000000079",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000008",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1000
+	},
+	{
+		"id": "5b2ee0000000007a",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000008",
+		"wires": [
+			[
+				"5b2ee0000000007b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1000
+	},
+	{
+		"id": "5b2ee0000000007b",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000077\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000077\";\nmsg.payload = \"_session\" in JSON.parse(msg.text);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000007c"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1000
+	},
+	{
+		"id": "5b2ee0000000007c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "false",
+		"expectedType": "bool",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1000
+	},
+	{
+		"id": "5b2ee0000000007d",
+		"type": "mcu_test",
+		"name": "receive text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"send\", \"text\": \"hello\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000007e"
+			],
+			[
+				"5b2ee00000000083"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "5b2ee0000000007e",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000007f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1060
+	},
+	{
+		"id": "5b2ee0000000007f",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1060
+	},
+	{
+		"id": "5b2ee00000000080",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [
+			[
+				"5b2ee00000000081"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1060
+	},
+	{
+		"id": "5b2ee00000000081",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000007d\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000007d\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000082"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1060
+	},
+	{
+		"id": "5b2ee00000000082",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "hello",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1060
+	},
+	{
+		"id": "5b2ee00000000083",
+		"type": "mcu_test",
+		"name": "receive UTF-8 text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"send\", \"text\": \"h\\u00e9llo \\u20ac\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000084"
+			],
+			[
+				"5b2ee00000000089"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1120
+	},
+	{
+		"id": "5b2ee00000000084",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000085"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1120
+	},
+	{
+		"id": "5b2ee00000000085",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1120
+	},
+	{
+		"id": "5b2ee00000000086",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [
+			[
+				"5b2ee00000000087"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1120
+	},
+	{
+		"id": "5b2ee00000000087",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000083\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000083\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000088"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1120
+	},
+	{
+		"id": "5b2ee00000000088",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "héllo €",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1120
+	},
+	{
+		"id": "5b2ee00000000089",
+		"type": "mcu_test",
+		"name": "receive binary as buffer",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"send\", \"base64\": \"AQL/\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000008a"
+			],
+			[
+				"5b2ee0000000008f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "5b2ee0000000008a",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000008b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1180
+	},
+	{
+		"id": "5b2ee0000000008b",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1180
+	},
+	{
+		"id": "5b2ee0000000008c",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [
+			[
+				"5b2ee0000000008d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1180
+	},
+	{
+		"id": "5b2ee0000000008d",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000089\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000089\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000008e"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1180
+	},
+	{
+		"id": "5b2ee0000000008e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,2,255]",
+		"expectedType": "bin",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1180
+	},
+	{
+		"id": "5b2ee0000000008f",
+		"type": "mcu_test",
+		"name": "receive large binary",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"send\", \"pattern\": 20000}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000090"
+			],
+			[
+				"5b2ee00000000095"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1240
+	},
+	{
+		"id": "5b2ee00000000090",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000091"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1240
+	},
+	{
+		"id": "5b2ee00000000091",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1240
+	},
+	{
+		"id": "5b2ee00000000092",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [
+			[
+				"5b2ee00000000093"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1240
+	},
+	{
+		"id": "5b2ee00000000093",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000008f\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000008f\";\nmsg.payload = (() => {\n\tlet sum = 0;\n\tfor (const b of new Uint8Array(msg.payload))\n\t\tsum = (sum + b) & 0xFFFF;\n\treturn [msg.payload.byteLength ?? msg.payload.length, sum];\n})();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000094"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1240
+	},
+	{
+		"id": "5b2ee00000000094",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[20000, 59024]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1240
+	},
+	{
+		"id": "5b2ee00000000095",
+		"type": "mcu_test",
+		"name": "received msg._session",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"send\", \"text\": \"s\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000096"
+			],
+			[
+				"5b2ee0000000009b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "5b2ee00000000096",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000097"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1300
+	},
+	{
+		"id": "5b2ee00000000097",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1300
+	},
+	{
+		"id": "5b2ee00000000098",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [
+			[
+				"5b2ee00000000099"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1300
+	},
+	{
+		"id": "5b2ee00000000099",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000095\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000095\";\nmsg.payload = [msg._session.type, typeof msg._session.id];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000009a"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1300
+	},
+	{
+		"id": "5b2ee0000000009a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"websocket\",\"string\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1300
+	},
+	{
+		"id": "5b2ee0000000009b",
+		"type": "mcu_test",
+		"name": "received message properties",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"send\", \"text\": \"p\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000009c"
+			],
+			[
+				"5b2ee000000000a1"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1360
+	},
+	{
+		"id": "5b2ee0000000009c",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000009d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1360
+	},
+	{
+		"id": "5b2ee0000000009d",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1360
+	},
+	{
+		"id": "5b2ee0000000009e",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [
+			[
+				"5b2ee0000000009f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1360
+	},
+	{
+		"id": "5b2ee0000000009f",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000009b\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000009b\";\nmsg.payload = Object.keys(msg).filter(key => ![\"_msgid\", \"_test\"].includes(key)).sort();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000a0"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1360
+	},
+	{
+		"id": "5b2ee000000000a0",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"_session\",\"payload\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1360
+	},
+	{
+		"id": "5b2ee000000000a1",
+		"type": "mcu_test",
+		"name": "entire message: receive object",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"send\", \"text\": \"{\\\"topic\\\":\\\"x\\\",\\\"payload\\\":1}\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000a2"
+			],
+			[
+				"5b2ee000000000a7"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "5b2ee000000000a2",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000a3"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "5b2ee000000000a3",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000a",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1420
+	},
+	{
+		"id": "5b2ee000000000a4",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000a",
+		"wires": [
+			[
+				"5b2ee000000000a5"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "5b2ee000000000a5",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000a1\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000a1\";\nmsg.payload = [msg.topic, msg.payload, msg._session.type];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000a6"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1420
+	},
+	{
+		"id": "5b2ee000000000a6",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"x\",1,\"websocket\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1420
+	},
+	{
+		"id": "5b2ee000000000a7",
+		"type": "mcu_test",
+		"name": "entire message: receive JSON that is not an object",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"send\", \"text\": \"42\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000a8"
+			],
+			[
+				"5b2ee000000000ad"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1480
+	},
+	{
+		"id": "5b2ee000000000a8",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000a9"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1480
+	},
+	{
+		"id": "5b2ee000000000a9",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000a",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1480
+	},
+	{
+		"id": "5b2ee000000000aa",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000a",
+		"wires": [
+			[
+				"5b2ee000000000ab"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1480
+	},
+	{
+		"id": "5b2ee000000000ab",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000a7\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000a7\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000ac"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1480
+	},
+	{
+		"id": "5b2ee000000000ac",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "42",
+		"expectedType": "num",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1480
+	},
+	{
+		"id": "5b2ee000000000ad",
+		"type": "mcu_test",
+		"name": "entire message: receive text that is not JSON",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"send\", \"text\": \"not json\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000ae"
+			],
+			[
+				"5b2ee000000000b3"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1540
+	},
+	{
+		"id": "5b2ee000000000ae",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000af"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1540
+	},
+	{
+		"id": "5b2ee000000000af",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000a",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1540
+	},
+	{
+		"id": "5b2ee000000000b0",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000a",
+		"wires": [
+			[
+				"5b2ee000000000b1"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1540
+	},
+	{
+		"id": "5b2ee000000000b1",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000ad\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000ad\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000b2"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1540
+	},
+	{
+		"id": "5b2ee000000000b2",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "not json",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1540
+	},
+	{
+		"id": "5b2ee000000000b3",
+		"type": "mcu_test",
+		"name": "entire message: receive binary",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"send\", \"base64\": \"AQL/\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000b4"
+			],
+			[
+				"5b2ee000000000b9"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1600
+	},
+	{
+		"id": "5b2ee000000000b4",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000b5"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1600
+	},
+	{
+		"id": "5b2ee000000000b5",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000a",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1600
+	},
+	{
+		"id": "5b2ee000000000b6",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000a",
+		"wires": [
+			[
+				"5b2ee000000000b7"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1600
+	},
+	{
+		"id": "5b2ee000000000b7",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000b3\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000b3\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000b8"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1600
+	},
+	{
+		"id": "5b2ee000000000b8",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,2,255]",
+		"expectedType": "bin",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1600
+	},
+	{
+		"id": "5b2ee000000000b9",
+		"type": "mcu_test",
+		"name": "URL path and query",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000ba"
+			],
+			[
+				"5b2ee000000000bf"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1660
+	},
+	{
+		"id": "5b2ee000000000ba",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000bb"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1660
+	},
+	{
+		"id": "5b2ee000000000bb",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000b",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1660
+	},
+	{
+		"id": "5b2ee000000000bc",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000b",
+		"wires": [
+			[
+				"5b2ee000000000bd"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1660
+	},
+	{
+		"id": "5b2ee000000000bd",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000b9\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000b9\";\nmsg.payload = [JSON.parse(msg.payload).path, JSON.parse(msg.payload).query];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000be"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1660
+	},
+	{
+		"id": "5b2ee000000000be",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"/ws/command\",{\"x\":\"1\",\"y\":\"two\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1660
+	},
+	{
+		"id": "5b2ee000000000bf",
+		"type": "mcu_test",
+		"name": "subprotocols",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000c0"
+			],
+			[
+				"5b2ee000000000c5"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1720
+	},
+	{
+		"id": "5b2ee000000000c0",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000c1"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1720
+	},
+	{
+		"id": "5b2ee000000000c1",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000b",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1720
+	},
+	{
+		"id": "5b2ee000000000c2",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000b",
+		"wires": [
+			[
+				"5b2ee000000000c3"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1720
+	},
+	{
+		"id": "5b2ee000000000c3",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000bf\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000bf\";\nmsg.payload = [JSON.parse(msg.payload).protocols, JSON.parse(msg.payload).protocol];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000c4"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1720
+	},
+	{
+		"id": "5b2ee000000000c4",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[\"nrmcu-a\",\"nrmcu-b\"],\"nrmcu-a\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1720
+	},
+	{
+		"id": "5b2ee000000000c5",
+		"type": "mcu_test",
+		"name": "heartbeat sends pings",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000c6"
+			],
+			[
+				"5b2ee000000000cb"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1780
+	},
+	{
+		"id": "5b2ee000000000c6",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000c7"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1780
+	},
+	{
+		"id": "5b2ee000000000c7",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000b",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1780
+	},
+	{
+		"id": "5b2ee000000000c8",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000b",
+		"wires": [
+			[
+				"5b2ee000000000c9"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1780
+	},
+	{
+		"id": "5b2ee000000000c9",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000c5\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000c5\";\nmsg.payload = JSON.parse(msg.payload).pings > 0;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000ca"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1780
+	},
+	{
+		"id": "5b2ee000000000ca",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "true",
+		"expectedType": "bool",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1780
+	},
+	{
+		"id": "5b2ee000000000cb",
+		"type": "mcu_test",
+		"name": "defaults: no subprotocol, no heartbeat",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000cc"
+			],
+			[
+				"5b2ee000000000d1"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1840
+	},
+	{
+		"id": "5b2ee000000000cc",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000cd"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1840
+	},
+	{
+		"id": "5b2ee000000000cd",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1840
+	},
+	{
+		"id": "5b2ee000000000ce",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [
+			[
+				"5b2ee000000000cf"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1840
+	},
+	{
+		"id": "5b2ee000000000cf",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000cb\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000cb\";\nmsg.payload = [JSON.parse(msg.payload).protocols, JSON.parse(msg.payload).protocol, JSON.parse(msg.payload).pings];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000d0"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1840
+	},
+	{
+		"id": "5b2ee000000000d0",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[],null,0]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1840
+	},
+	{
+		"id": "5b2ee000000000d1",
+		"type": "mcu_test",
+		"name": "Host header includes the port",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000d2"
+			],
+			[
+				"5b2ee000000000d7"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1900
+	},
+	{
+		"id": "5b2ee000000000d2",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000d3"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1900
+	},
+	{
+		"id": "5b2ee000000000d3",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1900
+	},
+	{
+		"id": "5b2ee000000000d4",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000009",
+		"wires": [
+			[
+				"5b2ee000000000d5"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1900
+	},
+	{
+		"id": "5b2ee000000000d5",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000d1\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000d1\";\nmsg.payload = JSON.parse(msg.payload).headers.host;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000d6"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1900
+	},
+	{
+		"id": "5b2ee000000000d6",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "jphair2026.local:18080",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1900
+	},
+	{
+		"id": "5b2ee000000000d7",
+		"type": "mcu_test",
+		"name": "reconnect after server closes the connection",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 12000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"close\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000d8"
+			],
+			[
+				"5b2ee000000000dd"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 1960
+	},
+	{
+		"id": "5b2ee000000000d8",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000d9"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1960
+	},
+	{
+		"id": "5b2ee000000000d9",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000c",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1960
+	},
+	{
+		"id": "5b2ee000000000da",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000c",
+		"wires": [
+			[
+				"5b2ee000000000db"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 1960
+	},
+	{
+		"id": "5b2ee000000000db",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000d7\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000d7\";\nmsg.payload = JSON.parse(msg.payload).op;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000dc"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 1960
+	},
+	{
+		"id": "5b2ee000000000dc",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "connected",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 1960
+	},
+	{
+		"id": "5b2ee000000000dd",
+		"type": "mcu_test",
+		"name": "reconnect after server drops the connection",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 12000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"terminate\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000de"
+			],
+			[
+				"5b2ee000000000e3"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2020
+	},
+	{
+		"id": "5b2ee000000000de",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000df"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2020
+	},
+	{
+		"id": "5b2ee000000000df",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000d",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2020
+	},
+	{
+		"id": "5b2ee000000000e0",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000d",
+		"wires": [
+			[
+				"5b2ee000000000e1"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2020
+	},
+	{
+		"id": "5b2ee000000000e1",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000dd\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000dd\";\nmsg.payload = JSON.parse(msg.payload).op;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000e2"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2020
+	},
+	{
+		"id": "5b2ee000000000e2",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "connected",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2020
+	},
+	{
+		"id": "5b2ee000000000e3",
+		"type": "mcu_test",
+		"name": "send after reconnect",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"send\", \"text\": \"after\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000e4"
+			],
+			[
+				"5b2ee000000000e9"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2080
+	},
+	{
+		"id": "5b2ee000000000e4",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000e5"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2080
+	},
+	{
+		"id": "5b2ee000000000e5",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000c",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2080
+	},
+	{
+		"id": "5b2ee000000000e6",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000c",
+		"wires": [
+			[
+				"5b2ee000000000e7"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2080
+	},
+	{
+		"id": "5b2ee000000000e7",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000e3\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000e3\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000e8"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2080
+	},
+	{
+		"id": "5b2ee000000000e8",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "after",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2080
+	},
+	{
+		"id": "5b2ee000000000e9",
+		"type": "mcu_test",
+		"name": "connection refused, nothing sent",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000ea"
+			],
+			[
+				"5b2ee000000000ef"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2140
+	},
+	{
+		"id": "5b2ee000000000ea",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000eb"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2140
+	},
+	{
+		"id": "5b2ee000000000eb",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000e",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2140
+	},
+	{
+		"id": "5b2ee000000000ec",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000e",
+		"wires": [
+			[
+				"5b2ee000000000ed"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2140
+	},
+	{
+		"id": "5b2ee000000000ed",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000e9\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000e9\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000ee"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2140
+	},
+	{
+		"id": "5b2ee000000000ee",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2140
+	},
+	{
+		"id": "5b2ee000000000ef",
+		"type": "mcu_test",
+		"name": "TLS: test CA",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000f0"
+			],
+			[
+				"5b2ee000000000f5"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2200
+	},
+	{
+		"id": "5b2ee000000000f0",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000f1"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2200
+	},
+	{
+		"id": "5b2ee000000000f1",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000f",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2200
+	},
+	{
+		"id": "5b2ee000000000f2",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000f",
+		"wires": [
+			[
+				"5b2ee000000000f3"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2200
+	},
+	{
+		"id": "5b2ee000000000f3",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000ef\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000ef\";\nmsg.payload = JSON.parse(msg.payload).service;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000f4"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2200
+	},
+	{
+		"id": "5b2ee000000000f4",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "https",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2200
+	},
+	{
+		"id": "5b2ee000000000f5",
+		"type": "mcu_test",
+		"name": "TLS: Host header includes the port",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000f6"
+			],
+			[
+				"5b2ee000000000fb"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2260
+	},
+	{
+		"id": "5b2ee000000000f6",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000f7"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2260
+	},
+	{
+		"id": "5b2ee000000000f7",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000f",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2260
+	},
+	{
+		"id": "5b2ee000000000f8",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000000f",
+		"wires": [
+			[
+				"5b2ee000000000f9"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2260
+	},
+	{
+		"id": "5b2ee000000000f9",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000f5\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000f5\";\nmsg.payload = JSON.parse(msg.payload).headers.host;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000fa"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2260
+	},
+	{
+		"id": "5b2ee000000000fa",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "jphair2026.local:18443",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2260
+	},
+	{
+		"id": "5b2ee000000000fb",
+		"type": "mcu_test",
+		"name": "TLS: untrusted certificate, no connection",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee000000000fc"
+			],
+			[
+				"5b2ee00000000101"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2320
+	},
+	{
+		"id": "5b2ee000000000fc",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee000000000fd"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2320
+	},
+	{
+		"id": "5b2ee000000000fd",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000010",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2320
+	},
+	{
+		"id": "5b2ee000000000fe",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000010",
+		"wires": [
+			[
+				"5b2ee000000000ff"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2320
+	},
+	{
+		"id": "5b2ee000000000ff",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee000000000fb\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee000000000fb\";\nmsg.payload = JSON.parse(msg.payload).service;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000100"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2320
+	},
+	{
+		"id": "5b2ee00000000100",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "https",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2320
+	},
+	{
+		"id": "5b2ee00000000101",
+		"type": "mcu_test",
+		"name": "TLS: verify off",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000102"
+			],
+			[
+				"5b2ee00000000107"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2380
+	},
+	{
+		"id": "5b2ee00000000102",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000103"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2380
+	},
+	{
+		"id": "5b2ee00000000103",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000011",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2380
+	},
+	{
+		"id": "5b2ee00000000104",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000011",
+		"wires": [
+			[
+				"5b2ee00000000105"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2380
+	},
+	{
+		"id": "5b2ee00000000105",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000101\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000101\";\nmsg.payload = JSON.parse(msg.payload).service;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000106"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2380
+	},
+	{
+		"id": "5b2ee00000000106",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "https",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2380
+	},
+	{
+		"id": "5b2ee00000000107",
+		"type": "mcu_test",
+		"name": "TLS: expired certificate, no connection",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000108"
+			],
+			[
+				"5b2ee0000000010d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2440
+	},
+	{
+		"id": "5b2ee00000000108",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000109"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2440
+	},
+	{
+		"id": "5b2ee00000000109",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000012",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2440
+	},
+	{
+		"id": "5b2ee0000000010a",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000012",
+		"wires": [
+			[
+				"5b2ee0000000010b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2440
+	},
+	{
+		"id": "5b2ee0000000010b",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000107\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000107\";\nmsg.payload = JSON.parse(msg.payload).service;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000010c"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2440
+	},
+	{
+		"id": "5b2ee0000000010c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "httpsExpired",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2440
+	},
+	{
+		"id": "5b2ee0000000010d",
+		"type": "mcu_test",
+		"name": "TLS: certificate for another name, no connection",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000010e"
+			],
+			[
+				"5b2ee00000000113"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2500
+	},
+	{
+		"id": "5b2ee0000000010e",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000010f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2500
+	},
+	{
+		"id": "5b2ee0000000010f",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000013",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2500
+	},
+	{
+		"id": "5b2ee00000000110",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000013",
+		"wires": [
+			[
+				"5b2ee00000000111"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2500
+	},
+	{
+		"id": "5b2ee00000000111",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000010d\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000010d\";\nmsg.payload = JSON.parse(msg.payload).service;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000112"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2500
+	},
+	{
+		"id": "5b2ee00000000112",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "httpsWrongName",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2500
+	},
+	{
+		"id": "5b2ee00000000113",
+		"type": "mcu_test",
+		"name": "TLS: Server Name from tls-config (host by name)",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000114"
+			],
+			[
+				"5b2ee00000000119"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2560
+	},
+	{
+		"id": "5b2ee00000000114",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000115"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2560
+	},
+	{
+		"id": "5b2ee00000000115",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000014",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2560
+	},
+	{
+		"id": "5b2ee00000000116",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000014",
+		"wires": [
+			[
+				"5b2ee00000000117"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2560
+	},
+	{
+		"id": "5b2ee00000000117",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000113\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000113\";\nmsg.payload = JSON.parse(msg.payload).service;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000118"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2560
+	},
+	{
+		"id": "5b2ee00000000118",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "httpsWrongName",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2560
+	},
+	{
+		"id": "5b2ee00000000119",
+		"type": "mcu_test",
+		"name": "TLS: Server Name from tls-config (host by IP address)",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000011a"
+			],
+			[
+				"5b2ee0000000011f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2620
+	},
+	{
+		"id": "5b2ee0000000011a",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000011b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2620
+	},
+	{
+		"id": "5b2ee0000000011b",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000015",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2620
+	},
+	{
+		"id": "5b2ee0000000011c",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000015",
+		"wires": [
+			[
+				"5b2ee0000000011d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2620
+	},
+	{
+		"id": "5b2ee0000000011d",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000119\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000119\";\nmsg.payload = JSON.parse(msg.payload).service;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000011e"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2620
+	},
+	{
+		"id": "5b2ee0000000011e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "httpsWrongName",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2620
+	},
+	{
+		"id": "5b2ee0000000011f",
+		"type": "mcu_test",
+		"name": "TLS: client certificate",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000120"
+			],
+			[
+				"5b2ee00000000125"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2680
+	},
+	{
+		"id": "5b2ee00000000120",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000121"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2680
+	},
+	{
+		"id": "5b2ee00000000121",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000016",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2680
+	},
+	{
+		"id": "5b2ee00000000122",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000016",
+		"wires": [
+			[
+				"5b2ee00000000123"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2680
+	},
+	{
+		"id": "5b2ee00000000123",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000011f\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000011f\";\nmsg.payload = [JSON.parse(msg.payload).service, JSON.parse(msg.payload).clientCN];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000124"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2680
+	},
+	{
+		"id": "5b2ee00000000124",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"httpsClient\",\"nrmcu-test-client\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2680
+	},
+	{
+		"id": "5b2ee00000000125",
+		"type": "mcu_test",
+		"name": "TLS: missing client certificate, no connection",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000126"
+			],
+			[
+				"5b2ee0000000012b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2740
+	},
+	{
+		"id": "5b2ee00000000126",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000127"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2740
+	},
+	{
+		"id": "5b2ee00000000127",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000017",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2740
+	},
+	{
+		"id": "5b2ee00000000128",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000017",
+		"wires": [
+			[
+				"5b2ee00000000129"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2740
+	},
+	{
+		"id": "5b2ee00000000129",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000125\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000125\";\nmsg.payload = JSON.parse(msg.payload).service;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000012a"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2740
+	},
+	{
+		"id": "5b2ee0000000012a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "httpsClient",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2740
+	},
+	{
+		"id": "5b2ee0000000012b",
+		"type": "mcu_test",
+		"name": "TLS: ALPN from tls-config",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"op\": \"info\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000012c"
+			],
+			[
+				"5b2ee00000000131"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2800
+	},
+	{
+		"id": "5b2ee0000000012c",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000012d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2800
+	},
+	{
+		"id": "5b2ee0000000012d",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000018",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2800
+	},
+	{
+		"id": "5b2ee0000000012e",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee00000000018",
+		"wires": [
+			[
+				"5b2ee0000000012f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2800
+	},
+	{
+		"id": "5b2ee0000000012f",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000012b\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000012b\";\nmsg.payload = JSON.parse(msg.payload).alpn;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000130"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2800
+	},
+	{
+		"id": "5b2ee00000000130",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "nrmcu-test",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2800
+	},
+	{
+		"id": "5b2ee00000000131",
+		"type": "mcu_test",
+		"name": "listener: receive text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "hi",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000132"
+			],
+			[
+				"5b2ee00000000137"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2860
+	},
+	{
+		"id": "5b2ee00000000132",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000133"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2860
+	},
+	{
+		"id": "5b2ee00000000133",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2860
+	},
+	{
+		"id": "5b2ee00000000134",
+		"type": "websocket in",
+		"name": "listener",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [
+			[
+				"5b2ee00000000135"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2860
+	},
+	{
+		"id": "5b2ee00000000135",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000131\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000131\";\nmsg.payload = [msg.payload, msg._session.type, typeof msg._session.id];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000136"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2860
+	},
+	{
+		"id": "5b2ee00000000136",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"hi\",\"websocket\",\"string\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2860
+	},
+	{
+		"id": "5b2ee00000000137",
+		"type": "mcu_test",
+		"name": "listener: receive binary as buffer",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "[1,2,255]",
+				"vt": "bin"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000138"
+			],
+			[
+				"5b2ee0000000013d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2920
+	},
+	{
+		"id": "5b2ee00000000138",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000139"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2920
+	},
+	{
+		"id": "5b2ee00000000139",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2920
+	},
+	{
+		"id": "5b2ee0000000013a",
+		"type": "websocket in",
+		"name": "listener",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [
+			[
+				"5b2ee0000000013b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2920
+	},
+	{
+		"id": "5b2ee0000000013b",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000137\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000137\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000013c"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2920
+	},
+	{
+		"id": "5b2ee0000000013c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,2,255]",
+		"expectedType": "bin",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2920
+	},
+	{
+		"id": "5b2ee0000000013d",
+		"type": "mcu_test",
+		"name": "listener: entire message, receive object",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"topic\":\"t\",\"payload\":5}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000013e"
+			],
+			[
+				"5b2ee00000000143"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 2980
+	},
+	{
+		"id": "5b2ee0000000013e",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000013f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2980
+	},
+	{
+		"id": "5b2ee0000000013f",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001d",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2980
+	},
+	{
+		"id": "5b2ee00000000140",
+		"type": "websocket in",
+		"name": "listener",
+		"server": "5b2ee0000000001a",
+		"client": "",
+		"wires": [
+			[
+				"5b2ee00000000141"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 2980
+	},
+	{
+		"id": "5b2ee00000000141",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000013d\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000013d\";\nmsg.payload = [msg.topic, msg.payload, msg._session.type];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000142"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 2980
+	},
+	{
+		"id": "5b2ee00000000142",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"t\",5,\"websocket\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 2980
+	},
+	{
+		"id": "5b2ee00000000143",
+		"type": "mcu_test",
+		"name": "listener: entire message, receive text that is not JSON",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "x",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000144"
+			],
+			[
+				"5b2ee00000000149"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 3040
+	},
+	{
+		"id": "5b2ee00000000144",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000145"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3040
+	},
+	{
+		"id": "5b2ee00000000145",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001d",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3040
+	},
+	{
+		"id": "5b2ee00000000146",
+		"type": "websocket in",
+		"name": "listener",
+		"server": "5b2ee0000000001a",
+		"client": "",
+		"wires": [
+			[
+				"5b2ee00000000147"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3040
+	},
+	{
+		"id": "5b2ee00000000147",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000143\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000143\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000148"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3040
+	},
+	{
+		"id": "5b2ee00000000148",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "x",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3040
+	},
+	{
+		"id": "5b2ee00000000149",
+		"type": "mcu_test",
+		"name": "listener: reply to the session",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "ping",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000014a"
+			],
+			[
+				"5b2ee00000000153"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 3100
+	},
+	{
+		"id": "5b2ee0000000014a",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000014b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3100
+	},
+	{
+		"id": "5b2ee0000000014b",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3100
+	},
+	{
+		"id": "5b2ee0000000014c",
+		"type": "websocket in",
+		"name": "listener",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [
+			[
+				"5b2ee0000000014d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3100
+	},
+	{
+		"id": "5b2ee0000000014d",
+		"type": "function",
+		"name": "during test (listener)",
+		"func": "if (\"5b2ee00000000149\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000149\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000014e"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3100
+	},
+	{
+		"id": "5b2ee0000000014e",
+		"type": "function",
+		"name": "respond",
+		"func": "msg.payload = \"reply:\" + msg.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000014f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3100
+	},
+	{
+		"id": "5b2ee0000000014f",
+		"type": "websocket out",
+		"name": "",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 1050,
+		"y": 3100
+	},
+	{
+		"id": "5b2ee00000000150",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [
+			[
+				"5b2ee00000000151"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3160
+	},
+	{
+		"id": "5b2ee00000000151",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000149\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000149\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000152"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3160
+	},
+	{
+		"id": "5b2ee00000000152",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "reply:ping",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3160
+	},
+	{
+		"id": "5b2ee00000000153",
+		"type": "mcu_test",
+		"name": "listener: reply only to the session",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "ping",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000154"
+			],
+			[
+				"5b2ee0000000015d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 3220
+	},
+	{
+		"id": "5b2ee00000000154",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000155"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3220
+	},
+	{
+		"id": "5b2ee00000000155",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3220
+	},
+	{
+		"id": "5b2ee00000000156",
+		"type": "websocket in",
+		"name": "listener",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [
+			[
+				"5b2ee00000000157"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3220
+	},
+	{
+		"id": "5b2ee00000000157",
+		"type": "function",
+		"name": "during test (listener)",
+		"func": "if (\"5b2ee00000000153\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000153\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000158"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3220
+	},
+	{
+		"id": "5b2ee00000000158",
+		"type": "function",
+		"name": "respond",
+		"func": "msg.payload = \"reply:\" + msg.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000159"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3220
+	},
+	{
+		"id": "5b2ee00000000159",
+		"type": "websocket out",
+		"name": "",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 1050,
+		"y": 3220
+	},
+	{
+		"id": "5b2ee0000000015a",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001c",
+		"wires": [
+			[
+				"5b2ee0000000015b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3280
+	},
+	{
+		"id": "5b2ee0000000015b",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000153\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000153\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000015c"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3280
+	},
+	{
+		"id": "5b2ee0000000015c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3280
+	},
+	{
+		"id": "5b2ee0000000015d",
+		"type": "mcu_test",
+		"name": "listener: without msg._session, send to every client",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "all",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000015e"
+			],
+			[
+				"5b2ee00000000169"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 3340
+	},
+	{
+		"id": "5b2ee0000000015e",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000015f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3340
+	},
+	{
+		"id": "5b2ee0000000015f",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3340
+	},
+	{
+		"id": "5b2ee00000000160",
+		"type": "websocket in",
+		"name": "listener",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [
+			[
+				"5b2ee00000000161"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3340
+	},
+	{
+		"id": "5b2ee00000000161",
+		"type": "function",
+		"name": "during test (listener)",
+		"func": "if (\"5b2ee0000000015d\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000015d\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000162"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3340
+	},
+	{
+		"id": "5b2ee00000000162",
+		"type": "function",
+		"name": "respond",
+		"func": "msg.payload = \"broadcast:\" + msg.payload;\ndelete msg._session;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000163"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3340
+	},
+	{
+		"id": "5b2ee00000000163",
+		"type": "websocket out",
+		"name": "",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 1050,
+		"y": 3340
+	},
+	{
+		"id": "5b2ee00000000164",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"broadcast:all\",\"broadcast:all\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3340
+	},
+	{
+		"id": "5b2ee00000000165",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [
+			[
+				"5b2ee00000000166"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3400
+	},
+	{
+		"id": "5b2ee00000000166",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000015d\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000015d\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000164"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3400
+	},
+	{
+		"id": "5b2ee00000000167",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001c",
+		"wires": [
+			[
+				"5b2ee00000000168"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3460
+	},
+	{
+		"id": "5b2ee00000000168",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000015d\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000015d\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000164"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3460
+	},
+	{
+		"id": "5b2ee00000000169",
+		"type": "mcu_test",
+		"name": "listener: send buffer as binary",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "bin",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000016a"
+			],
+			[
+				"5b2ee00000000173"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 3520
+	},
+	{
+		"id": "5b2ee0000000016a",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000016b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3520
+	},
+	{
+		"id": "5b2ee0000000016b",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3520
+	},
+	{
+		"id": "5b2ee0000000016c",
+		"type": "websocket in",
+		"name": "listener",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [
+			[
+				"5b2ee0000000016d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3520
+	},
+	{
+		"id": "5b2ee0000000016d",
+		"type": "function",
+		"name": "during test (listener)",
+		"func": "if (\"5b2ee00000000169\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000169\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000016e"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3520
+	},
+	{
+		"id": "5b2ee0000000016e",
+		"type": "change",
+		"name": "payload = buffer",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "[1,2,255]",
+				"tot": "bin"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"5b2ee0000000016f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3520
+	},
+	{
+		"id": "5b2ee0000000016f",
+		"type": "websocket out",
+		"name": "",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 1050,
+		"y": 3520
+	},
+	{
+		"id": "5b2ee00000000170",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [
+			[
+				"5b2ee00000000171"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3580
+	},
+	{
+		"id": "5b2ee00000000171",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000169\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000169\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000172"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3580
+	},
+	{
+		"id": "5b2ee00000000172",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,2,255]",
+		"expectedType": "bin",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3580
+	},
+	{
+		"id": "5b2ee00000000173",
+		"type": "mcu_test",
+		"name": "listener: empty string is not sent",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "empty",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000174"
+			],
+			[
+				"5b2ee0000000017d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 3640
+	},
+	{
+		"id": "5b2ee00000000174",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000175"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3640
+	},
+	{
+		"id": "5b2ee00000000175",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3640
+	},
+	{
+		"id": "5b2ee00000000176",
+		"type": "websocket in",
+		"name": "listener",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [
+			[
+				"5b2ee00000000177"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3640
+	},
+	{
+		"id": "5b2ee00000000177",
+		"type": "function",
+		"name": "during test (listener)",
+		"func": "if (\"5b2ee00000000173\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000173\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000178"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3640
+	},
+	{
+		"id": "5b2ee00000000178",
+		"type": "function",
+		"name": "respond",
+		"func": "msg.payload = \"\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000179"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3640
+	},
+	{
+		"id": "5b2ee00000000179",
+		"type": "websocket out",
+		"name": "",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 1050,
+		"y": 3640
+	},
+	{
+		"id": "5b2ee0000000017a",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [
+			[
+				"5b2ee0000000017b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3700
+	},
+	{
+		"id": "5b2ee0000000017b",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000173\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000173\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000017c"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3700
+	},
+	{
+		"id": "5b2ee0000000017c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3700
+	},
+	{
+		"id": "5b2ee0000000017d",
+		"type": "mcu_test",
+		"name": "listener: unknown session, nothing sent",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "unknown",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee0000000017e"
+			],
+			[
+				"5b2ee00000000187"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 3760
+	},
+	{
+		"id": "5b2ee0000000017e",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000017f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3760
+	},
+	{
+		"id": "5b2ee0000000017f",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3760
+	},
+	{
+		"id": "5b2ee00000000180",
+		"type": "websocket in",
+		"name": "listener",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [
+			[
+				"5b2ee00000000181"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3760
+	},
+	{
+		"id": "5b2ee00000000181",
+		"type": "function",
+		"name": "during test (listener)",
+		"func": "if (\"5b2ee0000000017d\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000017d\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000182"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3760
+	},
+	{
+		"id": "5b2ee00000000182",
+		"type": "function",
+		"name": "respond",
+		"func": "msg._session = {type: \"websocket\", id: \"unknown\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000183"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3760
+	},
+	{
+		"id": "5b2ee00000000183",
+		"type": "websocket out",
+		"name": "",
+		"server": "5b2ee00000000019",
+		"client": "",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 1050,
+		"y": 3760
+	},
+	{
+		"id": "5b2ee00000000184",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001b",
+		"wires": [
+			[
+				"5b2ee00000000185"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3820
+	},
+	{
+		"id": "5b2ee00000000185",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee0000000017d\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee0000000017d\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000186"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3820
+	},
+	{
+		"id": "5b2ee00000000186",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3820
+	},
+	{
+		"id": "5b2ee00000000187",
+		"type": "mcu_test",
+		"name": "listener: entire message, send as JSON",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "x",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"5b2ee00000000188"
+			],
+			[
+				"5b2ee00000000193"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 170,
+		"y": 3880
+	},
+	{
+		"id": "5b2ee00000000188",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000189"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3880
+	},
+	{
+		"id": "5b2ee00000000189",
+		"type": "websocket out",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001d",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3880
+	},
+	{
+		"id": "5b2ee0000000018a",
+		"type": "websocket in",
+		"name": "listener",
+		"server": "5b2ee0000000001a",
+		"client": "",
+		"wires": [
+			[
+				"5b2ee0000000018b"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3880
+	},
+	{
+		"id": "5b2ee0000000018b",
+		"type": "function",
+		"name": "during test (listener)",
+		"func": "if (\"5b2ee00000000187\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000187\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000018c"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3880
+	},
+	{
+		"id": "5b2ee0000000018c",
+		"type": "function",
+		"name": "respond",
+		"func": "msg.topic = \"whole\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee0000000018d"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3880
+	},
+	{
+		"id": "5b2ee0000000018d",
+		"type": "websocket out",
+		"name": "",
+		"server": "5b2ee0000000001a",
+		"client": "",
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 1050,
+		"y": 3880
+	},
+	{
+		"id": "5b2ee0000000018e",
+		"type": "websocket in",
+		"name": "",
+		"server": "",
+		"client": "5b2ee0000000001d",
+		"wires": [
+			[
+				"5b2ee0000000018f"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 3940
+	},
+	{
+		"id": "5b2ee0000000018f",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"5b2ee00000000187\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"5b2ee00000000187\";\nmsg.payload = (m => [m.topic, m.payload, \"_session\" in m])(JSON.parse(msg.payload));\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"5b2ee00000000190"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 610,
+		"y": 3940
+	},
+	{
+		"id": "5b2ee00000000190",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"whole\",\"x\",false]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 3940
+	},
+	{
+		"id": "5b2ee00000000191",
+		"type": "catch",
+		"name": "uncaught",
+		"scope": null,
+		"uncaught": true,
+		"wires": [
+			[
+				"5b2ee00000000192"
+			]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 830,
+		"y": 4000
+	},
+	{
+		"id": "5b2ee00000000192",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 1050,
+		"y": 4000
+	},
+	{
+		"id": "5b2ee00000000193",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "5b2ee0aa5c0f1e00",
+		"x": 390,
+		"y": 4000
+	}
+]

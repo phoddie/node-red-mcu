@@ -1,0 +1,19 @@
+{
+	"credentials": {
+		"7765610100000005": {
+			"apikey": "YOUR_OPENWEATHERMAP_API_KEY"
+		},
+		"7765610100000008": {
+			"apikey": "YOUR_OPENWEATHERMAP_API_KEY"
+		},
+		"7765610100000009": {
+			"apikey": "YOUR_OPENWEATHERMAP_API_KEY"
+		},
+		"776561010000000a": {
+			"apikey": "YOUR_OPENWEATHERMAP_API_KEY"
+		},
+		"776561010000000b": {
+			"apikey": "nrmcu-rejected-key"
+		}
+	}
+}

@@ -1,0 +1,3357 @@
+[
+	{
+		"id": "68746d6c00000000",
+		"type": "tab",
+		"label": "HTML tests",
+		"disabled": false,
+		"info": "Tests of the HTML node: return values, CSS selectors, document parsing, separate messages, and properties. Expected values are what Node-RED 5 (cheerio 1.0.0-rc.10) produces."
+	},
+	{
+		"id": "68746d6c01000001",
+		"type": "mcu_test",
+		"name": "html: inner HTML of each match",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000002"
+			],
+			[
+				"68746d6c01000004"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "68746d6c01000002",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li",
+		"ret": "html",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000003"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 100
+	},
+	{
+		"id": "68746d6c01000003",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"one\", \"<b>two</b> 2\", \"three\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 100
+	},
+	{
+		"id": "68746d6c01000004",
+		"type": "mcu_test",
+		"name": "text: text of each match",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000005"
+			],
+			[
+				"68746d6c01000007"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "68746d6c01000005",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000006"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "68746d6c01000006",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"one\", \"two 2\", \"three\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "68746d6c01000007",
+		"type": "mcu_test",
+		"name": "attr: attributes of each match",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000008"
+			],
+			[
+				"68746d6c0100000a"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "68746d6c01000008",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li",
+		"ret": "attr",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000009"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "68746d6c01000009",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[{\"class\": \"a\"}, {}, {\"class\": \"a\", \"data-n\": \"3\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 220
+	},
+	{
+		"id": "68746d6c0100000a",
+		"type": "mcu_test",
+		"name": "compl: inner HTML and attributes",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100000b"
+			],
+			[
+				"68746d6c0100000d"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "68746d6c0100000b",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li.a",
+		"ret": "compl",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100000c"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "68746d6c0100000c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[{\"_\": \"one\", \"class\": \"a\"}, {\"_\": \"three\", \"class\": \"a\", \"data-n\": \"3\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 280
+	},
+	{
+		"id": "68746d6c0100000d",
+		"type": "mcu_test",
+		"name": "compl: inner HTML property name",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100000e"
+			],
+			[
+				"68746d6c01000010"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "68746d6c0100000e",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li.a",
+		"ret": "compl",
+		"as": "single",
+		"chr": "inner",
+		"wires": [
+			[
+				"68746d6c0100000f"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "68746d6c0100000f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[{\"inner\": \"one\", \"class\": \"a\"}, {\"inner\": \"three\", \"class\": \"a\", \"data-n\": \"3\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 340
+	},
+	{
+		"id": "68746d6c01000010",
+		"type": "mcu_test",
+		"name": "no match: empty array",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000011"
+			],
+			[
+				"68746d6c01000013"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "68746d6c01000011",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "table",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000012"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 400
+	},
+	{
+		"id": "68746d6c01000012",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 400
+	},
+	{
+		"id": "68746d6c01000013",
+		"type": "mcu_test",
+		"name": "selector: id and child",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000014"
+			],
+			[
+				"68746d6c01000016"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "68746d6c01000014",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "#l > li",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000015"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "68746d6c01000015",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"one\", \"two 2\", \"three\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 460
+	},
+	{
+		"id": "68746d6c01000016",
+		"type": "mcu_test",
+		"name": "selector: attribute value",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000017"
+			],
+			[
+				"68746d6c01000019"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "68746d6c01000017",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li[data-n=3]",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000018"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 520
+	},
+	{
+		"id": "68746d6c01000018",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"three\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 520
+	},
+	{
+		"id": "68746d6c01000019",
+		"type": "mcu_test",
+		"name": "selector: :nth-child",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100001a"
+			],
+			[
+				"68746d6c0100001c"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "68746d6c0100001a",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li:nth-child(2)",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100001b"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 580
+	},
+	{
+		"id": "68746d6c0100001b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"two 2\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 580
+	},
+	{
+		"id": "68746d6c0100001c",
+		"type": "mcu_test",
+		"name": "selector: :first-child and descendant",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<!DOCTYPE html>\\n<html><head><title>Test page</title><meta charset=\\\"utf-8\\\"><script>var a = \\\"<p>not a tag</p>\\\";</script></head>\\n<body><div class=\\\"c\\\"><p>first</p><p>second <a href=\\\"/x?a=1&amp;b=2\\\" title=\\\"x &amp; y\\\">link</a></p></div>\\n<div><p>third</p><!-- comment --></div></body></html>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100001d"
+			],
+			[
+				"68746d6c0100001f"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "68746d6c0100001d",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "div.c p:first-child",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100001e"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 640
+	},
+	{
+		"id": "68746d6c0100001e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"first\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 640
+	},
+	{
+		"id": "68746d6c0100001f",
+		"type": "mcu_test",
+		"name": "selector: group",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<!DOCTYPE html>\\n<html><head><title>Test page</title><meta charset=\\\"utf-8\\\"><script>var a = \\\"<p>not a tag</p>\\\";</script></head>\\n<body><div class=\\\"c\\\"><p>first</p><p>second <a href=\\\"/x?a=1&amp;b=2\\\" title=\\\"x &amp; y\\\">link</a></p></div>\\n<div><p>third</p><!-- comment --></div></body></html>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000020"
+			],
+			[
+				"68746d6c01000022"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "68746d6c01000020",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "title, a",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000021"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 700
+	},
+	{
+		"id": "68746d6c01000021",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"Test page\", \"link\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 700
+	},
+	{
+		"id": "68746d6c01000022",
+		"type": "mcu_test",
+		"name": "selector: :not",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000023"
+			],
+			[
+				"68746d6c01000025"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 760
+	},
+	{
+		"id": "68746d6c01000023",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li:not(.a)",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000024"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 760
+	},
+	{
+		"id": "68746d6c01000024",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"two 2\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 760
+	},
+	{
+		"id": "68746d6c01000025",
+		"type": "mcu_test",
+		"name": "selector: :contains",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<!DOCTYPE html>\\n<html><head><title>Test page</title><meta charset=\\\"utf-8\\\"><script>var a = \\\"<p>not a tag</p>\\\";</script></head>\\n<body><div class=\\\"c\\\"><p>first</p><p>second <a href=\\\"/x?a=1&amp;b=2\\\" title=\\\"x &amp; y\\\">link</a></p></div>\\n<div><p>third</p><!-- comment --></div></body></html>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000026"
+			],
+			[
+				"68746d6c01000028"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "68746d6c01000026",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "p:contains(second)",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000027"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 820
+	},
+	{
+		"id": "68746d6c01000027",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"second link\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 820
+	},
+	{
+		"id": "68746d6c01000028",
+		"type": "mcu_test",
+		"name": "selector: universal",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<html><head></head><body><p>x</p></body></html>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000029"
+			],
+			[
+				"68746d6c0100002b"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 880
+	},
+	{
+		"id": "68746d6c01000029",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "*",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100002a"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 880
+	},
+	{
+		"id": "68746d6c0100002a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"x\", \"\", \"x\", \"x\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 880
+	},
+	{
+		"id": "68746d6c0100002b",
+		"type": "mcu_test",
+		"name": "selector: :not(*) matches nothing",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100002c"
+			],
+			[
+				"68746d6c0100002e"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "68746d6c0100002c",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": ":not(*)",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100002d"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 940
+	},
+	{
+		"id": "68746d6c0100002d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 940
+	},
+	{
+		"id": "68746d6c0100002e",
+		"type": "mcu_test",
+		"name": "selector: msg.select when the node has no tag",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			},
+			{
+				"p": "select",
+				"v": "\"li.a\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100002f"
+			],
+			[
+				"68746d6c01000031"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "68746d6c0100002f",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "",
+		"ret": "html",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000030"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1000
+	},
+	{
+		"id": "68746d6c01000030",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"one\", \"three\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1000
+	},
+	{
+		"id": "68746d6c01000031",
+		"type": "mcu_test",
+		"name": "selector: the node's tag wins over msg.select",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			},
+			{
+				"p": "select",
+				"v": "\"li.a\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000032"
+			],
+			[
+				"68746d6c01000034"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "68746d6c01000032",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "b",
+		"ret": "html",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000033"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1060
+	},
+	{
+		"id": "68746d6c01000033",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"two\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1060
+	},
+	{
+		"id": "68746d6c01000034",
+		"type": "mcu_test",
+		"name": "document: title",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<!DOCTYPE html>\\n<html><head><title>Test page</title><meta charset=\\\"utf-8\\\"><script>var a = \\\"<p>not a tag</p>\\\";</script></head>\\n<body><div class=\\\"c\\\"><p>first</p><p>second <a href=\\\"/x?a=1&amp;b=2\\\" title=\\\"x &amp; y\\\">link</a></p></div>\\n<div><p>third</p><!-- comment --></div></body></html>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000035"
+			],
+			[
+				"68746d6c01000037"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1120
+	},
+	{
+		"id": "68746d6c01000035",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "title",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000036"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1120
+	},
+	{
+		"id": "68746d6c01000036",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"Test page\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1120
+	},
+	{
+		"id": "68746d6c01000037",
+		"type": "mcu_test",
+		"name": "document: script content is not parsed as tags",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<!DOCTYPE html>\\n<html><head><title>Test page</title><meta charset=\\\"utf-8\\\"><script>var a = \\\"<p>not a tag</p>\\\";</script></head>\\n<body><div class=\\\"c\\\"><p>first</p><p>second <a href=\\\"/x?a=1&amp;b=2\\\" title=\\\"x &amp; y\\\">link</a></p></div>\\n<div><p>third</p><!-- comment --></div></body></html>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000038"
+			],
+			[
+				"68746d6c0100003a"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "68746d6c01000038",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "script",
+		"ret": "html",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000039"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1180
+	},
+	{
+		"id": "68746d6c01000039",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"var a = &quot;<p>not a tag</p>&quot;;\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1180
+	},
+	{
+		"id": "68746d6c0100003a",
+		"type": "mcu_test",
+		"name": "document: script text has no p",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<!DOCTYPE html>\\n<html><head><title>Test page</title><meta charset=\\\"utf-8\\\"><script>var a = \\\"<p>not a tag</p>\\\";</script></head>\\n<body><div class=\\\"c\\\"><p>first</p><p>second <a href=\\\"/x?a=1&amp;b=2\\\" title=\\\"x &amp; y\\\">link</a></p></div>\\n<div><p>third</p><!-- comment --></div></body></html>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100003b"
+			],
+			[
+				"68746d6c0100003d"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1240
+	},
+	{
+		"id": "68746d6c0100003b",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "p",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100003c"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1240
+	},
+	{
+		"id": "68746d6c0100003c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"first\", \"second link\", \"third\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1240
+	},
+	{
+		"id": "68746d6c0100003d",
+		"type": "mcu_test",
+		"name": "document: attribute entities are decoded",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<!DOCTYPE html>\\n<html><head><title>Test page</title><meta charset=\\\"utf-8\\\"><script>var a = \\\"<p>not a tag</p>\\\";</script></head>\\n<body><div class=\\\"c\\\"><p>first</p><p>second <a href=\\\"/x?a=1&amp;b=2\\\" title=\\\"x &amp; y\\\">link</a></p></div>\\n<div><p>third</p><!-- comment --></div></body></html>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100003e"
+			],
+			[
+				"68746d6c01000040"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "68746d6c0100003e",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "a",
+		"ret": "attr",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100003f"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1300
+	},
+	{
+		"id": "68746d6c0100003f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[{\"href\": \"/x?a=1&b=2\", \"title\": \"x & y\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1300
+	},
+	{
+		"id": "68746d6c01000040",
+		"type": "mcu_test",
+		"name": "document: inner HTML is serialized as XML",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<div>a<br>b<img src=x></div>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000041"
+			],
+			[
+				"68746d6c01000043"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1360
+	},
+	{
+		"id": "68746d6c01000041",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "div",
+		"ret": "html",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000042"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1360
+	},
+	{
+		"id": "68746d6c01000042",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a<br/>b<img src=\\\"x\\\"/>\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1360
+	},
+	{
+		"id": "68746d6c01000043",
+		"type": "mcu_test",
+		"name": "document: text entities are decoded",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<p>a &amp; b &lt;c&gt; &#65;&#x42;</p>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000044"
+			],
+			[
+				"68746d6c01000046"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "68746d6c01000044",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "p",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000045"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "68746d6c01000045",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a & b <c> AB\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1420
+	},
+	{
+		"id": "68746d6c01000046",
+		"type": "mcu_test",
+		"name": "document: non-ASCII text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<p>h\\u00e9llo \\u2014 \\ud83d\\ude00</p>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000047"
+			],
+			[
+				"68746d6c01000049"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1480
+	},
+	{
+		"id": "68746d6c01000047",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "p",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000048"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1480
+	},
+	{
+		"id": "68746d6c01000048",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"h\\u00e9llo \\u2014 \\ud83d\\ude00\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1480
+	},
+	{
+		"id": "68746d6c01000049",
+		"type": "mcu_test",
+		"name": "document: character references outside the BMP",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<p>&Afr; &#x1D504;</p>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100004a"
+			],
+			[
+				"68746d6c0100004c"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1540
+	},
+	{
+		"id": "68746d6c0100004a",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "p",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100004b"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1540
+	},
+	{
+		"id": "68746d6c0100004b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"\\ud835\\udd04 \\ud835\\udd04\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1540
+	},
+	{
+		"id": "68746d6c0100004c",
+		"type": "mcu_test",
+		"name": "document: attributes named __proto__ and constructor",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<div><p __proto__='x' constructor='y'>z</p></div>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100004d"
+			],
+			[
+				"68746d6c0100004f"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1600
+	},
+	{
+		"id": "68746d6c0100004d",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "div",
+		"ret": "html",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100004e"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1600
+	},
+	{
+		"id": "68746d6c0100004e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"<p __proto__=\\\"x\\\" constructor=\\\"y\\\">z</p>\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1600
+	},
+	{
+		"id": "68746d6c0100004f",
+		"type": "mcu_test",
+		"name": "document: attribute named __proto__ is not returned by attr",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<p __proto__='x' a='1'>z</p>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000050"
+			],
+			[
+				"68746d6c01000052"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1660
+	},
+	{
+		"id": "68746d6c01000050",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "p",
+		"ret": "attr",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000051"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1660
+	},
+	{
+		"id": "68746d6c01000051",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[{\"a\": \"1\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1660
+	},
+	{
+		"id": "68746d6c01000052",
+		"type": "mcu_test",
+		"name": "document: CR LF and CR become LF",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<p title='a\\r\\nb'>c\\r\\nd\\re</p>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000053"
+			],
+			[
+				"68746d6c01000055"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1720
+	},
+	{
+		"id": "68746d6c01000053",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "p",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000054"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1720
+	},
+	{
+		"id": "68746d6c01000054",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"c\\nd\\ne\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1720
+	},
+	{
+		"id": "68746d6c01000055",
+		"type": "mcu_test",
+		"name": "document: CR LF and CR become LF in attributes",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<p title='a\\r\\nb\\rc'>x</p>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000056"
+			],
+			[
+				"68746d6c01000058"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1780
+	},
+	{
+		"id": "68746d6c01000056",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "p",
+		"ret": "attr",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000057"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1780
+	},
+	{
+		"id": "68746d6c01000057",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[{\"title\": \"a\\nb\\nc\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1780
+	},
+	{
+		"id": "68746d6c01000058",
+		"type": "mcu_test",
+		"name": "document: implied end tags",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul><li>a<li>b</ul><p>c<p>d\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000059"
+			],
+			[
+				"68746d6c0100005b"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1840
+	},
+	{
+		"id": "68746d6c01000059",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li, p",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100005a"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1840
+	},
+	{
+		"id": "68746d6c0100005a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\", \"b\", \"c\", \"d\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1840
+	},
+	{
+		"id": "68746d6c0100005b",
+		"type": "mcu_test",
+		"name": "document: fragment without html or body",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<span>x</span><span>y</span>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100005c"
+			],
+			[
+				"68746d6c0100005e"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1900
+	},
+	{
+		"id": "68746d6c0100005c",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "span",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100005d"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1900
+	},
+	{
+		"id": "68746d6c0100005d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"x\", \"y\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1900
+	},
+	{
+		"id": "68746d6c0100005e",
+		"type": "mcu_test",
+		"name": "document: nested matches",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<div><div>in</div>out</div>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100005f"
+			],
+			[
+				"68746d6c01000061"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 1960
+	},
+	{
+		"id": "68746d6c0100005f",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "div",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000060"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 1960
+	},
+	{
+		"id": "68746d6c01000060",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"inout\", \"in\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 1960
+	},
+	{
+		"id": "68746d6c01000061",
+		"type": "mcu_test",
+		"name": "differs: text() of script and style",
+		"expect": "output",
+		"expectMCU": "nothing",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<div>a<script>x()</script><style>p{}</style>b</div>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000062"
+			],
+			[
+				"68746d6c01000065"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2020
+	},
+	{
+		"id": "68746d6c01000062",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "div",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000063"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2020
+	},
+	{
+		"id": "68746d6c01000063",
+		"type": "function",
+		"name": "pick",
+		"func": "// cheerio 1.2.0 text() includes the contents of script and style elements; rc.10 leaves them out\nconst result = JSON.stringify(msg.payload);\nif (result === \"[\\\"ab\\\"]\")\n\treturn msg;\t\t// Node-RED 5\nif (result === \"[\\\"ax()p{}b\\\"]\")\n\treturn null;\t\t// Node-RED MCU Edition\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"68746d6c01000064"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2020
+	},
+	{
+		"id": "68746d6c01000064",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"ab\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 830,
+		"y": 2020
+	},
+	{
+		"id": "68746d6c01000065",
+		"type": "mcu_test",
+		"name": "differs: hex case of character references",
+		"expect": "output",
+		"expectMCU": "nothing",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<div><p>h\\u00e9llo \\u2014 &nbsp;</p></div>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000066"
+			],
+			[
+				"68746d6c01000069"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2080
+	},
+	{
+		"id": "68746d6c01000066",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "div",
+		"ret": "html",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000067"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2080
+	},
+	{
+		"id": "68746d6c01000067",
+		"type": "function",
+		"name": "pick",
+		"func": "// cheerio 1.2.0 serializes character references with lowercase hex digits\nconst result = JSON.stringify(msg.payload);\nif (result === \"[\\\"<p>h&#xE9;llo &#x2014; &#xA0;</p>\\\"]\")\n\treturn msg;\t\t// Node-RED 5\nif (result === \"[\\\"<p>h&#xe9;llo &#x2014; &#xa0;</p>\\\"]\")\n\treturn null;\t\t// Node-RED MCU Edition\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"68746d6c01000068"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2080
+	},
+	{
+		"id": "68746d6c01000068",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"<p>h&#xE9;llo &#x2014; &#xA0;</p>\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 830,
+		"y": 2080
+	},
+	{
+		"id": "68746d6c01000069",
+		"type": "mcu_test",
+		"name": "differs: newline after pre is kept",
+		"expect": "output",
+		"expectMCU": "nothing",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<pre>\\nx</pre>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100006a"
+			],
+			[
+				"68746d6c0100006d"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2140
+	},
+	{
+		"id": "68746d6c0100006a",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "pre",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100006b"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2140
+	},
+	{
+		"id": "68746d6c0100006b",
+		"type": "function",
+		"name": "pick",
+		"func": "// parse5 drops a newline right after <pre> and <textarea>, as HTML tree construction requires; htmlparser2 does not\nconst result = JSON.stringify(msg.payload);\nif (result === \"[\\\"x\\\"]\")\n\treturn msg;\t\t// Node-RED 5\nif (result === \"[\\\"\\\\nx\\\"]\")\n\treturn null;\t\t// Node-RED MCU Edition\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"68746d6c0100006c"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2140
+	},
+	{
+		"id": "68746d6c0100006c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"x\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 830,
+		"y": 2140
+	},
+	{
+		"id": "68746d6c0100006d",
+		"type": "mcu_test",
+		"name": "differs: no implied tbody",
+		"expect": "output",
+		"expectMCU": "nothing",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<table><tr><td>a</td></tr></table>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100006e"
+			],
+			[
+				"68746d6c01000071"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2200
+	},
+	{
+		"id": "68746d6c0100006e",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "tbody",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100006f"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2200
+	},
+	{
+		"id": "68746d6c0100006f",
+		"type": "function",
+		"name": "pick",
+		"func": "// parse5 builds the HTML tree with error recovery, which inserts tbody; htmlparser2 does not\nconst result = JSON.stringify(msg.payload);\nif (result === \"[\\\"a\\\"]\")\n\treturn msg;\t\t// Node-RED 5\nif (result === \"[]\")\n\treturn null;\t\t// Node-RED MCU Edition\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"68746d6c01000070"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2200
+	},
+	{
+		"id": "68746d6c01000070",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 830,
+		"y": 2200
+	},
+	{
+		"id": "68746d6c01000071",
+		"type": "mcu_test",
+		"name": "differs: SVG attribute names are lowercase",
+		"expect": "output",
+		"expectMCU": "nothing",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<svg viewBox='0 0 1 1'></svg>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000072"
+			],
+			[
+				"68746d6c01000075"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2260
+	},
+	{
+		"id": "68746d6c01000072",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "svg",
+		"ret": "attr",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000073"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2260
+	},
+	{
+		"id": "68746d6c01000073",
+		"type": "function",
+		"name": "pick",
+		"func": "// parse5 restores the case of SVG attribute names; htmlparser2 lowercases all attribute names in HTML\nconst result = JSON.stringify(msg.payload);\nif (result === \"[{\\\"viewBox\\\":\\\"0 0 1 1\\\"}]\")\n\treturn msg;\t\t// Node-RED 5\nif (result === \"[{\\\"viewbox\\\":\\\"0 0 1 1\\\"}]\")\n\treturn null;\t\t// Node-RED MCU Edition\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"68746d6c01000074"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2260
+	},
+	{
+		"id": "68746d6c01000074",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[{\"viewBox\": \"0 0 1 1\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 830,
+		"y": 2260
+	},
+	{
+		"id": "68746d6c01000075",
+		"type": "mcu_test",
+		"name": "differs: attr of an attribute named constructor",
+		"expect": "output",
+		"expectMCU": "error",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<p constructor='y'>z</p>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000076"
+			],
+			[
+				"68746d6c01000078"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2320
+	},
+	{
+		"id": "68746d6c01000076",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "p",
+		"ret": "attr",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000077"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2320
+	},
+	{
+		"id": "68746d6c01000077",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[{\"constructor\": \"y\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2320
+	},
+	{
+		"id": "68746d6c01000078",
+		"type": "mcu_test",
+		"name": "multi: one message per match",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000079"
+			],
+			[
+				"68746d6c0100007b"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2380
+	},
+	{
+		"id": "68746d6c01000079",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li",
+		"ret": "text",
+		"as": "multi",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100007a"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2380
+	},
+	{
+		"id": "68746d6c0100007a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"one\", \"two 2\", \"three\"]",
+		"expectedType": "json",
+		"sequence": true,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2380
+	},
+	{
+		"id": "68746d6c0100007b",
+		"type": "mcu_test",
+		"name": "multi: msg.parts",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100007c"
+			],
+			[
+				"68746d6c0100007f"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2440
+	},
+	{
+		"id": "68746d6c0100007c",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li",
+		"ret": "attr",
+		"as": "multi",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100007d"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2440
+	},
+	{
+		"id": "68746d6c0100007d",
+		"type": "function",
+		"name": "parts",
+		"func": "const p = msg.parts;\nmsg.payload = [p.index, p.count, p.type, p.ch, p.id === msg._msgid];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"68746d6c0100007e"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2440
+	},
+	{
+		"id": "68746d6c0100007e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[0, 3, \"string\", \"\", true], [1, 3, \"string\", \"\", true], [2, 3, \"string\", \"\", true]]",
+		"expectedType": "json",
+		"sequence": true,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 830,
+		"y": 2440
+	},
+	{
+		"id": "68746d6c0100007f",
+		"type": "mcu_test",
+		"name": "multi: compl",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000080"
+			],
+			[
+				"68746d6c01000082"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2500
+	},
+	{
+		"id": "68746d6c01000080",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li.a",
+		"ret": "compl",
+		"as": "multi",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000081"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2500
+	},
+	{
+		"id": "68746d6c01000081",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[{\"_\": \"one\", \"class\": \"a\"}, {\"_\": \"three\", \"class\": \"a\", \"data-n\": \"3\"}]",
+		"expectedType": "json",
+		"sequence": true,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2500
+	},
+	{
+		"id": "68746d6c01000082",
+		"type": "mcu_test",
+		"name": "multi: no match sends nothing",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000083"
+			],
+			[
+				"68746d6c01000084"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2560
+	},
+	{
+		"id": "68746d6c01000083",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "table",
+		"ret": "text",
+		"as": "multi",
+		"chr": "_",
+		"wires": [
+			[]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2560
+	},
+	{
+		"id": "68746d6c01000084",
+		"type": "mcu_test",
+		"name": "property and output property",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "page",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000085"
+			],
+			[
+				"68746d6c01000088"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2620
+	},
+	{
+		"id": "68746d6c01000085",
+		"type": "html",
+		"name": "",
+		"property": "page",
+		"outproperty": "out",
+		"tag": "li",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000086"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2620
+	},
+	{
+		"id": "68746d6c01000086",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.out, typeof msg.page];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"68746d6c01000087"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2620
+	},
+	{
+		"id": "68746d6c01000087",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[\"one\", \"two 2\", \"three\"], \"string\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 830,
+		"y": 2620
+	},
+	{
+		"id": "68746d6c01000088",
+		"type": "mcu_test",
+		"name": "output property defaults to property",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "page",
+				"v": "\"<ul id=\\\"l\\\"><li class=\\\"a\\\">one</li><li><b>two</b> 2</li><li class=\\\"a\\\" data-n=\\\"3\\\">three</li></ul>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000089"
+			],
+			[
+				"68746d6c0100008c"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2680
+	},
+	{
+		"id": "68746d6c01000089",
+		"type": "html",
+		"name": "",
+		"property": "page",
+		"outproperty": "",
+		"tag": "li",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100008a"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2680
+	},
+	{
+		"id": "68746d6c0100008a",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.page;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"68746d6c0100008b"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2680
+	},
+	{
+		"id": "68746d6c0100008b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"one\", \"two 2\", \"three\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 830,
+		"y": 2680
+	},
+	{
+		"id": "68746d6c0100008c",
+		"type": "mcu_test",
+		"name": "no payload: the message is passed on",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c0100008d"
+			],
+			[
+				"68746d6c01000090"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2740
+	},
+	{
+		"id": "68746d6c0100008d",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "li",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c0100008e"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2740
+	},
+	{
+		"id": "68746d6c0100008e",
+		"type": "function",
+		"name": "has payload",
+		"func": "msg.payload = \"payload\" in msg;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"68746d6c0100008f"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2740
+	},
+	{
+		"id": "68746d6c0100008f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "false",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 830,
+		"y": 2740
+	},
+	{
+		"id": "68746d6c01000090",
+		"type": "mcu_test",
+		"name": "larger document: 100 rows",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 10000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<html><body><table><tr id=\\\"r0\\\"><td class=\\\"n\\\">0</td><td><a href=\\\"/item/0\\\">item 0 &amp; more</a></td></tr><tr id=\\\"r1\\\"><td class=\\\"n\\\">1</td><td><a href=\\\"/item/1\\\">item 1 &amp; more</a></td></tr><tr id=\\\"r2\\\"><td class=\\\"n\\\">2</td><td><a href=\\\"/item/2\\\">item 2 &amp; more</a></td></tr><tr id=\\\"r3\\\"><td class=\\\"n\\\">3</td><td><a href=\\\"/item/3\\\">item 3 &amp; more</a></td></tr><tr id=\\\"r4\\\"><td class=\\\"n\\\">4</td><td><a href=\\\"/item/4\\\">item 4 &amp; more</a></td></tr><tr id=\\\"r5\\\"><td class=\\\"n\\\">5</td><td><a href=\\\"/item/5\\\">item 5 &amp; more</a></td></tr><tr id=\\\"r6\\\"><td class=\\\"n\\\">6</td><td><a href=\\\"/item/6\\\">item 6 &amp; more</a></td></tr><tr id=\\\"r7\\\"><td class=\\\"n\\\">7</td><td><a href=\\\"/item/7\\\">item 7 &amp; more</a></td></tr><tr id=\\\"r8\\\"><td class=\\\"n\\\">8</td><td><a href=\\\"/item/8\\\">item 8 &amp; more</a></td></tr><tr id=\\\"r9\\\"><td class=\\\"n\\\">9</td><td><a href=\\\"/item/9\\\">item 9 &amp; more</a></td></tr><tr id=\\\"r10\\\"><td class=\\\"n\\\">10</td><td><a href=\\\"/item/10\\\">item 10 &amp; more</a></td></tr><tr id=\\\"r11\\\"><td class=\\\"n\\\">11</td><td><a href=\\\"/item/11\\\">item 11 &amp; more</a></td></tr><tr id=\\\"r12\\\"><td class=\\\"n\\\">12</td><td><a href=\\\"/item/12\\\">item 12 &amp; more</a></td></tr><tr id=\\\"r13\\\"><td class=\\\"n\\\">13</td><td><a href=\\\"/item/13\\\">item 13 &amp; more</a></td></tr><tr id=\\\"r14\\\"><td class=\\\"n\\\">14</td><td><a href=\\\"/item/14\\\">item 14 &amp; more</a></td></tr><tr id=\\\"r15\\\"><td class=\\\"n\\\">15</td><td><a href=\\\"/item/15\\\">item 15 &amp; more</a></td></tr><tr id=\\\"r16\\\"><td class=\\\"n\\\">16</td><td><a href=\\\"/item/16\\\">item 16 &amp; more</a></td></tr><tr id=\\\"r17\\\"><td class=\\\"n\\\">17</td><td><a href=\\\"/item/17\\\">item 17 &amp; more</a></td></tr><tr id=\\\"r18\\\"><td class=\\\"n\\\">18</td><td><a href=\\\"/item/18\\\">item 18 &amp; more</a></td></tr><tr id=\\\"r19\\\"><td class=\\\"n\\\">19</td><td><a href=\\\"/item/19\\\">item 19 &amp; more</a></td></tr><tr id=\\\"r20\\\"><td class=\\\"n\\\">20</td><td><a href=\\\"/item/20\\\">item 20 &amp; more</a></td></tr><tr id=\\\"r21\\\"><td class=\\\"n\\\">21</td><td><a href=\\\"/item/21\\\">item 21 &amp; more</a></td></tr><tr id=\\\"r22\\\"><td class=\\\"n\\\">22</td><td><a href=\\\"/item/22\\\">item 22 &amp; more</a></td></tr><tr id=\\\"r23\\\"><td class=\\\"n\\\">23</td><td><a href=\\\"/item/23\\\">item 23 &amp; more</a></td></tr><tr id=\\\"r24\\\"><td class=\\\"n\\\">24</td><td><a href=\\\"/item/24\\\">item 24 &amp; more</a></td></tr><tr id=\\\"r25\\\"><td class=\\\"n\\\">25</td><td><a href=\\\"/item/25\\\">item 25 &amp; more</a></td></tr><tr id=\\\"r26\\\"><td class=\\\"n\\\">26</td><td><a href=\\\"/item/26\\\">item 26 &amp; more</a></td></tr><tr id=\\\"r27\\\"><td class=\\\"n\\\">27</td><td><a href=\\\"/item/27\\\">item 27 &amp; more</a></td></tr><tr id=\\\"r28\\\"><td class=\\\"n\\\">28</td><td><a href=\\\"/item/28\\\">item 28 &amp; more</a></td></tr><tr id=\\\"r29\\\"><td class=\\\"n\\\">29</td><td><a href=\\\"/item/29\\\">item 29 &amp; more</a></td></tr><tr id=\\\"r30\\\"><td class=\\\"n\\\">30</td><td><a href=\\\"/item/30\\\">item 30 &amp; more</a></td></tr><tr id=\\\"r31\\\"><td class=\\\"n\\\">31</td><td><a href=\\\"/item/31\\\">item 31 &amp; more</a></td></tr><tr id=\\\"r32\\\"><td class=\\\"n\\\">32</td><td><a href=\\\"/item/32\\\">item 32 &amp; more</a></td></tr><tr id=\\\"r33\\\"><td class=\\\"n\\\">33</td><td><a href=\\\"/item/33\\\">item 33 &amp; more</a></td></tr><tr id=\\\"r34\\\"><td class=\\\"n\\\">34</td><td><a href=\\\"/item/34\\\">item 34 &amp; more</a></td></tr><tr id=\\\"r35\\\"><td class=\\\"n\\\">35</td><td><a href=\\\"/item/35\\\">item 35 &amp; more</a></td></tr><tr id=\\\"r36\\\"><td class=\\\"n\\\">36</td><td><a href=\\\"/item/36\\\">item 36 &amp; more</a></td></tr><tr id=\\\"r37\\\"><td class=\\\"n\\\">37</td><td><a href=\\\"/item/37\\\">item 37 &amp; more</a></td></tr><tr id=\\\"r38\\\"><td class=\\\"n\\\">38</td><td><a href=\\\"/item/38\\\">item 38 &amp; more</a></td></tr><tr id=\\\"r39\\\"><td class=\\\"n\\\">39</td><td><a href=\\\"/item/39\\\">item 39 &amp; more</a></td></tr><tr id=\\\"r40\\\"><td class=\\\"n\\\">40</td><td><a href=\\\"/item/40\\\">item 40 &amp; more</a></td></tr><tr id=\\\"r41\\\"><td class=\\\"n\\\">41</td><td><a href=\\\"/item/41\\\">item 41 &amp; more</a></td></tr><tr id=\\\"r42\\\"><td class=\\\"n\\\">42</td><td><a href=\\\"/item/42\\\">item 42 &amp; more</a></td></tr><tr id=\\\"r43\\\"><td class=\\\"n\\\">43</td><td><a href=\\\"/item/43\\\">item 43 &amp; more</a></td></tr><tr id=\\\"r44\\\"><td class=\\\"n\\\">44</td><td><a href=\\\"/item/44\\\">item 44 &amp; more</a></td></tr><tr id=\\\"r45\\\"><td class=\\\"n\\\">45</td><td><a href=\\\"/item/45\\\">item 45 &amp; more</a></td></tr><tr id=\\\"r46\\\"><td class=\\\"n\\\">46</td><td><a href=\\\"/item/46\\\">item 46 &amp; more</a></td></tr><tr id=\\\"r47\\\"><td class=\\\"n\\\">47</td><td><a href=\\\"/item/47\\\">item 47 &amp; more</a></td></tr><tr id=\\\"r48\\\"><td class=\\\"n\\\">48</td><td><a href=\\\"/item/48\\\">item 48 &amp; more</a></td></tr><tr id=\\\"r49\\\"><td class=\\\"n\\\">49</td><td><a href=\\\"/item/49\\\">item 49 &amp; more</a></td></tr><tr id=\\\"r50\\\"><td class=\\\"n\\\">50</td><td><a href=\\\"/item/50\\\">item 50 &amp; more</a></td></tr><tr id=\\\"r51\\\"><td class=\\\"n\\\">51</td><td><a href=\\\"/item/51\\\">item 51 &amp; more</a></td></tr><tr id=\\\"r52\\\"><td class=\\\"n\\\">52</td><td><a href=\\\"/item/52\\\">item 52 &amp; more</a></td></tr><tr id=\\\"r53\\\"><td class=\\\"n\\\">53</td><td><a href=\\\"/item/53\\\">item 53 &amp; more</a></td></tr><tr id=\\\"r54\\\"><td class=\\\"n\\\">54</td><td><a href=\\\"/item/54\\\">item 54 &amp; more</a></td></tr><tr id=\\\"r55\\\"><td class=\\\"n\\\">55</td><td><a href=\\\"/item/55\\\">item 55 &amp; more</a></td></tr><tr id=\\\"r56\\\"><td class=\\\"n\\\">56</td><td><a href=\\\"/item/56\\\">item 56 &amp; more</a></td></tr><tr id=\\\"r57\\\"><td class=\\\"n\\\">57</td><td><a href=\\\"/item/57\\\">item 57 &amp; more</a></td></tr><tr id=\\\"r58\\\"><td class=\\\"n\\\">58</td><td><a href=\\\"/item/58\\\">item 58 &amp; more</a></td></tr><tr id=\\\"r59\\\"><td class=\\\"n\\\">59</td><td><a href=\\\"/item/59\\\">item 59 &amp; more</a></td></tr><tr id=\\\"r60\\\"><td class=\\\"n\\\">60</td><td><a href=\\\"/item/60\\\">item 60 &amp; more</a></td></tr><tr id=\\\"r61\\\"><td class=\\\"n\\\">61</td><td><a href=\\\"/item/61\\\">item 61 &amp; more</a></td></tr><tr id=\\\"r62\\\"><td class=\\\"n\\\">62</td><td><a href=\\\"/item/62\\\">item 62 &amp; more</a></td></tr><tr id=\\\"r63\\\"><td class=\\\"n\\\">63</td><td><a href=\\\"/item/63\\\">item 63 &amp; more</a></td></tr><tr id=\\\"r64\\\"><td class=\\\"n\\\">64</td><td><a href=\\\"/item/64\\\">item 64 &amp; more</a></td></tr><tr id=\\\"r65\\\"><td class=\\\"n\\\">65</td><td><a href=\\\"/item/65\\\">item 65 &amp; more</a></td></tr><tr id=\\\"r66\\\"><td class=\\\"n\\\">66</td><td><a href=\\\"/item/66\\\">item 66 &amp; more</a></td></tr><tr id=\\\"r67\\\"><td class=\\\"n\\\">67</td><td><a href=\\\"/item/67\\\">item 67 &amp; more</a></td></tr><tr id=\\\"r68\\\"><td class=\\\"n\\\">68</td><td><a href=\\\"/item/68\\\">item 68 &amp; more</a></td></tr><tr id=\\\"r69\\\"><td class=\\\"n\\\">69</td><td><a href=\\\"/item/69\\\">item 69 &amp; more</a></td></tr><tr id=\\\"r70\\\"><td class=\\\"n\\\">70</td><td><a href=\\\"/item/70\\\">item 70 &amp; more</a></td></tr><tr id=\\\"r71\\\"><td class=\\\"n\\\">71</td><td><a href=\\\"/item/71\\\">item 71 &amp; more</a></td></tr><tr id=\\\"r72\\\"><td class=\\\"n\\\">72</td><td><a href=\\\"/item/72\\\">item 72 &amp; more</a></td></tr><tr id=\\\"r73\\\"><td class=\\\"n\\\">73</td><td><a href=\\\"/item/73\\\">item 73 &amp; more</a></td></tr><tr id=\\\"r74\\\"><td class=\\\"n\\\">74</td><td><a href=\\\"/item/74\\\">item 74 &amp; more</a></td></tr><tr id=\\\"r75\\\"><td class=\\\"n\\\">75</td><td><a href=\\\"/item/75\\\">item 75 &amp; more</a></td></tr><tr id=\\\"r76\\\"><td class=\\\"n\\\">76</td><td><a href=\\\"/item/76\\\">item 76 &amp; more</a></td></tr><tr id=\\\"r77\\\"><td class=\\\"n\\\">77</td><td><a href=\\\"/item/77\\\">item 77 &amp; more</a></td></tr><tr id=\\\"r78\\\"><td class=\\\"n\\\">78</td><td><a href=\\\"/item/78\\\">item 78 &amp; more</a></td></tr><tr id=\\\"r79\\\"><td class=\\\"n\\\">79</td><td><a href=\\\"/item/79\\\">item 79 &amp; more</a></td></tr><tr id=\\\"r80\\\"><td class=\\\"n\\\">80</td><td><a href=\\\"/item/80\\\">item 80 &amp; more</a></td></tr><tr id=\\\"r81\\\"><td class=\\\"n\\\">81</td><td><a href=\\\"/item/81\\\">item 81 &amp; more</a></td></tr><tr id=\\\"r82\\\"><td class=\\\"n\\\">82</td><td><a href=\\\"/item/82\\\">item 82 &amp; more</a></td></tr><tr id=\\\"r83\\\"><td class=\\\"n\\\">83</td><td><a href=\\\"/item/83\\\">item 83 &amp; more</a></td></tr><tr id=\\\"r84\\\"><td class=\\\"n\\\">84</td><td><a href=\\\"/item/84\\\">item 84 &amp; more</a></td></tr><tr id=\\\"r85\\\"><td class=\\\"n\\\">85</td><td><a href=\\\"/item/85\\\">item 85 &amp; more</a></td></tr><tr id=\\\"r86\\\"><td class=\\\"n\\\">86</td><td><a href=\\\"/item/86\\\">item 86 &amp; more</a></td></tr><tr id=\\\"r87\\\"><td class=\\\"n\\\">87</td><td><a href=\\\"/item/87\\\">item 87 &amp; more</a></td></tr><tr id=\\\"r88\\\"><td class=\\\"n\\\">88</td><td><a href=\\\"/item/88\\\">item 88 &amp; more</a></td></tr><tr id=\\\"r89\\\"><td class=\\\"n\\\">89</td><td><a href=\\\"/item/89\\\">item 89 &amp; more</a></td></tr><tr id=\\\"r90\\\"><td class=\\\"n\\\">90</td><td><a href=\\\"/item/90\\\">item 90 &amp; more</a></td></tr><tr id=\\\"r91\\\"><td class=\\\"n\\\">91</td><td><a href=\\\"/item/91\\\">item 91 &amp; more</a></td></tr><tr id=\\\"r92\\\"><td class=\\\"n\\\">92</td><td><a href=\\\"/item/92\\\">item 92 &amp; more</a></td></tr><tr id=\\\"r93\\\"><td class=\\\"n\\\">93</td><td><a href=\\\"/item/93\\\">item 93 &amp; more</a></td></tr><tr id=\\\"r94\\\"><td class=\\\"n\\\">94</td><td><a href=\\\"/item/94\\\">item 94 &amp; more</a></td></tr><tr id=\\\"r95\\\"><td class=\\\"n\\\">95</td><td><a href=\\\"/item/95\\\">item 95 &amp; more</a></td></tr><tr id=\\\"r96\\\"><td class=\\\"n\\\">96</td><td><a href=\\\"/item/96\\\">item 96 &amp; more</a></td></tr><tr id=\\\"r97\\\"><td class=\\\"n\\\">97</td><td><a href=\\\"/item/97\\\">item 97 &amp; more</a></td></tr><tr id=\\\"r98\\\"><td class=\\\"n\\\">98</td><td><a href=\\\"/item/98\\\">item 98 &amp; more</a></td></tr><tr id=\\\"r99\\\"><td class=\\\"n\\\">99</td><td><a href=\\\"/item/99\\\">item 99 &amp; more</a></td></tr></table></body></html>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000091"
+			],
+			[
+				"68746d6c01000094"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2800
+	},
+	{
+		"id": "68746d6c01000091",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "td a",
+		"ret": "attr",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000092"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2800
+	},
+	{
+		"id": "68746d6c01000092",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.length, msg.payload[0].href, msg.payload[99].href];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"68746d6c01000093"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2800
+	},
+	{
+		"id": "68746d6c01000093",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[100, \"/item/0\", \"/item/99\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 830,
+		"y": 2800
+	},
+	{
+		"id": "68746d6c01000094",
+		"type": "mcu_test",
+		"name": "larger document: text of a cell",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 10000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<html><body><table><tr id=\\\"r0\\\"><td class=\\\"n\\\">0</td><td><a href=\\\"/item/0\\\">item 0 &amp; more</a></td></tr><tr id=\\\"r1\\\"><td class=\\\"n\\\">1</td><td><a href=\\\"/item/1\\\">item 1 &amp; more</a></td></tr><tr id=\\\"r2\\\"><td class=\\\"n\\\">2</td><td><a href=\\\"/item/2\\\">item 2 &amp; more</a></td></tr><tr id=\\\"r3\\\"><td class=\\\"n\\\">3</td><td><a href=\\\"/item/3\\\">item 3 &amp; more</a></td></tr><tr id=\\\"r4\\\"><td class=\\\"n\\\">4</td><td><a href=\\\"/item/4\\\">item 4 &amp; more</a></td></tr><tr id=\\\"r5\\\"><td class=\\\"n\\\">5</td><td><a href=\\\"/item/5\\\">item 5 &amp; more</a></td></tr><tr id=\\\"r6\\\"><td class=\\\"n\\\">6</td><td><a href=\\\"/item/6\\\">item 6 &amp; more</a></td></tr><tr id=\\\"r7\\\"><td class=\\\"n\\\">7</td><td><a href=\\\"/item/7\\\">item 7 &amp; more</a></td></tr><tr id=\\\"r8\\\"><td class=\\\"n\\\">8</td><td><a href=\\\"/item/8\\\">item 8 &amp; more</a></td></tr><tr id=\\\"r9\\\"><td class=\\\"n\\\">9</td><td><a href=\\\"/item/9\\\">item 9 &amp; more</a></td></tr><tr id=\\\"r10\\\"><td class=\\\"n\\\">10</td><td><a href=\\\"/item/10\\\">item 10 &amp; more</a></td></tr><tr id=\\\"r11\\\"><td class=\\\"n\\\">11</td><td><a href=\\\"/item/11\\\">item 11 &amp; more</a></td></tr><tr id=\\\"r12\\\"><td class=\\\"n\\\">12</td><td><a href=\\\"/item/12\\\">item 12 &amp; more</a></td></tr><tr id=\\\"r13\\\"><td class=\\\"n\\\">13</td><td><a href=\\\"/item/13\\\">item 13 &amp; more</a></td></tr><tr id=\\\"r14\\\"><td class=\\\"n\\\">14</td><td><a href=\\\"/item/14\\\">item 14 &amp; more</a></td></tr><tr id=\\\"r15\\\"><td class=\\\"n\\\">15</td><td><a href=\\\"/item/15\\\">item 15 &amp; more</a></td></tr><tr id=\\\"r16\\\"><td class=\\\"n\\\">16</td><td><a href=\\\"/item/16\\\">item 16 &amp; more</a></td></tr><tr id=\\\"r17\\\"><td class=\\\"n\\\">17</td><td><a href=\\\"/item/17\\\">item 17 &amp; more</a></td></tr><tr id=\\\"r18\\\"><td class=\\\"n\\\">18</td><td><a href=\\\"/item/18\\\">item 18 &amp; more</a></td></tr><tr id=\\\"r19\\\"><td class=\\\"n\\\">19</td><td><a href=\\\"/item/19\\\">item 19 &amp; more</a></td></tr><tr id=\\\"r20\\\"><td class=\\\"n\\\">20</td><td><a href=\\\"/item/20\\\">item 20 &amp; more</a></td></tr><tr id=\\\"r21\\\"><td class=\\\"n\\\">21</td><td><a href=\\\"/item/21\\\">item 21 &amp; more</a></td></tr><tr id=\\\"r22\\\"><td class=\\\"n\\\">22</td><td><a href=\\\"/item/22\\\">item 22 &amp; more</a></td></tr><tr id=\\\"r23\\\"><td class=\\\"n\\\">23</td><td><a href=\\\"/item/23\\\">item 23 &amp; more</a></td></tr><tr id=\\\"r24\\\"><td class=\\\"n\\\">24</td><td><a href=\\\"/item/24\\\">item 24 &amp; more</a></td></tr><tr id=\\\"r25\\\"><td class=\\\"n\\\">25</td><td><a href=\\\"/item/25\\\">item 25 &amp; more</a></td></tr><tr id=\\\"r26\\\"><td class=\\\"n\\\">26</td><td><a href=\\\"/item/26\\\">item 26 &amp; more</a></td></tr><tr id=\\\"r27\\\"><td class=\\\"n\\\">27</td><td><a href=\\\"/item/27\\\">item 27 &amp; more</a></td></tr><tr id=\\\"r28\\\"><td class=\\\"n\\\">28</td><td><a href=\\\"/item/28\\\">item 28 &amp; more</a></td></tr><tr id=\\\"r29\\\"><td class=\\\"n\\\">29</td><td><a href=\\\"/item/29\\\">item 29 &amp; more</a></td></tr><tr id=\\\"r30\\\"><td class=\\\"n\\\">30</td><td><a href=\\\"/item/30\\\">item 30 &amp; more</a></td></tr><tr id=\\\"r31\\\"><td class=\\\"n\\\">31</td><td><a href=\\\"/item/31\\\">item 31 &amp; more</a></td></tr><tr id=\\\"r32\\\"><td class=\\\"n\\\">32</td><td><a href=\\\"/item/32\\\">item 32 &amp; more</a></td></tr><tr id=\\\"r33\\\"><td class=\\\"n\\\">33</td><td><a href=\\\"/item/33\\\">item 33 &amp; more</a></td></tr><tr id=\\\"r34\\\"><td class=\\\"n\\\">34</td><td><a href=\\\"/item/34\\\">item 34 &amp; more</a></td></tr><tr id=\\\"r35\\\"><td class=\\\"n\\\">35</td><td><a href=\\\"/item/35\\\">item 35 &amp; more</a></td></tr><tr id=\\\"r36\\\"><td class=\\\"n\\\">36</td><td><a href=\\\"/item/36\\\">item 36 &amp; more</a></td></tr><tr id=\\\"r37\\\"><td class=\\\"n\\\">37</td><td><a href=\\\"/item/37\\\">item 37 &amp; more</a></td></tr><tr id=\\\"r38\\\"><td class=\\\"n\\\">38</td><td><a href=\\\"/item/38\\\">item 38 &amp; more</a></td></tr><tr id=\\\"r39\\\"><td class=\\\"n\\\">39</td><td><a href=\\\"/item/39\\\">item 39 &amp; more</a></td></tr><tr id=\\\"r40\\\"><td class=\\\"n\\\">40</td><td><a href=\\\"/item/40\\\">item 40 &amp; more</a></td></tr><tr id=\\\"r41\\\"><td class=\\\"n\\\">41</td><td><a href=\\\"/item/41\\\">item 41 &amp; more</a></td></tr><tr id=\\\"r42\\\"><td class=\\\"n\\\">42</td><td><a href=\\\"/item/42\\\">item 42 &amp; more</a></td></tr><tr id=\\\"r43\\\"><td class=\\\"n\\\">43</td><td><a href=\\\"/item/43\\\">item 43 &amp; more</a></td></tr><tr id=\\\"r44\\\"><td class=\\\"n\\\">44</td><td><a href=\\\"/item/44\\\">item 44 &amp; more</a></td></tr><tr id=\\\"r45\\\"><td class=\\\"n\\\">45</td><td><a href=\\\"/item/45\\\">item 45 &amp; more</a></td></tr><tr id=\\\"r46\\\"><td class=\\\"n\\\">46</td><td><a href=\\\"/item/46\\\">item 46 &amp; more</a></td></tr><tr id=\\\"r47\\\"><td class=\\\"n\\\">47</td><td><a href=\\\"/item/47\\\">item 47 &amp; more</a></td></tr><tr id=\\\"r48\\\"><td class=\\\"n\\\">48</td><td><a href=\\\"/item/48\\\">item 48 &amp; more</a></td></tr><tr id=\\\"r49\\\"><td class=\\\"n\\\">49</td><td><a href=\\\"/item/49\\\">item 49 &amp; more</a></td></tr><tr id=\\\"r50\\\"><td class=\\\"n\\\">50</td><td><a href=\\\"/item/50\\\">item 50 &amp; more</a></td></tr><tr id=\\\"r51\\\"><td class=\\\"n\\\">51</td><td><a href=\\\"/item/51\\\">item 51 &amp; more</a></td></tr><tr id=\\\"r52\\\"><td class=\\\"n\\\">52</td><td><a href=\\\"/item/52\\\">item 52 &amp; more</a></td></tr><tr id=\\\"r53\\\"><td class=\\\"n\\\">53</td><td><a href=\\\"/item/53\\\">item 53 &amp; more</a></td></tr><tr id=\\\"r54\\\"><td class=\\\"n\\\">54</td><td><a href=\\\"/item/54\\\">item 54 &amp; more</a></td></tr><tr id=\\\"r55\\\"><td class=\\\"n\\\">55</td><td><a href=\\\"/item/55\\\">item 55 &amp; more</a></td></tr><tr id=\\\"r56\\\"><td class=\\\"n\\\">56</td><td><a href=\\\"/item/56\\\">item 56 &amp; more</a></td></tr><tr id=\\\"r57\\\"><td class=\\\"n\\\">57</td><td><a href=\\\"/item/57\\\">item 57 &amp; more</a></td></tr><tr id=\\\"r58\\\"><td class=\\\"n\\\">58</td><td><a href=\\\"/item/58\\\">item 58 &amp; more</a></td></tr><tr id=\\\"r59\\\"><td class=\\\"n\\\">59</td><td><a href=\\\"/item/59\\\">item 59 &amp; more</a></td></tr><tr id=\\\"r60\\\"><td class=\\\"n\\\">60</td><td><a href=\\\"/item/60\\\">item 60 &amp; more</a></td></tr><tr id=\\\"r61\\\"><td class=\\\"n\\\">61</td><td><a href=\\\"/item/61\\\">item 61 &amp; more</a></td></tr><tr id=\\\"r62\\\"><td class=\\\"n\\\">62</td><td><a href=\\\"/item/62\\\">item 62 &amp; more</a></td></tr><tr id=\\\"r63\\\"><td class=\\\"n\\\">63</td><td><a href=\\\"/item/63\\\">item 63 &amp; more</a></td></tr><tr id=\\\"r64\\\"><td class=\\\"n\\\">64</td><td><a href=\\\"/item/64\\\">item 64 &amp; more</a></td></tr><tr id=\\\"r65\\\"><td class=\\\"n\\\">65</td><td><a href=\\\"/item/65\\\">item 65 &amp; more</a></td></tr><tr id=\\\"r66\\\"><td class=\\\"n\\\">66</td><td><a href=\\\"/item/66\\\">item 66 &amp; more</a></td></tr><tr id=\\\"r67\\\"><td class=\\\"n\\\">67</td><td><a href=\\\"/item/67\\\">item 67 &amp; more</a></td></tr><tr id=\\\"r68\\\"><td class=\\\"n\\\">68</td><td><a href=\\\"/item/68\\\">item 68 &amp; more</a></td></tr><tr id=\\\"r69\\\"><td class=\\\"n\\\">69</td><td><a href=\\\"/item/69\\\">item 69 &amp; more</a></td></tr><tr id=\\\"r70\\\"><td class=\\\"n\\\">70</td><td><a href=\\\"/item/70\\\">item 70 &amp; more</a></td></tr><tr id=\\\"r71\\\"><td class=\\\"n\\\">71</td><td><a href=\\\"/item/71\\\">item 71 &amp; more</a></td></tr><tr id=\\\"r72\\\"><td class=\\\"n\\\">72</td><td><a href=\\\"/item/72\\\">item 72 &amp; more</a></td></tr><tr id=\\\"r73\\\"><td class=\\\"n\\\">73</td><td><a href=\\\"/item/73\\\">item 73 &amp; more</a></td></tr><tr id=\\\"r74\\\"><td class=\\\"n\\\">74</td><td><a href=\\\"/item/74\\\">item 74 &amp; more</a></td></tr><tr id=\\\"r75\\\"><td class=\\\"n\\\">75</td><td><a href=\\\"/item/75\\\">item 75 &amp; more</a></td></tr><tr id=\\\"r76\\\"><td class=\\\"n\\\">76</td><td><a href=\\\"/item/76\\\">item 76 &amp; more</a></td></tr><tr id=\\\"r77\\\"><td class=\\\"n\\\">77</td><td><a href=\\\"/item/77\\\">item 77 &amp; more</a></td></tr><tr id=\\\"r78\\\"><td class=\\\"n\\\">78</td><td><a href=\\\"/item/78\\\">item 78 &amp; more</a></td></tr><tr id=\\\"r79\\\"><td class=\\\"n\\\">79</td><td><a href=\\\"/item/79\\\">item 79 &amp; more</a></td></tr><tr id=\\\"r80\\\"><td class=\\\"n\\\">80</td><td><a href=\\\"/item/80\\\">item 80 &amp; more</a></td></tr><tr id=\\\"r81\\\"><td class=\\\"n\\\">81</td><td><a href=\\\"/item/81\\\">item 81 &amp; more</a></td></tr><tr id=\\\"r82\\\"><td class=\\\"n\\\">82</td><td><a href=\\\"/item/82\\\">item 82 &amp; more</a></td></tr><tr id=\\\"r83\\\"><td class=\\\"n\\\">83</td><td><a href=\\\"/item/83\\\">item 83 &amp; more</a></td></tr><tr id=\\\"r84\\\"><td class=\\\"n\\\">84</td><td><a href=\\\"/item/84\\\">item 84 &amp; more</a></td></tr><tr id=\\\"r85\\\"><td class=\\\"n\\\">85</td><td><a href=\\\"/item/85\\\">item 85 &amp; more</a></td></tr><tr id=\\\"r86\\\"><td class=\\\"n\\\">86</td><td><a href=\\\"/item/86\\\">item 86 &amp; more</a></td></tr><tr id=\\\"r87\\\"><td class=\\\"n\\\">87</td><td><a href=\\\"/item/87\\\">item 87 &amp; more</a></td></tr><tr id=\\\"r88\\\"><td class=\\\"n\\\">88</td><td><a href=\\\"/item/88\\\">item 88 &amp; more</a></td></tr><tr id=\\\"r89\\\"><td class=\\\"n\\\">89</td><td><a href=\\\"/item/89\\\">item 89 &amp; more</a></td></tr><tr id=\\\"r90\\\"><td class=\\\"n\\\">90</td><td><a href=\\\"/item/90\\\">item 90 &amp; more</a></td></tr><tr id=\\\"r91\\\"><td class=\\\"n\\\">91</td><td><a href=\\\"/item/91\\\">item 91 &amp; more</a></td></tr><tr id=\\\"r92\\\"><td class=\\\"n\\\">92</td><td><a href=\\\"/item/92\\\">item 92 &amp; more</a></td></tr><tr id=\\\"r93\\\"><td class=\\\"n\\\">93</td><td><a href=\\\"/item/93\\\">item 93 &amp; more</a></td></tr><tr id=\\\"r94\\\"><td class=\\\"n\\\">94</td><td><a href=\\\"/item/94\\\">item 94 &amp; more</a></td></tr><tr id=\\\"r95\\\"><td class=\\\"n\\\">95</td><td><a href=\\\"/item/95\\\">item 95 &amp; more</a></td></tr><tr id=\\\"r96\\\"><td class=\\\"n\\\">96</td><td><a href=\\\"/item/96\\\">item 96 &amp; more</a></td></tr><tr id=\\\"r97\\\"><td class=\\\"n\\\">97</td><td><a href=\\\"/item/97\\\">item 97 &amp; more</a></td></tr><tr id=\\\"r98\\\"><td class=\\\"n\\\">98</td><td><a href=\\\"/item/98\\\">item 98 &amp; more</a></td></tr><tr id=\\\"r99\\\"><td class=\\\"n\\\">99</td><td><a href=\\\"/item/99\\\">item 99 &amp; more</a></td></tr></table></body></html>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"68746d6c01000095"
+			],
+			[
+				"68746d6c0100009a"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2860
+	},
+	{
+		"id": "68746d6c01000095",
+		"type": "html",
+		"name": "",
+		"property": "payload",
+		"outproperty": "payload",
+		"tag": "#r42 a",
+		"ret": "text",
+		"as": "single",
+		"chr": "_",
+		"wires": [
+			[
+				"68746d6c01000096"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2860
+	},
+	{
+		"id": "68746d6c01000096",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"item 42 & more\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2860
+	},
+	{
+		"id": "68746d6c01000097",
+		"type": "catch",
+		"name": "",
+		"scope": null,
+		"uncaught": false,
+		"wires": [
+			[
+				"68746d6c01000098"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2920
+	},
+	{
+		"id": "68746d6c01000098",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "68746d6c00000000",
+		"x": 610,
+		"y": 2920
+	},
+	{
+		"id": "68746d6c01000099",
+		"type": "inject",
+		"name": "run tests",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "1",
+		"topic": "",
+		"wires": [
+			[
+				"68746d6c01000001"
+			]
+		],
+		"z": "68746d6c00000000",
+		"x": 170,
+		"y": 2980
+	},
+	{
+		"id": "68746d6c0100009a",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "68746d6c00000000",
+		"x": 390,
+		"y": 2980
+	}
+]

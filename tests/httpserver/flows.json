@@ -1,0 +1,6146 @@
+[
+	{
+		"id": "4770e5e000000000",
+		"type": "tab",
+		"label": "HTTP server tests",
+		"disabled": false,
+		"info": "HTTP In and HTTP Response, called by this flow's own HTTP Request nodes at 127.0.0.1:18870. On desktop Node-RED that is the editor's port (uiPort), with httpNodeRoot \"/\"; on the MCU, the moddable_manifest comment node sets the HTTP server's port.\n\nRequests go to /t/describe (one HTTP In per method), which replies with a description of what HTTP In delivered, or to a route of the test's own (/t/r/<key>) for the response tests.",
+		"env": []
+	},
+	{
+		"id": "4770e5e100000001",
+		"type": "comment",
+		"name": "moddable_manifest",
+		"info": "{\"config\": {\"noderedmcu\": {\"httpPort\": 18870}}}",
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": -20
+	},
+	{
+		"id": "4770e5e100000002",
+		"type": "inject",
+		"name": "run tests",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "0.5",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"4770e5e100000013"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 40
+	},
+	{
+		"id": "4770e5e100000003",
+		"type": "function",
+		"name": "describe",
+		"func": "// describes what HTTP In delivered\nconst p = msg.payload;\nlet type = typeof p;\nif (null === p)\n\ttype = \"null\";\nelse if ((p instanceof Uint8Array) || Buffer.isBuffer(p))\t\t// a Node-RED Function runs in its own context, with its own Uint8Array\n\ttype = \"buffer\";\nmsg.payload = {\n\troute: msg.route,\n\ttype,\n\tpayload: (\"buffer\" === type) ? Array.from(p) : p,\n\tquery: msg.req.query,\n\tparams: msg.req.params,\n\theader: msg.req.headers[\"x-test\"] ?? null,\n\tcookies: msg.req.cookies ?? null\n};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000004"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "4770e5e100000004",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 160
+	},
+	{
+		"id": "4770e5e100000005",
+		"type": "http in",
+		"name": "",
+		"url": "/t/describe",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e100000006"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "4770e5e100000006",
+		"type": "function",
+		"name": "route get",
+		"func": "msg.route = \"get\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000003"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "4770e5e100000007",
+		"type": "http in",
+		"name": "",
+		"url": "/t/describe",
+		"method": "post",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e100000008"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "4770e5e100000008",
+		"type": "function",
+		"name": "route post",
+		"func": "msg.route = \"post\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000003"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "4770e5e100000009",
+		"type": "http in",
+		"name": "",
+		"url": "/t/describe",
+		"method": "put",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e10000000a"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "4770e5e10000000a",
+		"type": "function",
+		"name": "route put",
+		"func": "msg.route = \"put\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000003"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "4770e5e10000000b",
+		"type": "http in",
+		"name": "",
+		"url": "/t/describe",
+		"method": "patch",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e10000000c"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "4770e5e10000000c",
+		"type": "function",
+		"name": "route patch",
+		"func": "msg.route = \"patch\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000003"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 400
+	},
+	{
+		"id": "4770e5e10000000d",
+		"type": "http in",
+		"name": "",
+		"url": "/t/describe",
+		"method": "delete",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e10000000e"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "4770e5e10000000e",
+		"type": "function",
+		"name": "route delete",
+		"func": "msg.route = \"delete\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000003"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "4770e5e10000000f",
+		"type": "http in",
+		"name": "",
+		"url": "/t/user/:id",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e100000010"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "4770e5e100000010",
+		"type": "function",
+		"name": "route user",
+		"func": "msg.route = \"user\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000003"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 520
+	},
+	{
+		"id": "4770e5e100000011",
+		"type": "http in",
+		"name": "",
+		"url": "/t/a/:x/b/:y",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e100000012"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "4770e5e100000012",
+		"type": "function",
+		"name": "route a b",
+		"func": "msg.route = \"a b\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000003"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 580
+	},
+	{
+		"id": "4770e5e100000013",
+		"type": "mcu_test",
+		"name": "GET: msg.payload is the query [t9]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe?a=1&b=two",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000014"
+			],
+			[
+				"4770e5e100000017"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "4770e5e100000014",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000015"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 640
+	},
+	{
+		"id": "4770e5e100000015",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.route, msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000016"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 640
+	},
+	{
+		"id": "4770e5e100000016",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"get\",\"object\",{\"a\":\"1\",\"b\":\"two\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 640
+	},
+	{
+		"id": "4770e5e100000017",
+		"type": "mcu_test",
+		"name": "GET: msg.req.query [t10]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe?a=1&b=two",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000018"
+			],
+			[
+				"4770e5e10000001b"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "4770e5e100000018",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000019"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 700
+	},
+	{
+		"id": "4770e5e100000019",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.payload.query;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000001a"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 700
+	},
+	{
+		"id": "4770e5e10000001a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\":\"1\",\"b\":\"two\"}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 700
+	},
+	{
+		"id": "4770e5e10000001b",
+		"type": "mcu_test",
+		"name": "GET without query: msg.payload is empty [t11]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e10000001c"
+			],
+			[
+				"4770e5e10000001f"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 760
+	},
+	{
+		"id": "4770e5e10000001c",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e10000001d"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 760
+	},
+	{
+		"id": "4770e5e10000001d",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.route, msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000001e"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 760
+	},
+	{
+		"id": "4770e5e10000001e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"get\",\"object\",{}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 760
+	},
+	{
+		"id": "4770e5e10000001f",
+		"type": "mcu_test",
+		"name": "query: percent-encoding and + [t12]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe?q=hello%20world&e=%C3%A9&plus=a+b",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000020"
+			],
+			[
+				"4770e5e100000023"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "4770e5e100000020",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000021"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 820
+	},
+	{
+		"id": "4770e5e100000021",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.payload.query;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000022"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 820
+	},
+	{
+		"id": "4770e5e100000022",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"q\":\"hello world\",\"e\":\"é\",\"plus\":\"a b\"}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 820
+	},
+	{
+		"id": "4770e5e100000023",
+		"type": "mcu_test",
+		"name": "query: repeated name is an array [t13]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe?a=1&a=2",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000024"
+			],
+			[
+				"4770e5e100000027"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 880
+	},
+	{
+		"id": "4770e5e100000024",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000025"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 880
+	},
+	{
+		"id": "4770e5e100000025",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.payload.query;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000026"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 880
+	},
+	{
+		"id": "4770e5e100000026",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\":[\"1\",\"2\"]}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 880
+	},
+	{
+		"id": "4770e5e100000027",
+		"type": "mcu_test",
+		"name": "route parameter [t14]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/user/42",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000028"
+			],
+			[
+				"4770e5e10000002b"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "4770e5e100000028",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000029"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 940
+	},
+	{
+		"id": "4770e5e100000029",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.route, msg.payload.params];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000002a"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 940
+	},
+	{
+		"id": "4770e5e10000002a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"user\",{\"id\":\"42\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 940
+	},
+	{
+		"id": "4770e5e10000002b",
+		"type": "mcu_test",
+		"name": "two route parameters [t15]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/a/x1/b/y2",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e10000002c"
+			],
+			[
+				"4770e5e10000002f"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "4770e5e10000002c",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e10000002d"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1000
+	},
+	{
+		"id": "4770e5e10000002d",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.route, msg.payload.params];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000002e"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1000
+	},
+	{
+		"id": "4770e5e10000002e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a b\",{\"x\":\"x1\",\"y\":\"y2\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1000
+	},
+	{
+		"id": "4770e5e10000002f",
+		"type": "mcu_test",
+		"name": "route parameter is decoded [t16]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/user/a%20b",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000030"
+			],
+			[
+				"4770e5e100000033"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "4770e5e100000030",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000031"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1060
+	},
+	{
+		"id": "4770e5e100000031",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.payload.params;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000032"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1060
+	},
+	{
+		"id": "4770e5e100000032",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"id\":\"a b\"}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1060
+	},
+	{
+		"id": "4770e5e100000033",
+		"type": "mcu_test",
+		"name": "request header [t17]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"x-test\": \"yes\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000034"
+			],
+			[
+				"4770e5e100000037"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1120
+	},
+	{
+		"id": "4770e5e100000034",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000035"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1120
+	},
+	{
+		"id": "4770e5e100000035",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.payload.header;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000036"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1120
+	},
+	{
+		"id": "4770e5e100000036",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"yes\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1120
+	},
+	{
+		"id": "4770e5e100000037",
+		"type": "mcu_test",
+		"name": "request cookies [t18]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"cookie\": \"a=1; b=two\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000038"
+			],
+			[
+				"4770e5e10000003b"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "4770e5e100000038",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000039"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1180
+	},
+	{
+		"id": "4770e5e100000039",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.payload.cookies;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000003a"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1180
+	},
+	{
+		"id": "4770e5e10000003a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\":\"1\",\"b\":\"two\"}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1180
+	},
+	{
+		"id": "4770e5e10000003b",
+		"type": "mcu_test",
+		"name": "unrouted path is 404 [t19]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/nowhere",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e10000003c"
+			],
+			[
+				"4770e5e10000003f"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1240
+	},
+	{
+		"id": "4770e5e10000003c",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e10000003d"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1240
+	},
+	{
+		"id": "4770e5e10000003d",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.statusCode;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000003e"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1240
+	},
+	{
+		"id": "4770e5e10000003e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "404",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1240
+	},
+	{
+		"id": "4770e5e10000003f",
+		"type": "mcu_test",
+		"name": "method without a route is 404 [t20]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/user/42",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "x",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000040"
+			],
+			[
+				"4770e5e100000043"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "4770e5e100000040",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000041"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1300
+	},
+	{
+		"id": "4770e5e100000041",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.statusCode;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000042"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1300
+	},
+	{
+		"id": "4770e5e100000042",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "404",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1300
+	},
+	{
+		"id": "4770e5e100000043",
+		"type": "mcu_test",
+		"name": "POST [t21]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"text/plain\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "posted",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000044"
+			],
+			[
+				"4770e5e100000047"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1360
+	},
+	{
+		"id": "4770e5e100000044",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000045"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1360
+	},
+	{
+		"id": "4770e5e100000045",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.route, msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000046"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1360
+	},
+	{
+		"id": "4770e5e100000046",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"post\",\"string\",\"posted\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1360
+	},
+	{
+		"id": "4770e5e100000047",
+		"type": "mcu_test",
+		"name": "PUT [t22]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "PUT",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"text/plain\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "put",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000048"
+			],
+			[
+				"4770e5e10000004b"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "4770e5e100000048",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000049"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "4770e5e100000049",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.route, msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000004a"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1420
+	},
+	{
+		"id": "4770e5e10000004a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"put\",\"string\",\"put\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1420
+	},
+	{
+		"id": "4770e5e10000004b",
+		"type": "mcu_test",
+		"name": "PATCH [t23]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "PATCH",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"text/plain\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "patched",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e10000004c"
+			],
+			[
+				"4770e5e10000004f"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1480
+	},
+	{
+		"id": "4770e5e10000004c",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e10000004d"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1480
+	},
+	{
+		"id": "4770e5e10000004d",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.route, msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000004e"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1480
+	},
+	{
+		"id": "4770e5e10000004e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"patch\",\"string\",\"patched\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1480
+	},
+	{
+		"id": "4770e5e10000004f",
+		"type": "mcu_test",
+		"name": "DELETE [t24]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "DELETE",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"text/plain\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "deleted",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000050"
+			],
+			[
+				"4770e5e100000053"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1540
+	},
+	{
+		"id": "4770e5e100000050",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000051"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1540
+	},
+	{
+		"id": "4770e5e100000051",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.route, msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000052"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1540
+	},
+	{
+		"id": "4770e5e100000052",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"delete\",\"string\",\"deleted\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1540
+	},
+	{
+		"id": "4770e5e100000053",
+		"type": "mcu_test",
+		"name": "POST query is in msg.req.query [t25]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe?a=1",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"text/plain\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "x",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000054"
+			],
+			[
+				"4770e5e100000057"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1600
+	},
+	{
+		"id": "4770e5e100000054",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000055"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1600
+	},
+	{
+		"id": "4770e5e100000055",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.payload, msg.payload.query];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000056"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1600
+	},
+	{
+		"id": "4770e5e100000056",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"x\",{\"a\":\"1\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1600
+	},
+	{
+		"id": "4770e5e100000057",
+		"type": "mcu_test",
+		"name": "body: JSON [t26]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "payload",
+				"v": "{\"a\":1,\"b\":[true,null]}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000058"
+			],
+			[
+				"4770e5e10000005b"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1660
+	},
+	{
+		"id": "4770e5e100000058",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000059"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1660
+	},
+	{
+		"id": "4770e5e100000059",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000005a"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1660
+	},
+	{
+		"id": "4770e5e10000005a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"object\",{\"a\":1,\"b\":[true,null]}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1660
+	},
+	{
+		"id": "4770e5e10000005b",
+		"type": "mcu_test",
+		"name": "body: JSON with charset [t27]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"application/json; charset=utf-8\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "{\"a\":1}",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e10000005c"
+			],
+			[
+				"4770e5e10000005f"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1720
+	},
+	{
+		"id": "4770e5e10000005c",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e10000005d"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1720
+	},
+	{
+		"id": "4770e5e10000005d",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000005e"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1720
+	},
+	{
+		"id": "4770e5e10000005e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"object\",{\"a\":1}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1720
+	},
+	{
+		"id": "4770e5e10000005f",
+		"type": "mcu_test",
+		"name": "body: text [t28]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"text/plain\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "hello",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000060"
+			],
+			[
+				"4770e5e100000063"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1780
+	},
+	{
+		"id": "4770e5e100000060",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000061"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1780
+	},
+	{
+		"id": "4770e5e100000061",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000062"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1780
+	},
+	{
+		"id": "4770e5e100000062",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"string\",\"hello\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1780
+	},
+	{
+		"id": "4770e5e100000063",
+		"type": "mcu_test",
+		"name": "body: UTF-8 text [t29]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"text/plain; charset=utf-8\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "héllo €",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000064"
+			],
+			[
+				"4770e5e100000067"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1840
+	},
+	{
+		"id": "4770e5e100000064",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000065"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1840
+	},
+	{
+		"id": "4770e5e100000065",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000066"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1840
+	},
+	{
+		"id": "4770e5e100000066",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"string\",\"héllo €\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1840
+	},
+	{
+		"id": "4770e5e100000067",
+		"type": "mcu_test",
+		"name": "body: form URL-encoded [t30]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"application/x-www-form-urlencoded\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "a=1&b=x+y&c=%C3%A9",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000068"
+			],
+			[
+				"4770e5e10000006b"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1900
+	},
+	{
+		"id": "4770e5e100000068",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000069"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1900
+	},
+	{
+		"id": "4770e5e100000069",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000006a"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1900
+	},
+	{
+		"id": "4770e5e10000006a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"object\",{\"a\":\"1\",\"b\":\"x y\",\"c\":\"é\"}]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1900
+	},
+	{
+		"id": "4770e5e10000006b",
+		"type": "mcu_test",
+		"name": "body: application/octet-stream is a buffer [t31]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"application/octet-stream\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "[0,1,255]",
+				"vt": "bin"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e10000006c"
+			],
+			[
+				"4770e5e10000006f"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 1960
+	},
+	{
+		"id": "4770e5e10000006c",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e10000006d"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 1960
+	},
+	{
+		"id": "4770e5e10000006d",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000006e"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 1960
+	},
+	{
+		"id": "4770e5e10000006e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"buffer\",[0,1,255]]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 1960
+	},
+	{
+		"id": "4770e5e10000006f",
+		"type": "mcu_test",
+		"name": "body: XML is text [t32]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"application/xml\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "<a/>",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000070"
+			],
+			[
+				"4770e5e100000073"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2020
+	},
+	{
+		"id": "4770e5e100000070",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000071"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2020
+	},
+	{
+		"id": "4770e5e100000071",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000072"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2020
+	},
+	{
+		"id": "4770e5e100000072",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"string\",\"<a/>\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2020
+	},
+	{
+		"id": "4770e5e100000073",
+		"type": "mcu_test",
+		"name": "body: other application type, UTF-8, is text [t33]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"application/x-nrmcu\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "text",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000074"
+			],
+			[
+				"4770e5e100000077"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2080
+	},
+	{
+		"id": "4770e5e100000074",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000075"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2080
+	},
+	{
+		"id": "4770e5e100000075",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000076"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2080
+	},
+	{
+		"id": "4770e5e100000076",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"string\",\"text\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2080
+	},
+	{
+		"id": "4770e5e100000077",
+		"type": "mcu_test",
+		"name": "body: other application type is text, even if not UTF-8 [t34]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"application/x-nrmcu\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "[255,0,128]",
+				"vt": "bin"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000078"
+			],
+			[
+				"4770e5e10000007b"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2140
+	},
+	{
+		"id": "4770e5e100000078",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000079"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2140
+	},
+	{
+		"id": "4770e5e100000079",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000007a"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2140
+	},
+	{
+		"id": "4770e5e10000007a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"string\", \"\\ufffd\\u0000\\ufffd\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2140
+	},
+	{
+		"id": "4770e5e10000007b",
+		"type": "mcu_test",
+		"name": "body: image is a buffer [t35]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"image/png\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "[137,80,78,71]",
+				"vt": "bin"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e10000007c"
+			],
+			[
+				"4770e5e10000007f"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2200
+	},
+	{
+		"id": "4770e5e10000007c",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e10000007d"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2200
+	},
+	{
+		"id": "4770e5e10000007d",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.type, msg.payload.payload];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000007e"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2200
+	},
+	{
+		"id": "4770e5e10000007e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"buffer\",[137,80,78,71]]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2200
+	},
+	{
+		"id": "4770e5e10000007f",
+		"type": "mcu_test",
+		"name": "body: invalid JSON is status 400 [t36]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/describe",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "POST",
+				"vt": "str"
+			},
+			{
+				"p": "headers",
+				"v": "{\"content-type\": \"application/json\"}",
+				"vt": "json"
+			},
+			{
+				"p": "payload",
+				"v": "not json",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000080"
+			],
+			[
+				"4770e5e100000083"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2260
+	},
+	{
+		"id": "4770e5e100000080",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000081"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2260
+	},
+	{
+		"id": "4770e5e100000081",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.statusCode;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000082"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2260
+	},
+	{
+		"id": "4770e5e100000082",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "400",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2260
+	},
+	{
+		"id": "4770e5e100000083",
+		"type": "mcu_test",
+		"name": "body: large text [t37]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000084"
+			],
+			[
+				"4770e5e100000088"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2320
+	},
+	{
+		"id": "4770e5e100000084",
+		"type": "function",
+		"name": "20000 bytes",
+		"func": "msg.url = \"http://127.0.0.1:18870/t/describe\";\nmsg.method = \"POST\";\nmsg.headers = {\"content-type\": \"text/plain\"};\nmsg.payload = \"0123456789\".repeat(2000);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000085"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2320
+	},
+	{
+		"id": "4770e5e100000085",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000086"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2320
+	},
+	{
+		"id": "4770e5e100000086",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.type, msg.payload.payload.length, msg.payload.payload.slice(-10)];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000087"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2320
+	},
+	{
+		"id": "4770e5e100000087",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"string\",20000,\"0123456789\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 1050,
+		"y": 2320
+	},
+	{
+		"id": "4770e5e100000088",
+		"type": "mcu_test",
+		"name": "string [t38]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t38",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000089"
+			],
+			[
+				"4770e5e10000008f"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2380
+	},
+	{
+		"id": "4770e5e100000089",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e10000008a"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2380
+	},
+	{
+		"id": "4770e5e10000008a",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.statusCode, msg.payload, msg.headers[\"content-type\"]];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000008b"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2380
+	},
+	{
+		"id": "4770e5e10000008b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[200,\"hello\",\"text/html; charset=utf-8\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2380
+	},
+	{
+		"id": "4770e5e10000008c",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2440
+	},
+	{
+		"id": "4770e5e10000008d",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t38",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e10000008e"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2440
+	},
+	{
+		"id": "4770e5e10000008e",
+		"type": "function",
+		"name": "respond t38",
+		"func": "msg.payload = \"hello\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000008c"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2440
+	},
+	{
+		"id": "4770e5e10000008f",
+		"type": "mcu_test",
+		"name": "object is JSON [t40]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t40",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000090"
+			],
+			[
+				"4770e5e100000096"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2500
+	},
+	{
+		"id": "4770e5e100000090",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000091"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2500
+	},
+	{
+		"id": "4770e5e100000091",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload, msg.headers[\"content-type\"]];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000092"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2500
+	},
+	{
+		"id": "4770e5e100000092",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"{\\\"a\\\":1,\\\"b\\\":[true,null]}\",\"application/json; charset=utf-8\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2500
+	},
+	{
+		"id": "4770e5e100000093",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2560
+	},
+	{
+		"id": "4770e5e100000094",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t40",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e100000095"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2560
+	},
+	{
+		"id": "4770e5e100000095",
+		"type": "function",
+		"name": "respond t40",
+		"func": "msg.payload = {a: 1, b: [true, null]};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000093"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2560
+	},
+	{
+		"id": "4770e5e100000096",
+		"type": "mcu_test",
+		"name": "array is JSON [t42]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t42",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000097"
+			],
+			[
+				"4770e5e10000009d"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2620
+	},
+	{
+		"id": "4770e5e100000097",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000098"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2620
+	},
+	{
+		"id": "4770e5e100000098",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000099"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2620
+	},
+	{
+		"id": "4770e5e100000099",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"[1,\\\"b\\\"]\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2620
+	},
+	{
+		"id": "4770e5e10000009a",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2680
+	},
+	{
+		"id": "4770e5e10000009b",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t42",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e10000009c"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2680
+	},
+	{
+		"id": "4770e5e10000009c",
+		"type": "function",
+		"name": "respond t42",
+		"func": "msg.payload = [1, \"b\"];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000009a"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2680
+	},
+	{
+		"id": "4770e5e10000009d",
+		"type": "mcu_test",
+		"name": "buffer [t44]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t44",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e10000009e"
+			],
+			[
+				"4770e5e1000000a4"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2740
+	},
+	{
+		"id": "4770e5e10000009e",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "bin",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e10000009f"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2740
+	},
+	{
+		"id": "4770e5e10000009f",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [Array.from(msg.payload), msg.headers[\"content-type\"]];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000a0"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2740
+	},
+	{
+		"id": "4770e5e1000000a0",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[0,1,255],\"application/octet-stream\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2740
+	},
+	{
+		"id": "4770e5e1000000a1",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2800
+	},
+	{
+		"id": "4770e5e1000000a2",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t44",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000a3"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2800
+	},
+	{
+		"id": "4770e5e1000000a3",
+		"type": "function",
+		"name": "respond t44",
+		"func": "msg.payload = Buffer.from([0, 1, 255]);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000a1"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2800
+	},
+	{
+		"id": "4770e5e1000000a4",
+		"type": "mcu_test",
+		"name": "number is text [t46]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t46",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000a5"
+			],
+			[
+				"4770e5e1000000ab"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2860
+	},
+	{
+		"id": "4770e5e1000000a5",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000a6"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2860
+	},
+	{
+		"id": "4770e5e1000000a6",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000a7"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2860
+	},
+	{
+		"id": "4770e5e1000000a7",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"42\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2860
+	},
+	{
+		"id": "4770e5e1000000a8",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2920
+	},
+	{
+		"id": "4770e5e1000000a9",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t46",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000aa"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2920
+	},
+	{
+		"id": "4770e5e1000000aa",
+		"type": "function",
+		"name": "respond t46",
+		"func": "msg.payload = 42;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000a8"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2920
+	},
+	{
+		"id": "4770e5e1000000ab",
+		"type": "mcu_test",
+		"name": "UTF-8 string [t48]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t48",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000ac"
+			],
+			[
+				"4770e5e1000000b2"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 2980
+	},
+	{
+		"id": "4770e5e1000000ac",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000ad"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 2980
+	},
+	{
+		"id": "4770e5e1000000ad",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload, msg.headers[\"content-length\"]];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000ae"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 2980
+	},
+	{
+		"id": "4770e5e1000000ae",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"héllo €\",\"10\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 2980
+	},
+	{
+		"id": "4770e5e1000000af",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3040
+	},
+	{
+		"id": "4770e5e1000000b0",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t48",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000b1"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3040
+	},
+	{
+		"id": "4770e5e1000000b1",
+		"type": "function",
+		"name": "respond t48",
+		"func": "msg.payload = \"héllo €\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000af"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3040
+	},
+	{
+		"id": "4770e5e1000000b2",
+		"type": "mcu_test",
+		"name": "no payload is empty [t50]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t50",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000b3"
+			],
+			[
+				"4770e5e1000000b9"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3100
+	},
+	{
+		"id": "4770e5e1000000b3",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000b4"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3100
+	},
+	{
+		"id": "4770e5e1000000b4",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.statusCode, msg.payload, msg.headers[\"content-length\"]];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000b5"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3100
+	},
+	{
+		"id": "4770e5e1000000b5",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[200,\"\",\"0\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 3100
+	},
+	{
+		"id": "4770e5e1000000b6",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3160
+	},
+	{
+		"id": "4770e5e1000000b7",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t50",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000b8"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3160
+	},
+	{
+		"id": "4770e5e1000000b8",
+		"type": "function",
+		"name": "respond t50",
+		"func": "delete msg.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000b6"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3160
+	},
+	{
+		"id": "4770e5e1000000b9",
+		"type": "mcu_test",
+		"name": "status code from the node [t52]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t52",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000ba"
+			],
+			[
+				"4770e5e1000000c0"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3220
+	},
+	{
+		"id": "4770e5e1000000ba",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000bb"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3220
+	},
+	{
+		"id": "4770e5e1000000bb",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.statusCode;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000bc"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3220
+	},
+	{
+		"id": "4770e5e1000000bc",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "201",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 3220
+	},
+	{
+		"id": "4770e5e1000000bd",
+		"type": "http response",
+		"name": "",
+		"statusCode": "201",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3280
+	},
+	{
+		"id": "4770e5e1000000be",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t52",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000bf"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3280
+	},
+	{
+		"id": "4770e5e1000000bf",
+		"type": "function",
+		"name": "respond t52",
+		"func": "msg.payload = \"created\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000bd"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3280
+	},
+	{
+		"id": "4770e5e1000000c0",
+		"type": "mcu_test",
+		"name": "msg.statusCode when the node has none [t54]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t54",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000c1"
+			],
+			[
+				"4770e5e1000000c7"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3340
+	},
+	{
+		"id": "4770e5e1000000c1",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000c2"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3340
+	},
+	{
+		"id": "4770e5e1000000c2",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.statusCode;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000c3"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3340
+	},
+	{
+		"id": "4770e5e1000000c3",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "202",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 3340
+	},
+	{
+		"id": "4770e5e1000000c4",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3400
+	},
+	{
+		"id": "4770e5e1000000c5",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t54",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000c6"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3400
+	},
+	{
+		"id": "4770e5e1000000c6",
+		"type": "function",
+		"name": "respond t54",
+		"func": "msg.payload = \"accepted\";\nmsg.statusCode = 202;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000c4"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3400
+	},
+	{
+		"id": "4770e5e1000000c7",
+		"type": "mcu_test",
+		"name": "node status code overrides msg.statusCode [t56]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t56",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000c8"
+			],
+			[
+				"4770e5e1000000ce"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3460
+	},
+	{
+		"id": "4770e5e1000000c8",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000c9"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3460
+	},
+	{
+		"id": "4770e5e1000000c9",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.statusCode;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000ca"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3460
+	},
+	{
+		"id": "4770e5e1000000ca",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "201",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 3460
+	},
+	{
+		"id": "4770e5e1000000cb",
+		"type": "http response",
+		"name": "",
+		"statusCode": "201",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3520
+	},
+	{
+		"id": "4770e5e1000000cc",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t56",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000cd"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3520
+	},
+	{
+		"id": "4770e5e1000000cd",
+		"type": "function",
+		"name": "respond t56",
+		"func": "msg.payload = \"x\";\nmsg.statusCode = 202;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000cb"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3520
+	},
+	{
+		"id": "4770e5e1000000ce",
+		"type": "mcu_test",
+		"name": "headers from the node [t58]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t58",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000cf"
+			],
+			[
+				"4770e5e1000000d5"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3580
+	},
+	{
+		"id": "4770e5e1000000cf",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000d0"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3580
+	},
+	{
+		"id": "4770e5e1000000d0",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.headers[\"x-node\"];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000d1"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3580
+	},
+	{
+		"id": "4770e5e1000000d1",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"node\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 3580
+	},
+	{
+		"id": "4770e5e1000000d2",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {
+			"x-node": "node"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3640
+	},
+	{
+		"id": "4770e5e1000000d3",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t58",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000d4"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3640
+	},
+	{
+		"id": "4770e5e1000000d4",
+		"type": "function",
+		"name": "respond t58",
+		"func": "msg.payload = \"x\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000d2"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3640
+	},
+	{
+		"id": "4770e5e1000000d5",
+		"type": "mcu_test",
+		"name": "headers from msg.headers [t60]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t60",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000d6"
+			],
+			[
+				"4770e5e1000000dc"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3700
+	},
+	{
+		"id": "4770e5e1000000d6",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000d7"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3700
+	},
+	{
+		"id": "4770e5e1000000d7",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.headers[\"x-msg\"];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000d8"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3700
+	},
+	{
+		"id": "4770e5e1000000d8",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"msg\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 3700
+	},
+	{
+		"id": "4770e5e1000000d9",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3760
+	},
+	{
+		"id": "4770e5e1000000da",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t60",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000db"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3760
+	},
+	{
+		"id": "4770e5e1000000db",
+		"type": "function",
+		"name": "respond t60",
+		"func": "msg.payload = \"x\";\nmsg.headers = {\"x-msg\": \"msg\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000d9"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3760
+	},
+	{
+		"id": "4770e5e1000000dc",
+		"type": "mcu_test",
+		"name": "node headers merged with msg.headers, node first [t62]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t62",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000dd"
+			],
+			[
+				"4770e5e1000000e3"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3820
+	},
+	{
+		"id": "4770e5e1000000dd",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000de"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3820
+	},
+	{
+		"id": "4770e5e1000000de",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.headers[\"x-a\"], msg.headers[\"x-b\"]];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000df"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3820
+	},
+	{
+		"id": "4770e5e1000000df",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"node\",\"msg\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 3820
+	},
+	{
+		"id": "4770e5e1000000e0",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {
+			"x-a": "node"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3880
+	},
+	{
+		"id": "4770e5e1000000e1",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t62",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000e2"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3880
+	},
+	{
+		"id": "4770e5e1000000e2",
+		"type": "function",
+		"name": "respond t62",
+		"func": "msg.payload = \"x\";\nmsg.headers = {\"x-a\": \"msg\", \"x-b\": \"msg\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000e0"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3880
+	},
+	{
+		"id": "4770e5e1000000e3",
+		"type": "mcu_test",
+		"name": "content-type from msg.headers [t64]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t64",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000e4"
+			],
+			[
+				"4770e5e1000000ea"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 3940
+	},
+	{
+		"id": "4770e5e1000000e4",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000e5"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 3940
+	},
+	{
+		"id": "4770e5e1000000e5",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload, msg.headers[\"content-type\"]];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000e6"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 3940
+	},
+	{
+		"id": "4770e5e1000000e6",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"plain\",\"text/plain; charset=utf-8\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 3940
+	},
+	{
+		"id": "4770e5e1000000e7",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4000
+	},
+	{
+		"id": "4770e5e1000000e8",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t64",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000e9"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 4000
+	},
+	{
+		"id": "4770e5e1000000e9",
+		"type": "function",
+		"name": "respond t64",
+		"func": "msg.payload = \"plain\";\nmsg.headers = {\"content-type\": \"text/plain\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000e7"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4000
+	},
+	{
+		"id": "4770e5e1000000ea",
+		"type": "mcu_test",
+		"name": "cookies [t66]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t66",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000eb"
+			],
+			[
+				"4770e5e1000000f1"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 4060
+	},
+	{
+		"id": "4770e5e1000000eb",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000ec"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4060
+	},
+	{
+		"id": "4770e5e1000000ec",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = String(msg.headers[\"set-cookie\"]);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000ed"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4060
+	},
+	{
+		"id": "4770e5e1000000ed",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"c=v; Path=/\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 4060
+	},
+	{
+		"id": "4770e5e1000000ee",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4120
+	},
+	{
+		"id": "4770e5e1000000ef",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t66",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000f0"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 4120
+	},
+	{
+		"id": "4770e5e1000000f0",
+		"type": "function",
+		"name": "respond t66",
+		"func": "msg.payload = \"x\";\nmsg.cookies = {c: \"v\"};\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000ee"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4120
+	},
+	{
+		"id": "4770e5e1000000f1",
+		"type": "mcu_test",
+		"name": "large [t68]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t68",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000f2"
+			],
+			[
+				"4770e5e1000000f8"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 4180
+	},
+	{
+		"id": "4770e5e1000000f2",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000f3"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4180
+	},
+	{
+		"id": "4770e5e1000000f3",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = [msg.payload.length, msg.payload.slice(-10)];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000f4"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4180
+	},
+	{
+		"id": "4770e5e1000000f4",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[20000,\"0123456789\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 4180
+	},
+	{
+		"id": "4770e5e1000000f5",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4240
+	},
+	{
+		"id": "4770e5e1000000f6",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t68",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000f7"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 4240
+	},
+	{
+		"id": "4770e5e1000000f7",
+		"type": "function",
+		"name": "respond t68",
+		"func": "msg.payload = \"0123456789\".repeat(2000);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000f5"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4240
+	},
+	{
+		"id": "4770e5e1000000f8",
+		"type": "mcu_test",
+		"name": "request headers are not response headers [t70]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t70",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e1000000f9"
+			],
+			[
+				"4770e5e1000000ff"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 4300
+	},
+	{
+		"id": "4770e5e1000000f9",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e1000000fa"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4300
+	},
+	{
+		"id": "4770e5e1000000fa",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.headers[\"x-test\"] ?? null;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000fb"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4300
+	},
+	{
+		"id": "4770e5e1000000fb",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "null",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 4300
+	},
+	{
+		"id": "4770e5e1000000fc",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4360
+	},
+	{
+		"id": "4770e5e1000000fd",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t70",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e1000000fe"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 4360
+	},
+	{
+		"id": "4770e5e1000000fe",
+		"type": "function",
+		"name": "respond t70",
+		"func": "msg.payload = \"x\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e1000000fc"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4360
+	},
+	{
+		"id": "4770e5e1000000ff",
+		"type": "mcu_test",
+		"name": "response after a delay [t72]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "url",
+				"v": "http://127.0.0.1:18870/t/r/t72",
+				"vt": "str"
+			},
+			{
+				"p": "method",
+				"v": "GET",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000100"
+			],
+			[
+				"4770e5e100000106"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 4420
+	},
+	{
+		"id": "4770e5e100000100",
+		"type": "http request",
+		"name": "",
+		"method": "use",
+		"ret": "obj",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000101"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4420
+	},
+	{
+		"id": "4770e5e100000101",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "later",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4420
+	},
+	{
+		"id": "4770e5e100000102",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t72",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e100000103"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 4480
+	},
+	{
+		"id": "4770e5e100000103",
+		"type": "function",
+		"name": "later",
+		"func": "msg.payload = \"later\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000104"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4480
+	},
+	{
+		"id": "4770e5e100000104",
+		"type": "delay",
+		"name": "",
+		"pauseType": "delay",
+		"timeout": "200",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"4770e5e100000105"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4480
+	},
+	{
+		"id": "4770e5e100000105",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 4480
+	},
+	{
+		"id": "4770e5e100000106",
+		"type": "mcu_test",
+		"name": "overlapping requests [t74]",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"4770e5e100000107"
+			],
+			[
+				"4770e5e100000112"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 4540
+	},
+	{
+		"id": "4770e5e100000107",
+		"type": "function",
+		"name": "two requests",
+		"func": "return [{_test: msg._test, url: \"http://127.0.0.1:18870/t/r/t75?n=1\", method: \"GET\"}, {_test: msg._test, url: \"http://127.0.0.1:18870/t/r/t75?n=2\", method: \"GET\"}];\n",
+		"outputs": 2,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e100000109"
+			],
+			[
+				"4770e5e10000010a"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4540
+	},
+	{
+		"id": "4770e5e100000108",
+		"type": "function",
+		"name": "pick",
+		"func": "msg.payload = msg.url.slice(-1) + \":\" + msg.payload;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000010b"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 4540
+	},
+	{
+		"id": "4770e5e100000109",
+		"type": "http request",
+		"name": "first",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000108"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4540
+	},
+	{
+		"id": "4770e5e10000010a",
+		"type": "http request",
+		"name": "second",
+		"method": "use",
+		"ret": "txt",
+		"paytoqs": "ignore",
+		"url": "",
+		"tls": "",
+		"persist": false,
+		"proxy": "",
+		"insecureHTTPParser": false,
+		"authType": "",
+		"senderr": false,
+		"headers": [],
+		"wires": [
+			[
+				"4770e5e100000108"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4600
+	},
+	{
+		"id": "4770e5e10000010b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"1:fast\",\"2:slow\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 1050,
+		"y": 4600
+	},
+	{
+		"id": "4770e5e10000010c",
+		"type": "function",
+		"name": "fast or slow",
+		"func": "msg.payload = (\"1\" === msg.req.query.n) ? \"fast\" : \"slow\";\nreturn (\"fast\" === msg.payload) ? [msg, null] : [null, msg];\n",
+		"outputs": 2,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"4770e5e10000010e"
+			],
+			[
+				"4770e5e10000010f"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4660
+	},
+	{
+		"id": "4770e5e10000010d",
+		"type": "http in",
+		"name": "",
+		"url": "/t/r/t75",
+		"method": "get",
+		"upload": false,
+		"swaggerDoc": "",
+		"wires": [
+			[
+				"4770e5e10000010c"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 170,
+		"y": 4660
+	},
+	{
+		"id": "4770e5e10000010e",
+		"type": "http response",
+		"name": "",
+		"statusCode": "",
+		"headers": {},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 4660
+	},
+	{
+		"id": "4770e5e10000010f",
+		"type": "delay",
+		"name": "",
+		"pauseType": "delay",
+		"timeout": "300",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"4770e5e10000010e"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 610,
+		"y": 4720
+	},
+	{
+		"id": "4770e5e100000110",
+		"type": "catch",
+		"name": "uncaught",
+		"scope": null,
+		"uncaught": true,
+		"wires": [
+			[
+				"4770e5e100000111"
+			]
+		],
+		"z": "4770e5e000000000",
+		"x": 830,
+		"y": 4780
+	},
+	{
+		"id": "4770e5e100000111",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "4770e5e000000000",
+		"x": 1050,
+		"y": 4780
+	},
+	{
+		"id": "4770e5e100000112",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "4770e5e000000000",
+		"x": 390,
+		"y": 4780
+	}
+]

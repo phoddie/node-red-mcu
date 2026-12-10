@@ -1,0 +1,358 @@
+[
+	{
+		"id": "6d63617374000000",
+		"type": "tab",
+		"label": "UDP multicast tests",
+		"disabled": false,
+		"env": [],
+		"info": "UDP Out sending to multicast group 239.255.78.77 port 18895, and UDP In listening to the group on port 18896.\n\nA responder on another device must echo each message to the group on port 18896, prefixed with \"echo:\". For a board, the test server (tests/server/server.js) does. For desktop Node-RED or the simulator, run the flow in responder/flows.json on a board: the server answers only other devices. Run only one responder that can hear the sender, or each message is echoed twice.\n\nThe tests start once the responder echoes a probe, or after 20 s.\n\nAs Node-RED, the multicast sockets turn off loopback, so a board does not receive its own messages."
+	},
+	{
+		"id": "6d63617374000001",
+		"type": "inject",
+		"name": "probe every 0.5 s",
+		"props": [],
+		"repeat": "0.5",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "0.1",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"6d63617374000003"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 170,
+		"y": 40
+	},
+	{
+		"id": "6d63617374000002",
+		"type": "udp out",
+		"name": "to the group, port 18895",
+		"addr": "239.255.78.77",
+		"iface": "",
+		"port": "18895",
+		"ipv": "udp4",
+		"outport": "",
+		"base64": false,
+		"multicast": "multi",
+		"wires": [],
+		"z": "6d63617374000000",
+		"x": 610,
+		"y": 40
+	},
+	{
+		"id": "6d63617374000003",
+		"type": "function",
+		"name": "probe until started",
+		"func": "if (flow.get(\"started\"))\n\treturn null;\nmsg.payload = \"probe\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63617374000002"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 390,
+		"y": 40
+	},
+	{
+		"id": "6d63617374000004",
+		"type": "inject",
+		"name": "fallback (20 s)",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "20",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"6d63617374000005"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "6d63617374000005",
+		"type": "function",
+		"name": "start once",
+		"func": "if (flow.get(\"started\"))\n\treturn null;\nflow.set(\"started\", true);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63617374000009"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 390,
+		"y": 100
+	},
+	{
+		"id": "6d63617374000006",
+		"type": "udp in",
+		"name": "from the group, port 18896",
+		"iface": "",
+		"port": "18896",
+		"ipv": "udp4",
+		"multicast": "true",
+		"group": "239.255.78.77",
+		"datatype": "utf8",
+		"wires": [
+			[
+				"6d63617374000007"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "6d63617374000007",
+		"type": "function",
+		"name": "probe echo starts the tests; others go to the current test",
+		"func": "if (\"echo:probe\" === msg.payload)\n\treturn [msg, null];\nif (!flow.get(\"current\"))\n\treturn null;\nmsg._test = flow.get(\"current\");\nmsg.expected = flow.get(\"expected\");\nreturn [null, msg];\n",
+		"outputs": 2,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63617374000005"
+			],
+			[
+				"6d63617374000008"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "6d63617374000008",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "expected",
+		"expectedType": "msg",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63617374000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "6d63617374000009",
+		"type": "mcu_test",
+		"name": "multicast: send to the group, receive from the group",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "hello",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6361737400000a"
+			],
+			[
+				"6d6361737400000b"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "6d6361737400000a",
+		"type": "function",
+		"name": "record test",
+		"func": "flow.set(\"current\", msg._test);\nflow.set(\"expected\", \"echo:\" + msg.payload);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63617374000002"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "6d6361737400000b",
+		"type": "mcu_test",
+		"name": "multicast: UTF-8 text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "h\u00e9llo \u20ac",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6361737400000c"
+			],
+			[
+				"6d6361737400000d"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "6d6361737400000c",
+		"type": "function",
+		"name": "record test",
+		"func": "flow.set(\"current\", msg._test);\nflow.set(\"expected\", \"echo:\" + msg.payload);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63617374000002"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "6d6361737400000d",
+		"type": "mcu_test",
+		"name": "multicast: a longer message",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6d6361737400000e"
+			],
+			[
+				"6d6361737400000f"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "6d6361737400000e",
+		"type": "function",
+		"name": "record test",
+		"func": "flow.set(\"current\", msg._test);\nflow.set(\"expected\", \"echo:\" + msg.payload);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63617374000002"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 390,
+		"y": 400
+	},
+	{
+		"id": "6d6361737400000f",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "6d63617374000000",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "6d63617374000010",
+		"type": "catch",
+		"name": "uncaught",
+		"scope": null,
+		"uncaught": true,
+		"wires": [
+			[
+				"6d63617374000011"
+			]
+		],
+		"z": "6d63617374000000",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "6d63617374000011",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6d63617374000000",
+		"x": 610,
+		"y": 460
+	}
+]

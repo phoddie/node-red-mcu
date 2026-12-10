@@ -1,0 +1,2836 @@
+[
+	{
+		"id": "f11e7e5800000000",
+		"type": "tab",
+		"label": "File nodes tests",
+		"disabled": false,
+		"info": "Exercises File Write (\"file\") and File Read (\"file in\"), including Node-RED compatibility details.\n\nEach row is one test. Tests run in order: each test's \"next\" output starts the following test. Files are created under the DIR environment variable of this tab.",
+		"env": [
+			{
+				"name": "DIR",
+				"value": "nrmcu-file-test",
+				"type": "str"
+			}
+		]
+	},
+	{
+		"id": "f11e7e5800000001",
+		"type": "inject",
+		"name": "run tests",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "0.5",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"f11e7e5800000002"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 40
+	},
+	{
+		"id": "f11e7e5800000002",
+		"type": "mcu_test",
+		"name": "utf8 overwrite + append",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/a.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "hello",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000003"
+			],
+			[
+				"f11e7e5800000008"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "f11e7e5800000003",
+		"type": "file",
+		"name": "overwrite + newline",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": true,
+		"createDir": true,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e5800000004"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 100
+	},
+	{
+		"id": "f11e7e5800000004",
+		"type": "change",
+		"name": "payload = world",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "world",
+				"tot": "str"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"f11e7e5800000005"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 100
+	},
+	{
+		"id": "f11e7e5800000005",
+		"type": "file",
+		"name": "append utf8 + newline",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": true,
+		"createDir": false,
+		"overwriteFile": "false",
+		"encoding": "utf8",
+		"wires": [
+			[
+				"f11e7e5800000006"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 100
+	},
+	{
+		"id": "f11e7e5800000006",
+		"type": "file in",
+		"name": "read utf8",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000007"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 1010,
+		"y": 100
+	},
+	{
+		"id": "f11e7e5800000007",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"hello\\nworld\\n\"",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 1220,
+		"y": 100
+	},
+	{
+		"id": "f11e7e5800000008",
+		"type": "mcu_test",
+		"name": "read lines",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/a.txt",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000009"
+			],
+			[
+				"f11e7e580000000b"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "f11e7e5800000009",
+		"type": "file in",
+		"name": "read lines",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "lines",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "utf8",
+		"allProps": true,
+		"wires": [
+			[
+				"f11e7e580000000a"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 160
+	},
+	{
+		"id": "f11e7e580000000a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"hello\",\"world\",\"\"]",
+		"expectedType": "json",
+		"sequence": true,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 160
+	},
+	{
+		"id": "f11e7e580000000b",
+		"type": "mcu_test",
+		"name": "lines, no trailing newline",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/b.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "\"one\\ntwo\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000000c"
+			],
+			[
+				"f11e7e580000000f"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "f11e7e580000000c",
+		"type": "file",
+		"name": "overwrite, no newline",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e580000000d"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 220
+	},
+	{
+		"id": "f11e7e580000000d",
+		"type": "file in",
+		"name": "read lines",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "lines",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "utf8",
+		"allProps": true,
+		"wires": [
+			[
+				"f11e7e580000000e"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 220
+	},
+	{
+		"id": "f11e7e580000000e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"one\",\"two\"]",
+		"expectedType": "json",
+		"sequence": true,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 220
+	},
+	{
+		"id": "f11e7e580000000f",
+		"type": "mcu_test",
+		"name": "binary write, read buffer",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/c.bin",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "[0,1,2,253,254,255]",
+				"vt": "bin"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000010"
+			],
+			[
+				"f11e7e5800000013"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "f11e7e5800000010",
+		"type": "file",
+		"name": "overwrite buffer",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e5800000011"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 280
+	},
+	{
+		"id": "f11e7e5800000011",
+		"type": "file in",
+		"name": "read buffer",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000012"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 280
+	},
+	{
+		"id": "f11e7e5800000012",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,1,2,253,254,255]",
+		"expectedType": "bin",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 280
+	},
+	{
+		"id": "f11e7e5800000013",
+		"type": "mcu_test",
+		"name": "read hex",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/c.bin",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000014"
+			],
+			[
+				"f11e7e5800000016"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "f11e7e5800000014",
+		"type": "file in",
+		"name": "read hex",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "hex",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000015"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 340
+	},
+	{
+		"id": "f11e7e5800000015",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "000102fdfeff",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 340
+	},
+	{
+		"id": "f11e7e5800000016",
+		"type": "mcu_test",
+		"name": "read base64",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/c.bin",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000017"
+			],
+			[
+				"f11e7e5800000019"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "f11e7e5800000017",
+		"type": "file in",
+		"name": "read base64",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "base64",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000018"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 400
+	},
+	{
+		"id": "f11e7e5800000018",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "AAEC/f7/",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 400
+	},
+	{
+		"id": "f11e7e5800000019",
+		"type": "mcu_test",
+		"name": "write hex",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/d.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "48656c6c6f",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000001a"
+			],
+			[
+				"f11e7e580000001d"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "f11e7e580000001a",
+		"type": "file",
+		"name": "overwrite hex",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "hex",
+		"wires": [
+			[
+				"f11e7e580000001b"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 460
+	},
+	{
+		"id": "f11e7e580000001b",
+		"type": "file in",
+		"name": "read utf8",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e580000001c"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 460
+	},
+	{
+		"id": "f11e7e580000001c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "Hello",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 460
+	},
+	{
+		"id": "f11e7e580000001d",
+		"type": "mcu_test",
+		"name": "write base64",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/e.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "SGVsbG8=",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000001e"
+			],
+			[
+				"f11e7e5800000021"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "f11e7e580000001e",
+		"type": "file",
+		"name": "overwrite base64",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "base64",
+		"wires": [
+			[
+				"f11e7e580000001f"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 520
+	},
+	{
+		"id": "f11e7e580000001f",
+		"type": "file in",
+		"name": "read utf8",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000020"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 520
+	},
+	{
+		"id": "f11e7e5800000020",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "Hello",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 520
+	},
+	{
+		"id": "f11e7e5800000021",
+		"type": "mcu_test",
+		"name": "encoding set by msg",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/f.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "48656c6c6f",
+				"vt": "str"
+			},
+			{
+				"p": "encoding",
+				"v": "hex",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000022"
+			],
+			[
+				"f11e7e5800000025"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "f11e7e5800000022",
+		"type": "file",
+		"name": "overwrite setbymsg",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "setbymsg",
+		"wires": [
+			[
+				"f11e7e5800000023"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 580
+	},
+	{
+		"id": "f11e7e5800000023",
+		"type": "file in",
+		"name": "read utf8",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000024"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 580
+	},
+	{
+		"id": "f11e7e5800000024",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "Hello",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 580
+	},
+	{
+		"id": "f11e7e5800000025",
+		"type": "mcu_test",
+		"name": "stream 1300 bytes",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/g.bin",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000026"
+			],
+			[
+				"f11e7e580000002a"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "f11e7e5800000026",
+		"type": "function",
+		"name": "make 1300 bytes",
+		"func": "// 1300 bytes so File Read \"stream\" mode delivers several chunks. A Buffer, not a Uint8Array: Node-RED's File Write JSON-stringifies other objects\nconst b = Buffer.alloc ? Buffer.alloc(1300) : new Buffer(1300);\nfor (let i = 0; i < b.length; i++)\n\tb[i] = (i * 7) & 0xff;\nmsg.payload = b;\nmsg.expected = b;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"f11e7e5800000027"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 640
+	},
+	{
+		"id": "f11e7e5800000027",
+		"type": "file",
+		"name": "overwrite buffer",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e5800000028"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 640
+	},
+	{
+		"id": "f11e7e5800000028",
+		"type": "file in",
+		"name": "read stream",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "stream",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": true,
+		"wires": [
+			[
+				"f11e7e5800000029"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 640
+	},
+	{
+		"id": "f11e7e5800000029",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "expected",
+		"expectedType": "msg",
+		"sequence": true,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 1010,
+		"y": 640
+	},
+	{
+		"id": "f11e7e580000002a",
+		"type": "mcu_test",
+		"name": "createDir nested",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/sub/deeper/h.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "nested",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000002b"
+			],
+			[
+				"f11e7e580000002e"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "f11e7e580000002b",
+		"type": "file",
+		"name": "overwrite, createDir",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": true,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e580000002c"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 700
+	},
+	{
+		"id": "f11e7e580000002c",
+		"type": "file in",
+		"name": "read utf8",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e580000002d"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 700
+	},
+	{
+		"id": "f11e7e580000002d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "nested",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 700
+	},
+	{
+		"id": "f11e7e580000002e",
+		"type": "mcu_test",
+		"name": "read deleted file",
+		"expect": "error",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/a.txt",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000002f"
+			],
+			[
+				"f11e7e5800000032"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 760
+	},
+	{
+		"id": "f11e7e580000002f",
+		"type": "file",
+		"name": "delete file",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "delete",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e5800000030"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 760
+	},
+	{
+		"id": "f11e7e5800000030",
+		"type": "file in",
+		"name": "read deleted file",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000031"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 760
+	},
+	{
+		"id": "f11e7e5800000031",
+		"type": "mcu_test_assert",
+		"name": "must not succeed",
+		"property": "payload",
+		"compare": "any",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 760
+	},
+	{
+		"id": "f11e7e5800000032",
+		"type": "mcu_test",
+		"name": "empty file, read utf8",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/empty.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000033"
+			],
+			[
+				"f11e7e5800000036"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "f11e7e5800000033",
+		"type": "file",
+		"name": "overwrite, no newline",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e5800000034"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 820
+	},
+	{
+		"id": "f11e7e5800000034",
+		"type": "file in",
+		"name": "read utf8",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000035"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 820
+	},
+	{
+		"id": "f11e7e5800000035",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 820
+	},
+	{
+		"id": "f11e7e5800000036",
+		"type": "mcu_test",
+		"name": "empty file, read buffer",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/empty.txt",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000037"
+			],
+			[
+				"f11e7e5800000039"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 880
+	},
+	{
+		"id": "f11e7e5800000037",
+		"type": "file in",
+		"name": "read buffer",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000038"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 880
+	},
+	{
+		"id": "f11e7e5800000038",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[]",
+		"expectedType": "bin",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 880
+	},
+	{
+		"id": "f11e7e5800000039",
+		"type": "mcu_test",
+		"name": "empty file, read hex",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/empty.txt",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000003a"
+			],
+			[
+				"f11e7e580000003c"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "f11e7e580000003a",
+		"type": "file in",
+		"name": "read hex",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "hex",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e580000003b"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 940
+	},
+	{
+		"id": "f11e7e580000003b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 940
+	},
+	{
+		"id": "f11e7e580000003c",
+		"type": "mcu_test",
+		"name": "empty file, read base64",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/empty.txt",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000003d"
+			],
+			[
+				"f11e7e580000003f"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "f11e7e580000003d",
+		"type": "file in",
+		"name": "read base64",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "base64",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e580000003e"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1000
+	},
+	{
+		"id": "f11e7e580000003e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1000
+	},
+	{
+		"id": "f11e7e580000003f",
+		"type": "mcu_test",
+		"name": "empty file, read lines",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/empty.txt",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000040"
+			],
+			[
+				"f11e7e5800000042"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "f11e7e5800000040",
+		"type": "file in",
+		"name": "read lines",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "lines",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "utf8",
+		"allProps": true,
+		"wires": [
+			[
+				"f11e7e5800000041"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1060
+	},
+	{
+		"id": "f11e7e5800000041",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"\"]",
+		"expectedType": "json",
+		"sequence": true,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1060
+	},
+	{
+		"id": "f11e7e5800000042",
+		"type": "mcu_test",
+		"name": "empty file, read stream sends nothing",
+		"expect": "nothing",
+		"timeout": 1000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/empty.txt",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000043"
+			],
+			[
+				"f11e7e5800000045"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1120
+	},
+	{
+		"id": "f11e7e5800000043",
+		"type": "file in",
+		"name": "read stream",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "stream",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": true,
+		"wires": [
+			[
+				"f11e7e5800000044"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1120
+	},
+	{
+		"id": "f11e7e5800000044",
+		"type": "mcu_test_assert",
+		"name": "must not arrive",
+		"property": "payload",
+		"compare": "any",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1120
+	},
+	{
+		"id": "f11e7e5800000045",
+		"type": "mcu_test",
+		"name": "object payload, default encoding",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/obj1.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "{\"a\":1}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000046"
+			],
+			[
+				"f11e7e5800000049"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "f11e7e5800000046",
+		"type": "file",
+		"name": "overwrite",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e5800000047"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1180
+	},
+	{
+		"id": "f11e7e5800000047",
+		"type": "file in",
+		"name": "read utf8",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000048"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1180
+	},
+	{
+		"id": "f11e7e5800000048",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\":1}",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 1180
+	},
+	{
+		"id": "f11e7e5800000049",
+		"type": "mcu_test",
+		"name": "object payload, utf8 encoding",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/obj2.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "{\"a\":1}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000004a"
+			],
+			[
+				"f11e7e580000004d"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1240
+	},
+	{
+		"id": "f11e7e580000004a",
+		"type": "file",
+		"name": "overwrite",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "utf8",
+		"wires": [
+			[
+				"f11e7e580000004b"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1240
+	},
+	{
+		"id": "f11e7e580000004b",
+		"type": "file in",
+		"name": "read utf8",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e580000004c"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1240
+	},
+	{
+		"id": "f11e7e580000004c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\":1}",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 1240
+	},
+	{
+		"id": "f11e7e580000004d",
+		"type": "mcu_test",
+		"name": "number payload",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/num.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "42",
+				"vt": "num"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000004e"
+			],
+			[
+				"f11e7e5800000051"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "f11e7e580000004e",
+		"type": "file",
+		"name": "overwrite",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e580000004f"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1300
+	},
+	{
+		"id": "f11e7e580000004f",
+		"type": "file in",
+		"name": "read utf8",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000050"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1300
+	},
+	{
+		"id": "f11e7e5800000050",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "42",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 1300
+	},
+	{
+		"id": "f11e7e5800000051",
+		"type": "mcu_test",
+		"name": "boolean payload",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/bool.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "true",
+				"vt": "bool"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000052"
+			],
+			[
+				"f11e7e5800000055"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1360
+	},
+	{
+		"id": "f11e7e5800000052",
+		"type": "file",
+		"name": "overwrite",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e5800000053"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1360
+	},
+	{
+		"id": "f11e7e5800000053",
+		"type": "file in",
+		"name": "read utf8",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000054"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1360
+	},
+	{
+		"id": "f11e7e5800000054",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "true",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 1360
+	},
+	{
+		"id": "f11e7e5800000055",
+		"type": "mcu_test",
+		"name": "buffer payload skips appendNewline",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/nl.bin",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "[1,2,3]",
+				"vt": "bin"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000056"
+			],
+			[
+				"f11e7e5800000059"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "f11e7e5800000056",
+		"type": "file",
+		"name": "overwrite + newline",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": true,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e5800000057"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1420
+	},
+	{
+		"id": "f11e7e5800000057",
+		"type": "file in",
+		"name": "read buffer",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000058"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1420
+	},
+	{
+		"id": "f11e7e5800000058",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,2,3]",
+		"expectedType": "bin",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 1420
+	},
+	{
+		"id": "f11e7e5800000059",
+		"type": "mcu_test",
+		"name": "unknown msg.encoding",
+		"expect": "error",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/bogus.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "abc",
+				"vt": "str"
+			},
+			{
+				"p": "encoding",
+				"v": "bogus",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000005a"
+			],
+			[
+				"f11e7e580000005c"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1480
+	},
+	{
+		"id": "f11e7e580000005a",
+		"type": "file",
+		"name": "overwrite, setbymsg",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "setbymsg",
+		"wires": [
+			[
+				"f11e7e580000005b"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1480
+	},
+	{
+		"id": "f11e7e580000005b",
+		"type": "mcu_test_assert",
+		"name": "must not succeed",
+		"property": "payload",
+		"compare": "any",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1480
+	},
+	{
+		"id": "f11e7e580000005c",
+		"type": "mcu_test",
+		"name": "read a directory",
+		"expect": "error",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/sub",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000005d"
+			],
+			[
+				"f11e7e580000005f"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1540
+	},
+	{
+		"id": "f11e7e580000005d",
+		"type": "file in",
+		"name": "read utf8",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e580000005e"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1540
+	},
+	{
+		"id": "f11e7e580000005e",
+		"type": "mcu_test_assert",
+		"name": "must not succeed",
+		"property": "payload",
+		"compare": "any",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1540
+	},
+	{
+		"id": "f11e7e580000005f",
+		"type": "mcu_test",
+		"name": "delete missing file",
+		"expect": "error",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/missing.txt",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000060"
+			],
+			[
+				"f11e7e5800000062"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1600
+	},
+	{
+		"id": "f11e7e5800000060",
+		"type": "file",
+		"name": "delete file",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "delete",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e5800000061"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1600
+	},
+	{
+		"id": "f11e7e5800000061",
+		"type": "mcu_test_assert",
+		"name": "must not succeed",
+		"property": "payload",
+		"compare": "any",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1600
+	},
+	{
+		"id": "f11e7e5800000062",
+		"type": "mcu_test",
+		"name": "filename from msg.path",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "path",
+				"v": "${DIR}/path.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "via path",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000063"
+			],
+			[
+				"f11e7e5800000066"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1660
+	},
+	{
+		"id": "f11e7e5800000063",
+		"type": "file",
+		"name": "write to msg.path",
+		"filename": "path",
+		"filenameType": "msg",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e5800000064"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1660
+	},
+	{
+		"id": "f11e7e5800000064",
+		"type": "file in",
+		"name": "read msg.path",
+		"filename": "path",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000065"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1660
+	},
+	{
+		"id": "f11e7e5800000065",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "via path",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 1660
+	},
+	{
+		"id": "f11e7e5800000066",
+		"type": "mcu_test",
+		"name": "filename from env",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "via env",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e5800000067"
+			],
+			[
+				"f11e7e580000006a"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1720
+	},
+	{
+		"id": "f11e7e5800000067",
+		"type": "file",
+		"name": "write to ${DIR}/env.txt",
+		"filename": "${DIR}/env.txt",
+		"filenameType": "env",
+		"appendNewline": false,
+		"createDir": false,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"wires": [
+			[
+				"f11e7e5800000068"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1720
+	},
+	{
+		"id": "f11e7e5800000068",
+		"type": "file in",
+		"name": "read ${DIR}/env.txt",
+		"filename": "${DIR}/env.txt",
+		"filenameType": "env",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "none",
+		"allProps": false,
+		"wires": [
+			[
+				"f11e7e5800000069"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1720
+	},
+	{
+		"id": "f11e7e5800000069",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "via env",
+		"expectedType": "str",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 1720
+	},
+	{
+		"id": "f11e7e580000006a",
+		"type": "mcu_test",
+		"name": "lines rejoined by Join",
+		"expect": "output",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/b.txt",
+				"vt": "env"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11e7e580000006c"
+			],
+			[
+				"f11f000001"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1780
+	},
+	{
+		"id": "f11e7e580000006b",
+		"type": "join",
+		"name": "",
+		"mode": "auto",
+		"build": "string",
+		"property": "payload",
+		"propertyType": "msg",
+		"key": "topic",
+		"joiner": "\\n",
+		"joinerType": "str",
+		"accumulate": false,
+		"timeout": "",
+		"count": "",
+		"reduceRight": false,
+		"reduceExp": "",
+		"reduceInit": "",
+		"reduceInitType": "",
+		"reduceFixup": "",
+		"wires": [
+			[
+				"f11e7e580000006d"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 590,
+		"y": 1780
+	},
+	{
+		"id": "f11e7e580000006c",
+		"type": "file in",
+		"name": "read lines",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "lines",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "utf8",
+		"allProps": true,
+		"wires": [
+			[
+				"f11e7e580000006b"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 1780
+	},
+	{
+		"id": "f11e7e580000006d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"one\\ntwo\"",
+		"expectedType": "json",
+		"sequence": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 800,
+		"y": 1780
+	},
+	{
+		"id": "f11e7e580000006e",
+		"type": "catch",
+		"name": "",
+		"scope": null,
+		"uncaught": false,
+		"wires": [
+			[
+				"f11e7e580000006f"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 1010,
+		"y": 2140
+	},
+	{
+		"id": "f11e7e580000006f",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 1220,
+		"y": 2140
+	},
+	{
+		"id": "f11e7e5800000070",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "f11e7e5800000000",
+		"x": 380,
+		"y": 2200
+	},
+	{
+		"id": "f11f000001",
+		"type": "mcu_test",
+		"name": "read lines: without message properties, each line is a new message",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/b.txt",
+				"vt": "env"
+			},
+			{
+				"p": "extra",
+				"v": "dropped",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11f000002"
+			],
+			[
+				"f11f000006"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1900
+	},
+	{
+		"type": "function",
+		"name": "stash _test",
+		"func": "flow.set(\"fileTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"id": "f11f000002",
+		"z": "f11e7e5800000000",
+		"x": 370,
+		"y": 1900,
+		"wires": [
+			[
+				"f11f000003"
+			]
+		]
+	},
+	{
+		"type": "file in",
+		"name": "",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "lines",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "utf8",
+		"allProps": false,
+		"id": "f11f000003",
+		"z": "f11e7e5800000000",
+		"x": 570,
+		"y": 1900,
+		"wires": [
+			[
+				"f11f000004"
+			]
+		]
+	},
+	{
+		"type": "function",
+		"name": "restore _test, keys",
+		"func": "msg._test = flow.get(\"fileTest\");\nmsg.payload = Object.keys(msg).filter(k => (\"_msgid\" !== k) && (\"_test\" !== k)).sort();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"id": "f11f000004",
+		"z": "f11e7e5800000000",
+		"x": 770,
+		"y": 1900,
+		"wires": [
+			[
+				"f11f000005"
+			]
+		]
+	},
+	{
+		"id": "f11f000005",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[[\"filename\", \"parts\", \"payload\", \"topic\"], [\"filename\", \"parts\", \"payload\", \"topic\"]]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 970,
+		"y": 1900
+	},
+	{
+		"id": "f11f000006",
+		"type": "mcu_test",
+		"name": "read error, with send message on error (records the message)",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "filename",
+				"v": "${DIR}/no-such-file.txt",
+				"vt": "env"
+			},
+			{
+				"p": "payload",
+				"v": "gone",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11f000007"
+			],
+			[
+				"f11f000009"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 1960
+	},
+	{
+		"type": "file in",
+		"name": "",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": true,
+		"encoding": "utf8",
+		"allProps": false,
+		"id": "f11f000007",
+		"z": "f11e7e5800000000",
+		"x": 370,
+		"y": 1960,
+		"wires": [
+			[
+				"f11f000008"
+			]
+		]
+	},
+	{
+		"type": "function",
+		"name": "record",
+		"func": "flow.set(\"sentOnError\", {payload: msg.hasOwnProperty(\"payload\"), error: undefined !== msg.error});\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"id": "f11f000008",
+		"z": "f11e7e5800000000",
+		"x": 570,
+		"y": 1960,
+		"wires": [
+			[]
+		]
+	},
+	{
+		"id": "f11f000009",
+		"type": "mcu_test",
+		"name": "read error, with send message on error: the message has the error and no payload",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11f00000a"
+			],
+			[
+				"f11f00000c"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 2020
+	},
+	{
+		"type": "function",
+		"name": "recorded",
+		"func": "msg.payload = flow.get(\"sentOnError\") ?? null;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"id": "f11f00000a",
+		"z": "f11e7e5800000000",
+		"x": 370,
+		"y": 2020,
+		"wires": [
+			[
+				"f11f00000b"
+			]
+		]
+	},
+	{
+		"id": "f11f00000b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"payload\": false, \"error\": true}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 570,
+		"y": 2020
+	},
+	{
+		"id": "f11f00000c",
+		"type": "mcu_test",
+		"name": "write the last line of a sequence: no newline after it (overwrite leaves only the last)",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 5000,
+		"props": [
+			{
+				"p": "sequence",
+				"v": "[{\"payload\": \"x\", \"parts\": {\"id\": \"W\", \"index\": 0, \"count\": 3, \"type\": \"string\", \"ch\": \"\\n\"}}, {\"payload\": \"y\", \"parts\": {\"id\": \"W\", \"index\": 1, \"count\": 3, \"type\": \"string\", \"ch\": \"\\n\"}}, {\"payload\": \"z\", \"parts\": {\"id\": \"W\", \"index\": 2, \"count\": 3, \"type\": \"string\", \"ch\": \"\\n\"}}]",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"f11f00000d"
+			],
+			[
+				"f11e7e5800000070"
+			]
+		],
+		"z": "f11e7e5800000000",
+		"x": 170,
+		"y": 2080
+	},
+	{
+		"type": "function",
+		"name": "send to file",
+		"func": "const name = env.get(\"DIR\") + \"/seq.txt\";\nconst m = msg.sequence;\nfor (const item of m)\n\tnode.send({...item, filename: name, test: msg.test, _test: msg._test});\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"id": "f11f00000d",
+		"z": "f11e7e5800000000",
+		"x": 370,
+		"y": 2080,
+		"wires": [
+			[
+				"f11f00000e"
+			]
+		]
+	},
+	{
+		"type": "file",
+		"name": "",
+		"filename": "filename",
+		"filenameType": "msg",
+		"appendNewline": true,
+		"createDir": true,
+		"overwriteFile": "true",
+		"encoding": "none",
+		"id": "f11f00000e",
+		"z": "f11e7e5800000000",
+		"x": 570,
+		"y": 2080,
+		"wires": [
+			[
+				"f11f00000f"
+			]
+		]
+	},
+	{
+		"type": "function",
+		"name": "read when done",
+		"func": "if (msg.parts?.index !== 2) return null;\nreturn {filename: msg.filename, test: msg.test, _test: msg._test};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"id": "f11f00000f",
+		"z": "f11e7e5800000000",
+		"x": 770,
+		"y": 2080,
+		"wires": [
+			[
+				"f11f000010"
+			]
+		]
+	},
+	{
+		"type": "file in",
+		"name": "",
+		"filename": "filename",
+		"filenameType": "msg",
+		"format": "utf8",
+		"chunk": false,
+		"sendError": false,
+		"encoding": "utf8",
+		"allProps": true,
+		"id": "f11f000010",
+		"z": "f11e7e5800000000",
+		"x": 970,
+		"y": 2080,
+		"wires": [
+			[
+				"f11f000011"
+			]
+		]
+	},
+	{
+		"id": "f11f000011",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"z\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "f11e7e5800000000",
+		"x": 1170,
+		"y": 2080
+	}
+]

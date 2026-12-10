@@ -1,0 +1,1593 @@
+[
+	{
+		"id": "786d6c0000000000",
+		"type": "tab",
+		"label": "XML tests",
+		"disabled": false,
+		"info": "Tests of the XML node: XML to object, and object to XML. Expected values are what Node-RED 5 (xml2js 0.6.2) produces. On Node-RED MCU Edition, msg.options supports only attrkey, charkey, headless, and renderOpts {pretty: false}: the tests of other options expect an error there."
+	},
+	{
+		"id": "786d6c0100000001",
+		"type": "mcu_test",
+		"name": "parse: attributes, repeated elements, empty element, mixed content",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<a x=\\\"1\\\" y=\\\"&amp;2\\\"><b>hi</b><b> yo </b><c/><d z=\\\"3\\\">t</d><e>one<f/>two</e></a>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000002"
+			],
+			[
+				"786d6c0100000004"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "786d6c0100000002",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000003"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 100
+	},
+	{
+		"id": "786d6c0100000003",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\": {\"$\": {\"x\": \"1\", \"y\": \"&2\"}, \"b\": [\"hi\", \" yo \"], \"c\": [\"\"], \"d\": [{\"_\": \"t\", \"$\": {\"z\": \"3\"}}], \"e\": [{\"_\": \"onetwo\", \"f\": [\"\"]}]}}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 100
+	},
+	{
+		"id": "786d6c0100000004",
+		"type": "mcu_test",
+		"name": "parse: empty root is an empty string",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<r/>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000005"
+			],
+			[
+				"786d6c0100000007"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "786d6c0100000005",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000006"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "786d6c0100000006",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"r\": \"\"}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "786d6c0100000007",
+		"type": "mcu_test",
+		"name": "parse: whitespace-only text is kept when it is the only content",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<r>  </r>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000008"
+			],
+			[
+				"786d6c010000000a"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "786d6c0100000008",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000009"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "786d6c0100000009",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"r\": \"  \"}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 220
+	},
+	{
+		"id": "786d6c010000000a",
+		"type": "mcu_test",
+		"name": "parse: attributes only",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<r a=\\\"1\\\"/>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c010000000b"
+			],
+			[
+				"786d6c010000000d"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "786d6c010000000b",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c010000000c"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "786d6c010000000c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"r\": {\"$\": {\"a\": \"1\"}}}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 280
+	},
+	{
+		"id": "786d6c010000000d",
+		"type": "mcu_test",
+		"name": "parse: text around an element keeps its whitespace",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<r> a <b/> c </r>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c010000000e"
+			],
+			[
+				"786d6c0100000010"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "786d6c010000000e",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c010000000f"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "786d6c010000000f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"r\": {\"_\": \" a  c \", \"b\": [\"\"]}}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 340
+	},
+	{
+		"id": "786d6c0100000010",
+		"type": "mcu_test",
+		"name": "parse: whitespace between elements is dropped",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<r>\\n  <b>1</b>\\n</r>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000011"
+			],
+			[
+				"786d6c0100000013"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "786d6c0100000011",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000012"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 400
+	},
+	{
+		"id": "786d6c0100000012",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"r\": {\"b\": [\"1\"]}}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 400
+	},
+	{
+		"id": "786d6c0100000013",
+		"type": "mcu_test",
+		"name": "parse: CDATA and references",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<r><![CDATA[<raw>&]]> &lt;&#65;</r>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000014"
+			],
+			[
+				"786d6c0100000016"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "786d6c0100000014",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000015"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "786d6c0100000015",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"r\": \"<raw>& <A\"}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 460
+	},
+	{
+		"id": "786d6c0100000016",
+		"type": "mcu_test",
+		"name": "parse: declaration and comments are ignored",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<?xml version=\\\"1.0\\\"?><!-- c --><r>1</r>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000017"
+			],
+			[
+				"786d6c0100000019"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "786d6c0100000017",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000018"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 520
+	},
+	{
+		"id": "786d6c0100000018",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"r\": \"1\"}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 520
+	},
+	{
+		"id": "786d6c0100000019",
+		"type": "mcu_test",
+		"name": "parse: node attribute and text keys",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<r a=\\\"1\\\">t</r>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c010000001a"
+			],
+			[
+				"786d6c010000001c"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "786d6c010000001a",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "@",
+		"chr": "#",
+		"wires": [
+			[
+				"786d6c010000001b"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 580
+	},
+	{
+		"id": "786d6c010000001b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"r\": {\"#\": \"t\", \"@\": {\"a\": \"1\"}}}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 580
+	},
+	{
+		"id": "786d6c010000001c",
+		"type": "mcu_test",
+		"name": "parse: msg.options attrkey and charkey",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<r a=\\\"1\\\">t</r>\"",
+				"vt": "json"
+			},
+			{
+				"p": "options",
+				"v": "{\"attrkey\": \"@\", \"charkey\": \"#\"}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c010000001d"
+			],
+			[
+				"786d6c010000001f"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "786d6c010000001d",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c010000001e"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 640
+	},
+	{
+		"id": "786d6c010000001e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"r\": {\"#\": \"t\", \"@\": {\"a\": \"1\"}}}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 640
+	},
+	{
+		"id": "786d6c010000001f",
+		"type": "mcu_test",
+		"name": "parse: empty string is null",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000020"
+			],
+			[
+				"786d6c0100000022"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "786d6c0100000020",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000021"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 700
+	},
+	{
+		"id": "786d6c0100000021",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "null",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 700
+	},
+	{
+		"id": "786d6c0100000022",
+		"type": "mcu_test",
+		"name": "parse: msg.options explicitArray (unsupported on MCU)",
+		"expect": "output",
+		"expectMCU": "error",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<r><b>1</b></r>\"",
+				"vt": "json"
+			},
+			{
+				"p": "options",
+				"v": "{\"explicitArray\": false}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000023"
+			],
+			[
+				"786d6c0100000025"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 760
+	},
+	{
+		"id": "786d6c0100000023",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000024"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 760
+	},
+	{
+		"id": "786d6c0100000024",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"r\": {\"b\": \"1\"}}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 760
+	},
+	{
+		"id": "786d6c0100000025",
+		"type": "mcu_test",
+		"name": "parse: invalid XML is an error",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<a><b></a>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000026"
+			],
+			[
+				"786d6c0100000027"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "786d6c0100000026",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 820
+	},
+	{
+		"id": "786d6c0100000027",
+		"type": "mcu_test",
+		"name": "parse: a number is not converted",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 500,
+		"props": [
+			{
+				"p": "payload",
+				"v": "5",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000028"
+			],
+			[
+				"786d6c0100000029"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 880
+	},
+	{
+		"id": "786d6c0100000028",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 880
+	},
+	{
+		"id": "786d6c0100000029",
+		"type": "mcu_test",
+		"name": "no payload: the message is passed on",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c010000002a"
+			],
+			[
+				"786d6c010000002d"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "786d6c010000002a",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c010000002b"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 940
+	},
+	{
+		"id": "786d6c010000002b",
+		"type": "function",
+		"name": "has payload",
+		"func": "msg.payload = \"payload\" in msg;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"786d6c010000002c"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 940
+	},
+	{
+		"id": "786d6c010000002c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "false",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 830,
+		"y": 940
+	},
+	{
+		"id": "786d6c010000002d",
+		"type": "mcu_test",
+		"name": "build: attributes, repeated elements, empty element, text, escaping",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\": {\"$\": {\"x\": \"1&\\\"\"}, \"b\": [\"hi<\", \"yo\"], \"c\": \"\", \"_\": \"text\"}}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c010000002e"
+			],
+			[
+				"786d6c0100000030"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "786d6c010000002e",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c010000002f"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 1000
+	},
+	{
+		"id": "786d6c010000002f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?><a x=\\\"1&amp;&quot;\\\"><b>hi&lt;</b><b>yo</b><c/>text</a>\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 1000
+	},
+	{
+		"id": "786d6c0100000030",
+		"type": "mcu_test",
+		"name": "build: text before an element",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\": {\"_\": \"t\", \"b\": \"x\"}}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000031"
+			],
+			[
+				"786d6c0100000033"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "786d6c0100000031",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000032"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 1060
+	},
+	{
+		"id": "786d6c0100000032",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?><a>t<b>x</b></a>\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 1060
+	},
+	{
+		"id": "786d6c0100000033",
+		"type": "mcu_test",
+		"name": "build: more than one key is wrapped in root",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\": 1, \"b\": 2}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000034"
+			],
+			[
+				"786d6c0100000036"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 1120
+	},
+	{
+		"id": "786d6c0100000034",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000035"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 1120
+	},
+	{
+		"id": "786d6c0100000035",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?><root><a>1</a><b>2</b></root>\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 1120
+	},
+	{
+		"id": "786d6c0100000036",
+		"type": "mcu_test",
+		"name": "build: booleans, null, numbers",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\": {\"b\": {\"c\": true, \"d\": null, \"e\": 3.5}}}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000037"
+			],
+			[
+				"786d6c0100000039"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "786d6c0100000037",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000038"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 1180
+	},
+	{
+		"id": "786d6c0100000038",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?><a><b><c>true</c><d/><e>3.5</e></b></a>\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 1180
+	},
+	{
+		"id": "786d6c0100000039",
+		"type": "mcu_test",
+		"name": "build: array of elements with attributes and children",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\": {\"b\": [{\"$\": {\"k\": \"v\"}, \"_\": \"z\"}, {\"f\": \"g\"}]}}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c010000003a"
+			],
+			[
+				"786d6c010000003c"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 1240
+	},
+	{
+		"id": "786d6c010000003a",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c010000003b"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 1240
+	},
+	{
+		"id": "786d6c010000003b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?><a><b k=\\\"v\\\">z</b><b><f>g</f></b></a>\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 1240
+	},
+	{
+		"id": "786d6c010000003c",
+		"type": "mcu_test",
+		"name": "build: control characters in text and attributes",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\": {\"$\": {\"k\": \"a<>&\\\"'\\r\\n\\t\"}, \"_\": \"a<>&\\\"'\\r\\n\\t\"}}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c010000003d"
+			],
+			[
+				"786d6c010000003f"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "786d6c010000003d",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c010000003e"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 1300
+	},
+	{
+		"id": "786d6c010000003e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?><a k=\\\"a&lt;>&amp;&quot;'&#xD;&#xA;&#x9;\\\">a&lt;&gt;&amp;\\\"'&#xD;\\n\\t</a>\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 1300
+	},
+	{
+		"id": "786d6c010000003f",
+		"type": "mcu_test",
+		"name": "build: msg.options headless",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\": {\"b\": \"x\"}}",
+				"vt": "json"
+			},
+			{
+				"p": "options",
+				"v": "{\"headless\": true, \"renderOpts\": {\"pretty\": false}}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000040"
+			],
+			[
+				"786d6c0100000042"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 1360
+	},
+	{
+		"id": "786d6c0100000040",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000041"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 1360
+	},
+	{
+		"id": "786d6c0100000041",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"<a><b>x</b></a>\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 1360
+	},
+	{
+		"id": "786d6c0100000042",
+		"type": "mcu_test",
+		"name": "build: msg.options without renderOpts pretty prints (unsupported on MCU)",
+		"expect": "output",
+		"expectMCU": "error",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\": {\"b\": \"x\"}}",
+				"vt": "json"
+			},
+			{
+				"p": "options",
+				"v": "{\"headless\": true}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000043"
+			],
+			[
+				"786d6c0100000045"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "786d6c0100000043",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000044"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "786d6c0100000044",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"<a>\\n  <b>x</b>\\n</a>\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 1420
+	},
+	{
+		"id": "786d6c0100000045",
+		"type": "mcu_test",
+		"name": "round trip: XML to object to XML",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"<a x=\\\"1\\\"><b>t</b><b>u</b></a>\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"786d6c0100000046"
+			],
+			[
+				"786d6c010000004c"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 1480
+	},
+	{
+		"id": "786d6c0100000046",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000047"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 1480
+	},
+	{
+		"id": "786d6c0100000047",
+		"type": "xml",
+		"name": "",
+		"property": "payload",
+		"attr": "",
+		"chr": "",
+		"wires": [
+			[
+				"786d6c0100000048"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 1480
+	},
+	{
+		"id": "786d6c0100000048",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\" standalone=\\\"yes\\\"?><a x=\\\"1\\\"><b>t</b><b>u</b></a>\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 830,
+		"y": 1480
+	},
+	{
+		"id": "786d6c0100000049",
+		"type": "catch",
+		"name": "",
+		"scope": null,
+		"uncaught": false,
+		"wires": [
+			[
+				"786d6c010000004a"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 1540
+	},
+	{
+		"id": "786d6c010000004a",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "786d6c0000000000",
+		"x": 610,
+		"y": 1540
+	},
+	{
+		"id": "786d6c010000004b",
+		"type": "inject",
+		"name": "run tests",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "1",
+		"topic": "",
+		"wires": [
+			[
+				"786d6c0100000001"
+			]
+		],
+		"z": "786d6c0000000000",
+		"x": 170,
+		"y": 1600
+	},
+	{
+		"id": "786d6c010000004c",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "786d6c0000000000",
+		"x": 390,
+		"y": 1600
+	}
+]

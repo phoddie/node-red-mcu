@@ -1,0 +1,2447 @@
+[
+	{
+		"id": "7c90e00000000000",
+		"type": "tab",
+		"label": "TCP tests",
+		"disabled": false,
+		"info": "TCP In and TCP Out. Most tests run on loopback (127.0.0.1) within this flow: TCP Out clients send to TCP In servers, and TCP Out servers send to TCP In clients. The reply tests use the TCP service of the test server (tests/server/server.js), at jphair2026.local:18890: it sends \"hello\\n\" on connect, then echoes what it receives.\n\nA function after each test node records the current test in flow context; the function after each TCP In passes only messages that arrive during its test, and restores msg._test.",
+		"env": []
+	},
+	{
+		"id": "7c90e00100000007",
+		"type": "tcp in",
+		"name": "18901 buffer",
+		"server": "server",
+		"host": "",
+		"port": "18901",
+		"datamode": "stream",
+		"datatype": "buffer",
+		"newline": "",
+		"topic": "tcp-topic",
+		"trim": false,
+		"base64": false,
+		"tls": "",
+		"wires": [
+			[
+				"7c90e00100000008",
+				"7c90e0010000000c",
+				"7c90e0010000004c"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "7c90e00100000011",
+		"type": "tcp in",
+		"name": "18902 utf8",
+		"server": "server",
+		"host": "",
+		"port": "18902",
+		"datamode": "stream",
+		"datatype": "utf8",
+		"newline": "",
+		"topic": "",
+		"trim": false,
+		"base64": false,
+		"tls": "",
+		"wires": [
+			[
+				"7c90e00100000012",
+				"7c90e0010000003b",
+				"7c90e0010000003f",
+				"7c90e00100000043",
+				"7c90e00100000047",
+				"7c90e00100000050"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 280
+	},
+	{
+		"id": "7c90e00100000018",
+		"type": "tcp in",
+		"name": "18903 utf8, split \\n",
+		"server": "server",
+		"host": "",
+		"port": "18903",
+		"datamode": "stream",
+		"datatype": "utf8",
+		"newline": "\\n",
+		"topic": "",
+		"trim": false,
+		"base64": false,
+		"tls": "",
+		"wires": [
+			[
+				"7c90e00100000019"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 400
+	},
+	{
+		"id": "7c90e0010000001e",
+		"type": "tcp in",
+		"name": "18904 utf8, split \\n, keep",
+		"server": "server",
+		"host": "",
+		"port": "18904",
+		"datamode": "stream",
+		"datatype": "utf8",
+		"newline": "\\n",
+		"topic": "",
+		"trim": true,
+		"base64": false,
+		"tls": "",
+		"wires": [
+			[
+				"7c90e0010000001f"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 460
+	},
+	{
+		"id": "7c90e00100000024",
+		"type": "tcp in",
+		"name": "18905 buffer, \\n",
+		"server": "server",
+		"host": "",
+		"port": "18905",
+		"datamode": "stream",
+		"datatype": "buffer",
+		"newline": "\\n",
+		"topic": "",
+		"trim": false,
+		"base64": false,
+		"tls": "",
+		"wires": [
+			[
+				"7c90e00100000025"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 520
+	},
+	{
+		"id": "7c90e0010000002a",
+		"type": "tcp in",
+		"name": "18906 base64",
+		"server": "server",
+		"host": "",
+		"port": "18906",
+		"datamode": "stream",
+		"datatype": "base64",
+		"newline": "",
+		"topic": "",
+		"trim": false,
+		"base64": false,
+		"tls": "",
+		"wires": [
+			[
+				"7c90e0010000002b"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 580
+	},
+	{
+		"id": "7c90e00100000030",
+		"type": "tcp in",
+		"name": "18907 single buffer",
+		"server": "server",
+		"host": "",
+		"port": "18907",
+		"datamode": "single",
+		"datatype": "buffer",
+		"newline": "",
+		"topic": "",
+		"trim": false,
+		"base64": false,
+		"tls": "",
+		"wires": [
+			[
+				"7c90e00100000031"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 640
+	},
+	{
+		"id": "7c90e00100000036",
+		"type": "tcp in",
+		"name": "18908 single utf8",
+		"server": "server",
+		"host": "",
+		"port": "18908",
+		"datamode": "single",
+		"datatype": "utf8",
+		"newline": "",
+		"topic": "",
+		"trim": false,
+		"base64": false,
+		"tls": "",
+		"wires": [
+			[
+				"7c90e00100000037"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 700
+	},
+	{
+		"id": "7c90e00100000054",
+		"type": "tcp out",
+		"name": "server 18911",
+		"host": "",
+		"port": "18911",
+		"beserver": "server",
+		"base64": false,
+		"end": false,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 1120
+	},
+	{
+		"id": "7c90e0010000005e",
+		"type": "tcp out",
+		"name": "server 18912, close",
+		"host": "",
+		"port": "18912",
+		"beserver": "server",
+		"base64": false,
+		"end": true,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 1240
+	},
+	{
+		"id": "7c90e00100000001",
+		"type": "status",
+		"name": "connections",
+		"scope": [
+			"7c90e00100000006",
+			"7c90e00100000010",
+			"7c90e00100000016",
+			"7c90e0010000001d",
+			"7c90e00100000023",
+			"7c90e00100000029",
+			"7c90e0010000002f",
+			"7c90e00100000035",
+			"7c90e0010000004b",
+			"7c90e00100000055",
+			"7c90e0010000005f",
+			"7c90e00100000062"
+		],
+		"wires": [
+			[
+				"7c90e00100000003"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 40
+	},
+	{
+		"id": "7c90e00100000002",
+		"type": "inject",
+		"name": "fallback (30 s)",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "30",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"7c90e00100000003"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 40
+	},
+	{
+		"id": "7c90e00100000003",
+		"type": "function",
+		"name": "run tests (when connections are ready)",
+		"func": "// starts the tests once each connection that should succeed is ready, or when the fallback fires\nconst WAITING = {\n\t\"7c90e00100000006\": \"to 18901\",\n\t\"7c90e00100000010\": \"to 18902\",\n\t\"7c90e00100000016\": \"to 18903\",\n\t\"7c90e0010000001d\": \"to 18904\",\n\t\"7c90e00100000023\": \"to 18905\",\n\t\"7c90e00100000029\": \"to 18906\",\n\t\"7c90e0010000002f\": \"to 18907, close\",\n\t\"7c90e00100000035\": \"to 18908, close\",\n\t\"7c90e0010000004b\": \"to 18901, base64\",\n\t\"7c90e00100000055\": \"client of 18911\",\n\t\"7c90e0010000005f\": \"single client of 18912\",\n\t\"7c90e00100000062\": \"test server TCP\"\n};\t\t// id of the node reporting the connection's status, or of its {ready: id} message: connection name\nif (context.get(\"started\"))\n\treturn null;\nlet waiting = context.get(\"waiting\") ?? WAITING, id;\nif (msg.status) {\n\tif (\"green\" !== msg.status.fill)\n\t\treturn null;\n\tid = msg.status.source?.id;\n}\nelse\n\tid = msg.ready;\nif (undefined !== id) {\n\twaiting = Object.fromEntries(Object.entries(waiting).filter(([key]) => key !== id));\n\tcontext.set(\"waiting\", waiting);\n\tif (Object.keys(waiting).length)\n\t\treturn null;\n}\nelse\n\tnode.warn(\"starting the tests before every connection was ready, still waiting for: \" + Object.values(waiting).join(\", \"));\ncontext.set(\"started\", true);\nreturn {};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "// context outlives a deploy (until Node-RED restarts): start each run without the earlier state\ncontext.set(\"started\", undefined);\ncontext.set(\"waiting\", undefined);\n",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000004"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 40
+	},
+	{
+		"id": "7c90e00100000004",
+		"type": "mcu_test",
+		"name": "TCP In server: stream of buffers",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "abc",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e00100000005"
+			],
+			[
+				"7c90e0010000000a"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "7c90e00100000005",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000006"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "7c90e00100000006",
+		"type": "tcp out",
+		"name": "to 18901",
+		"host": "127.0.0.1",
+		"port": "18901",
+		"beserver": "client",
+		"base64": false,
+		"end": false,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "7c90e00100000008",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000004\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000004\";\nmsg.payload = Array.from(msg.payload);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000009"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 160
+	},
+	{
+		"id": "7c90e00100000009",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[97,98,99]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 160
+	},
+	{
+		"id": "7c90e0010000000a",
+		"type": "mcu_test",
+		"name": "TCP In server: msg.topic, msg.ip, msg.port, msg._session",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "abc",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e0010000000b"
+			],
+			[
+				"7c90e0010000000e"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "7c90e0010000000b",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000006"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "7c90e0010000000c",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e0010000000a\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e0010000000a\";\nmsg.payload = [msg.topic, String(msg.ip).startsWith(\"::ffff:\") ? String(msg.ip).slice(7) : String(msg.ip), typeof msg.port, msg._session?.type, typeof msg._session?.id];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000000d"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 220
+	},
+	{
+		"id": "7c90e0010000000d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"tcp-topic\",\"127.0.0.1\",\"number\",\"tcp\",\"string\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 220
+	},
+	{
+		"id": "7c90e0010000000e",
+		"type": "mcu_test",
+		"name": "TCP In server: stream of UTF-8 text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "héllo €",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e0010000000f"
+			],
+			[
+				"7c90e00100000014"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "7c90e0010000000f",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000010"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "7c90e00100000010",
+		"type": "tcp out",
+		"name": "to 18902",
+		"host": "127.0.0.1",
+		"port": "18902",
+		"beserver": "client",
+		"base64": false,
+		"end": false,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 280
+	},
+	{
+		"id": "7c90e00100000012",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e0010000000e\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e0010000000e\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000013"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 280
+	},
+	{
+		"id": "7c90e00100000013",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"héllo €\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 280
+	},
+	{
+		"id": "7c90e00100000014",
+		"type": "mcu_test",
+		"name": "TCP In server: text split at the delimiter",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e00100000015"
+			],
+			[
+				"7c90e0010000001b"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "7c90e00100000015",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000017"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "7c90e00100000016",
+		"type": "tcp out",
+		"name": "to 18903",
+		"host": "127.0.0.1",
+		"port": "18903",
+		"beserver": "client",
+		"base64": false,
+		"end": false,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 340
+	},
+	{
+		"id": "7c90e00100000017",
+		"type": "function",
+		"name": "two writes",
+		"func": "return [[{_test: msg._test, payload: \"one\\ntwo\\nthr\"}, {_test: msg._test, payload: \"ee\\n\"}]];\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000016"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 340
+	},
+	{
+		"id": "7c90e00100000019",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000014\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000014\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000001a"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 400
+	},
+	{
+		"id": "7c90e0010000001a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"one\",\"two\",\"three\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 3,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 400
+	},
+	{
+		"id": "7c90e0010000001b",
+		"type": "mcu_test",
+		"name": "TCP In server: split, keeping the delimiter",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"a\\nb\\n\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e0010000001c"
+			],
+			[
+				"7c90e00100000021"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "7c90e0010000001c",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000001d"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "7c90e0010000001d",
+		"type": "tcp out",
+		"name": "to 18904",
+		"host": "127.0.0.1",
+		"port": "18904",
+		"beserver": "client",
+		"base64": false,
+		"end": false,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 460
+	},
+	{
+		"id": "7c90e0010000001f",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e0010000001b\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e0010000001b\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000020"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 460
+	},
+	{
+		"id": "7c90e00100000020",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"a\\n\",\"b\\n\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 460
+	},
+	{
+		"id": "7c90e00100000021",
+		"type": "mcu_test",
+		"name": "TCP In server: buffers are not split at the delimiter",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"a\\nb\\n\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e00100000022"
+			],
+			[
+				"7c90e00100000027"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "7c90e00100000022",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000023"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 520
+	},
+	{
+		"id": "7c90e00100000023",
+		"type": "tcp out",
+		"name": "to 18905",
+		"host": "127.0.0.1",
+		"port": "18905",
+		"beserver": "client",
+		"base64": false,
+		"end": false,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 520
+	},
+	{
+		"id": "7c90e00100000025",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000021\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000021\";\nmsg.payload = Array.from(msg.payload);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000026"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 520
+	},
+	{
+		"id": "7c90e00100000026",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[97,10,98,10]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 520
+	},
+	{
+		"id": "7c90e00100000027",
+		"type": "mcu_test",
+		"name": "TCP In server: stream as base64",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "[0, 1, 255]",
+				"vt": "bin"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e00100000028"
+			],
+			[
+				"7c90e0010000002d"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "7c90e00100000028",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000029"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 580
+	},
+	{
+		"id": "7c90e00100000029",
+		"type": "tcp out",
+		"name": "to 18906",
+		"host": "127.0.0.1",
+		"port": "18906",
+		"beserver": "client",
+		"base64": false,
+		"end": false,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 580
+	},
+	{
+		"id": "7c90e0010000002b",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000027\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000027\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000002c"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 580
+	},
+	{
+		"id": "7c90e0010000002c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"AAH/\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 580
+	},
+	{
+		"id": "7c90e0010000002d",
+		"type": "mcu_test",
+		"name": "TCP In server: single buffer, when the client closes",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "abc",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e0010000002e"
+			],
+			[
+				"7c90e00100000033"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "7c90e0010000002e",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000002f"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 640
+	},
+	{
+		"id": "7c90e0010000002f",
+		"type": "tcp out",
+		"name": "to 18907, close",
+		"host": "127.0.0.1",
+		"port": "18907",
+		"beserver": "client",
+		"base64": false,
+		"end": true,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 640
+	},
+	{
+		"id": "7c90e00100000031",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e0010000002d\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e0010000002d\";\nmsg.payload = Array.from(msg.payload);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000032"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 640
+	},
+	{
+		"id": "7c90e00100000032",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[97,98,99]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 640
+	},
+	{
+		"id": "7c90e00100000033",
+		"type": "mcu_test",
+		"name": "TCP In server: single text, when the client closes",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "hello",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e00100000034"
+			],
+			[
+				"7c90e00100000039"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "7c90e00100000034",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000035"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 700
+	},
+	{
+		"id": "7c90e00100000035",
+		"type": "tcp out",
+		"name": "to 18908, close",
+		"host": "127.0.0.1",
+		"port": "18908",
+		"beserver": "client",
+		"base64": false,
+		"end": true,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 700
+	},
+	{
+		"id": "7c90e00100000037",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000033\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000033\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000038"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 700
+	},
+	{
+		"id": "7c90e00100000038",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"hello\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 700
+	},
+	{
+		"id": "7c90e00100000039",
+		"type": "mcu_test",
+		"name": "TCP Out client: send number",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "42",
+				"vt": "num"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e0010000003a"
+			],
+			[
+				"7c90e0010000003d"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 760
+	},
+	{
+		"id": "7c90e0010000003a",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000010"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 760
+	},
+	{
+		"id": "7c90e0010000003b",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000039\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000039\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000003c"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 760
+	},
+	{
+		"id": "7c90e0010000003c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"42\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 760
+	},
+	{
+		"id": "7c90e0010000003d",
+		"type": "mcu_test",
+		"name": "TCP Out client: send object",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\":1}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e0010000003e"
+			],
+			[
+				"7c90e00100000041"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "7c90e0010000003e",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000010"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 820
+	},
+	{
+		"id": "7c90e0010000003f",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e0010000003d\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e0010000003d\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000040"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 820
+	},
+	{
+		"id": "7c90e00100000040",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"[object Object]\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 820
+	},
+	{
+		"id": "7c90e00100000041",
+		"type": "mcu_test",
+		"name": "TCP Out client: send boolean",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "true",
+				"vt": "bool"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e00100000042"
+			],
+			[
+				"7c90e00100000045"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 880
+	},
+	{
+		"id": "7c90e00100000042",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000010"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 880
+	},
+	{
+		"id": "7c90e00100000043",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000041\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000041\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000044"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 880
+	},
+	{
+		"id": "7c90e00100000044",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"true\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 880
+	},
+	{
+		"id": "7c90e00100000045",
+		"type": "mcu_test",
+		"name": "TCP Out client: send buffer",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "[104, 105]",
+				"vt": "bin"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e00100000046"
+			],
+			[
+				"7c90e00100000049"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "7c90e00100000046",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000010"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 940
+	},
+	{
+		"id": "7c90e00100000047",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000045\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000045\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000048"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 940
+	},
+	{
+		"id": "7c90e00100000048",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"hi\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 940
+	},
+	{
+		"id": "7c90e00100000049",
+		"type": "mcu_test",
+		"name": "TCP Out client: base64 payload is decoded",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "AAH/",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e0010000004a"
+			],
+			[
+				"7c90e0010000004e"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "7c90e0010000004a",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000004b"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 1000
+	},
+	{
+		"id": "7c90e0010000004b",
+		"type": "tcp out",
+		"name": "to 18901, base64",
+		"host": "127.0.0.1",
+		"port": "18901",
+		"beserver": "client",
+		"base64": true,
+		"end": false,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 1000
+	},
+	{
+		"id": "7c90e0010000004c",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000049\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000049\";\nmsg.payload = Array.from(msg.payload);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000004d"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 1000
+	},
+	{
+		"id": "7c90e0010000004d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[0,1,255]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 1000
+	},
+	{
+		"id": "7c90e0010000004e",
+		"type": "mcu_test",
+		"name": "TCP Out client: null payload sends nothing",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "null",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e0010000004f"
+			],
+			[
+				"7c90e00100000052"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "7c90e0010000004f",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000010"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 1060
+	},
+	{
+		"id": "7c90e00100000050",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e0010000004e\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e0010000004e\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000051"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 1060
+	},
+	{
+		"id": "7c90e00100000051",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 1060
+	},
+	{
+		"id": "7c90e00100000052",
+		"type": "mcu_test",
+		"name": "TCP Out server: sends to its clients",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "broadcast",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e00100000053"
+			],
+			[
+				"7c90e00100000058"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 1120
+	},
+	{
+		"id": "7c90e00100000053",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000054"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 1120
+	},
+	{
+		"id": "7c90e00100000055",
+		"type": "tcp in",
+		"name": "client of 18911",
+		"server": "client",
+		"host": "127.0.0.1",
+		"port": "18911",
+		"datamode": "stream",
+		"datatype": "utf8",
+		"newline": "",
+		"topic": "",
+		"trim": false,
+		"base64": false,
+		"tls": "",
+		"wires": [
+			[
+				"7c90e00100000056",
+				"7c90e0010000005a"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 1120
+	},
+	{
+		"id": "7c90e00100000056",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000052\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000052\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000057"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 1120
+	},
+	{
+		"id": "7c90e00100000057",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"broadcast\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 1120
+	},
+	{
+		"id": "7c90e00100000058",
+		"type": "mcu_test",
+		"name": "TCP In client: msg.topic and msg._session, no msg.ip or msg.port",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "x",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e00100000059"
+			],
+			[
+				"7c90e0010000005c"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "7c90e00100000059",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000054"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 1180
+	},
+	{
+		"id": "7c90e0010000005a",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000058\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000058\";\nmsg.payload = [msg.topic, msg._session?.type, msg.ip ?? null, msg.port ?? null];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000005b"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 1180
+	},
+	{
+		"id": "7c90e0010000005b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"\",\"tcp\",null,null]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 1180
+	},
+	{
+		"id": "7c90e0010000005c",
+		"type": "mcu_test",
+		"name": "TCP Out server, close after send: TCP In client, single",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "whole",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e0010000005d"
+			],
+			[
+				"7c90e00100000064"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 1240
+	},
+	{
+		"id": "7c90e0010000005d",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000005e"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 1240
+	},
+	{
+		"id": "7c90e0010000005f",
+		"type": "tcp in",
+		"name": "single client of 18912",
+		"server": "client",
+		"host": "127.0.0.1",
+		"port": "18912",
+		"datamode": "single",
+		"datatype": "utf8",
+		"newline": "",
+		"topic": "",
+		"trim": false,
+		"base64": false,
+		"tls": "",
+		"wires": [
+			[
+				"7c90e00100000060"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 1240
+	},
+	{
+		"id": "7c90e00100000060",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e0010000005c\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e0010000005c\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000061"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 1240
+	},
+	{
+		"id": "7c90e00100000061",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"whole\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 1240
+	},
+	{
+		"id": "7c90e00100000062",
+		"type": "tcp in",
+		"name": "test server TCP",
+		"server": "client",
+		"host": "jphair2026.local",
+		"port": "18890",
+		"datamode": "stream",
+		"datatype": "utf8",
+		"newline": "\\n",
+		"topic": "",
+		"trim": false,
+		"base64": false,
+		"tls": "",
+		"wires": [
+			[
+				"7c90e00100000063"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "7c90e00100000063",
+		"type": "function",
+		"name": "keep greeting",
+		"func": "if (\"hello\" === msg.payload) {\n\tflow.set(\"greeting\", msg.payload);\n\tflow.set(\"session\", msg._session);\n}\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000006c",
+				"7c90e00100000071"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 1300
+	},
+	{
+		"id": "7c90e00100000064",
+		"type": "mcu_test",
+		"name": "TCP In client: receives from a server",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e00100000065"
+			],
+			[
+				"7c90e00100000068"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 1360
+	},
+	{
+		"id": "7c90e00100000065",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000066"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 1360
+	},
+	{
+		"id": "7c90e00100000066",
+		"type": "function",
+		"name": "greeting",
+		"func": "msg.payload = flow.get(\"greeting\") ?? null;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000067"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 1360
+	},
+	{
+		"id": "7c90e00100000067",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"hello\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 1360
+	},
+	{
+		"id": "7c90e00100000068",
+		"type": "mcu_test",
+		"name": "TCP Out reply: to msg._session",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e00100000069"
+			],
+			[
+				"7c90e0010000006e"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "7c90e00100000069",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000006a"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "7c90e0010000006a",
+		"type": "function",
+		"name": "session",
+		"func": "msg._session = flow.get(\"session\");\nmsg.payload = \"ping\\n\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000006b"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 1420
+	},
+	{
+		"id": "7c90e0010000006b",
+		"type": "tcp out",
+		"name": "reply",
+		"host": "",
+		"port": "",
+		"beserver": "reply",
+		"base64": false,
+		"end": false,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 1420
+	},
+	{
+		"id": "7c90e0010000006c",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e00100000068\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e00100000068\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e0010000006d"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 1420
+	},
+	{
+		"id": "7c90e0010000006d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"ping\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 1420
+	},
+	{
+		"id": "7c90e0010000006e",
+		"type": "mcu_test",
+		"name": "TCP Out reply: without msg._session, to every connection",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 3000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"every\\n\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"7c90e0010000006f"
+			],
+			[
+				"7c90e00100000075"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 170,
+		"y": 1480
+	},
+	{
+		"id": "7c90e0010000006f",
+		"type": "function",
+		"name": "current test",
+		"func": "flow.set(\"current\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000070"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 1480
+	},
+	{
+		"id": "7c90e00100000070",
+		"type": "tcp out",
+		"name": "reply to all",
+		"host": "",
+		"port": "",
+		"beserver": "reply",
+		"base64": false,
+		"end": false,
+		"tls": "",
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 610,
+		"y": 1480
+	},
+	{
+		"id": "7c90e00100000071",
+		"type": "function",
+		"name": "during test",
+		"func": "if (\"7c90e0010000006e\" !== flow.get(\"current\"))\n\treturn null;\nmsg._test = \"7c90e0010000006e\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"7c90e00100000072"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 1480
+	},
+	{
+		"id": "7c90e00100000072",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"every\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 1480
+	},
+	{
+		"id": "7c90e00100000073",
+		"type": "catch",
+		"name": "uncaught",
+		"scope": null,
+		"uncaught": true,
+		"wires": [
+			[
+				"7c90e00100000074"
+			]
+		],
+		"z": "7c90e00000000000",
+		"x": 830,
+		"y": 1540
+	},
+	{
+		"id": "7c90e00100000074",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "7c90e00000000000",
+		"x": 1050,
+		"y": 1540
+	},
+	{
+		"id": "7c90e00100000075",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "7c90e00000000000",
+		"x": 390,
+		"y": 1540
+	}
+]

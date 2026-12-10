@@ -1,0 +1,65 @@
+[
+	{
+		"id": "6d63617374ff0000",
+		"type": "tab",
+		"label": "UDP multicast responder",
+		"disabled": false,
+		"env": [],
+		"info": "Echoes each message sent to multicast group 239.255.78.77 port 18895 to the group on port 18896, prefixed with \"echo:\", for the UDP multicast tests (../flows.json). Run it on a second board, on the same network as the board running the tests."
+	},
+	{
+		"id": "6d63617374ff0001",
+		"type": "udp in",
+		"name": "from the group, port 18895",
+		"iface": "",
+		"port": "18895",
+		"ipv": "udp4",
+		"multicast": "true",
+		"group": "239.255.78.77",
+		"datatype": "buffer",
+		"wires": [
+			[
+				"6d63617374ff0002"
+			]
+		],
+		"z": "6d63617374ff0000",
+		"x": 170,
+		"y": 40
+	},
+	{
+		"id": "6d63617374ff0002",
+		"type": "function",
+		"name": "echo:",
+		"func": "msg.payload = Buffer.concat([Uint8Array.of(101, 99, 104, 111, 58), msg.payload]);\t\t// \"echo:\"\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6d63617374ff0003"
+			]
+		],
+		"z": "6d63617374ff0000",
+		"x": 390,
+		"y": 40
+	},
+	{
+		"id": "6d63617374ff0003",
+		"type": "udp out",
+		"name": "to the group, port 18896",
+		"addr": "239.255.78.77",
+		"iface": "",
+		"port": "18896",
+		"ipv": "udp4",
+		"outport": "",
+		"base64": false,
+		"multicast": "multi",
+		"wires": [],
+		"z": "6d63617374ff0000",
+		"x": 610,
+		"y": 40
+	}
+]

@@ -1,0 +1,22 @@
+{
+	"name": "node-red-mcu-tests",
+	"private": true,
+	"description": "Test server and desktop Node-RED reference runner for the Node-RED MCU Edition test flows",
+	"scripts": {
+		"server": "node server/server.js",
+		"certs": "sh server/make-certs.sh",
+		"test": "node run.js",
+		"serial": "node serial/run-desktop.js"
+	},
+	"devDependencies": {
+		"aedes": "^1.2.0",
+		"node-red": "^5.0.9",
+		"node-red-node-openweathermap": "^1.0.1",
+		"node-red-node-serialport": "^2.0.3",
+		"ws": "^8.22.2"
+	},
+	"engines": {
+		"node": ">=22.9"
+	},
+	"license": "LGPL-3.0-or-later"
+}

@@ -1,0 +1,4168 @@
+[
+	{
+		"id": "c7f1000100000000",
+		"type": "tab",
+		"label": "Cross-flow tests",
+		"disabled": false,
+		"info": "Tests that span flows and groups. Each row is one test; tests run in order. Rows that use another flow link to it and back.\nThe tests start once the websocket-client is connected (or after 30 seconds).",
+		"env": [
+			{
+				"name": "A",
+				"value": "tab1",
+				"type": "str"
+			},
+			{
+				"name": "SHARED",
+				"value": "tab1",
+				"type": "str"
+			}
+		]
+	},
+	{
+		"id": "c7f1000200000000",
+		"type": "tab",
+		"label": "Cross-flow tests (second flow)",
+		"disabled": false,
+		"info": "Link targets for the first flow, with their own environment.",
+		"env": [
+			{
+				"name": "A",
+				"value": "tab2",
+				"type": "str"
+			}
+		]
+	},
+	{
+		"id": "c7f1000300000000",
+		"type": "tab",
+		"label": "Cross-flow tests (scopes)",
+		"disabled": false,
+		"info": "A flow-wide Catch and Status, and Catch and Status scoped to a group. Each records what it sees in global context \"seen\"."
+	},
+	{
+		"id": "c7f1000400000000",
+		"type": "tab",
+		"label": "Cross-flow tests (disabled)",
+		"disabled": true,
+		"info": "A disabled flow: none of its nodes run."
+	},
+	{
+		"id": "c7f1000600000000",
+		"type": "tab",
+		"label": "Cross-flow tests (link targets)",
+		"disabled": false,
+		"info": "Link In nodes that the first flow's dynamic Link Call nodes find by msg.target.",
+		"env": []
+	},
+	{
+		"id": "c7f1000500000001",
+		"type": "global-config",
+		"name": "global-config",
+		"modules": {},
+		"env": [
+			{
+				"name": "G",
+				"value": "global",
+				"type": "str"
+			},
+			{
+				"name": "SHARED",
+				"value": "global",
+				"type": "str"
+			}
+		]
+	},
+	{
+		"id": "c7f1000500000002",
+		"type": "comment",
+		"name": "moddable_manifest",
+		"info": "{\"config\": {\"noderedmcu\": {\"httpPort\": 18870}}}",
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": -20
+	},
+	{
+		"id": "c7f1000500000003",
+		"type": "status",
+		"name": "connections",
+		"scope": [
+			"c7f1000500000099"
+		],
+		"wires": [
+			[
+				"c7f1000500000005"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 40
+	},
+	{
+		"id": "c7f1000500000004",
+		"type": "inject",
+		"name": "fallback (30 s)",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "30",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"c7f1000500000005"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 40
+	},
+	{
+		"id": "c7f1000500000005",
+		"type": "function",
+		"name": "run tests (when connections are ready)",
+		"func": "// starts the tests once each connection that should succeed is ready, or when the fallback fires\nconst WAITING = {\n\t\"c7f1000500000099\": \"cross-flow client\"\n};\t\t// id of the node reporting the connection's status, or of its {ready: id} message: connection name\nif (context.get(\"started\"))\n\treturn null;\nlet waiting = context.get(\"waiting\") ?? WAITING, id;\nif (msg.status) {\n\tif (\"green\" !== msg.status.fill)\n\t\treturn null;\n\tid = msg.status.source?.id;\n}\nelse\n\tid = msg.ready;\nif (undefined !== id) {\n\twaiting = Object.fromEntries(Object.entries(waiting).filter(([key]) => key !== id));\n\tcontext.set(\"waiting\", waiting);\n\tif (Object.keys(waiting).length)\n\t\treturn null;\n}\nelse\n\tnode.warn(\"starting the tests before every connection was ready, still waiting for: \" + Object.values(waiting).join(\", \"));\ncontext.set(\"started\", true);\nreturn {};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "// context outlives a deploy (until Node-RED restarts): start each run without the earlier state\ncontext.set(\"started\", undefined);\ncontext.set(\"waiting\", undefined);\n",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f1000500000009"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 40
+	},
+	{
+		"id": "c7f1000500000006",
+		"type": "link in",
+		"name": "link: call into another flow",
+		"links": [],
+		"wires": [
+			[
+				"c7f1000500000007"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "c7f1000500000007",
+		"type": "change",
+		"name": "set",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "from second flow",
+				"tot": "str"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000008"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 390,
+		"y": 100
+	},
+	{
+		"id": "c7f1000500000008",
+		"type": "link out",
+		"name": "return",
+		"mode": "return",
+		"links": [],
+		"wires": [],
+		"z": "c7f1000200000000",
+		"x": 830,
+		"y": 100
+	},
+	{
+		"id": "c7f1000500000009",
+		"type": "mcu_test",
+		"name": "link: call into another flow",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100050000000a"
+			],
+			[
+				"c7f100050000000d"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "c7f100050000000a",
+		"type": "link call",
+		"name": "link: call into another flow",
+		"links": [
+			"c7f1000500000006"
+		],
+		"linkType": "static",
+		"timeout": "5",
+		"wires": [
+			[
+				"c7f100050000000b"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 100
+	},
+	{
+		"id": "c7f100050000000b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "from second flow",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 100
+	},
+	{
+		"id": "c7f100050000000c",
+		"type": "link in",
+		"name": "back from second flow",
+		"links": [
+			"c7f1000500000010"
+		],
+		"wires": [
+			[
+				"c7f1000500000012"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 160
+	},
+	{
+		"id": "c7f100050000000d",
+		"type": "mcu_test",
+		"name": "link: out to another flow and back",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000011"
+			],
+			[
+				"c7f100050000001a"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "c7f100050000000e",
+		"type": "link in",
+		"name": "from first flow",
+		"links": [
+			"c7f1000500000011"
+		],
+		"wires": [
+			[
+				"c7f100050000000f"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "c7f100050000000f",
+		"type": "change",
+		"name": "set",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "round trip",
+				"tot": "str"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000010"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "c7f1000500000010",
+		"type": "link out",
+		"name": "to first flow",
+		"mode": "link",
+		"links": [
+			"c7f100050000000c"
+		],
+		"wires": [],
+		"z": "c7f1000200000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "c7f1000500000011",
+		"type": "link out",
+		"name": "to second flow",
+		"mode": "link",
+		"links": [
+			"c7f100050000000e"
+		],
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "c7f1000500000012",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "round trip",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 1050,
+		"y": 160
+	},
+	{
+		"id": "c7f1000500000013",
+		"type": "link in",
+		"name": "nested call target",
+		"links": [],
+		"wires": [
+			[
+				"c7f1000500000014"
+			]
+		],
+		"z": "c7f1000300000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "c7f1000500000014",
+		"type": "function",
+		"name": "append third",
+		"func": "msg.payload += \" third\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f1000500000015"
+			]
+		],
+		"z": "c7f1000300000000",
+		"x": 390,
+		"y": 100
+	},
+	{
+		"id": "c7f1000500000015",
+		"type": "link out",
+		"name": "return",
+		"mode": "return",
+		"links": [],
+		"wires": [],
+		"z": "c7f1000300000000",
+		"x": 610,
+		"y": 100
+	},
+	{
+		"id": "c7f1000500000016",
+		"type": "link in",
+		"name": "link: nested call across three flows",
+		"links": [],
+		"wires": [
+			[
+				"c7f1000500000017"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "c7f1000500000017",
+		"type": "function",
+		"name": "append second",
+		"func": "msg.payload += \" second\";\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f1000500000018"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "c7f1000500000018",
+		"type": "link call",
+		"name": "call third flow",
+		"links": [
+			"c7f1000500000013"
+		],
+		"linkType": "static",
+		"timeout": "5",
+		"wires": [
+			[
+				"c7f1000500000019"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 610,
+		"y": 220
+	},
+	{
+		"id": "c7f1000500000019",
+		"type": "link out",
+		"name": "return",
+		"mode": "return",
+		"links": [],
+		"wires": [],
+		"z": "c7f1000200000000",
+		"x": 830,
+		"y": 220
+	},
+	{
+		"id": "c7f100050000001a",
+		"type": "mcu_test",
+		"name": "link: nested call across three flows",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "first",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100050000001b"
+			],
+			[
+				"c7f100050000001e"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "c7f100050000001b",
+		"type": "link call",
+		"name": "link: nested call across three flows",
+		"links": [
+			"c7f1000500000016"
+		],
+		"linkType": "static",
+		"timeout": "5",
+		"wires": [
+			[
+				"c7f100050000001c"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "c7f100050000001c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "first second third",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 220
+	},
+	{
+		"id": "c7f100050000001d",
+		"type": "change",
+		"name": "env A",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "A",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f100050000001f"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "c7f100050000001e",
+		"type": "mcu_test",
+		"name": "env: flow's own value",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100050000001d"
+			],
+			[
+				"c7f1000500000023"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "c7f100050000001f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "tab1",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 280
+	},
+	{
+		"id": "c7f1000500000020",
+		"type": "link in",
+		"name": "env: another flow's own value",
+		"links": [],
+		"wires": [
+			[
+				"c7f1000500000021"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "c7f1000500000021",
+		"type": "change",
+		"name": "env A",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "A",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000022"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "c7f1000500000022",
+		"type": "link out",
+		"name": "return",
+		"mode": "return",
+		"links": [],
+		"wires": [],
+		"z": "c7f1000200000000",
+		"x": 830,
+		"y": 280
+	},
+	{
+		"id": "c7f1000500000023",
+		"type": "mcu_test",
+		"name": "env: another flow's own value",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000024"
+			],
+			[
+				"c7f1000500000029"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "c7f1000500000024",
+		"type": "link call",
+		"name": "env: another flow's own value",
+		"links": [
+			"c7f1000500000020"
+		],
+		"linkType": "static",
+		"timeout": "5",
+		"wires": [
+			[
+				"c7f1000500000025"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "c7f1000500000025",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "tab2",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 340
+	},
+	{
+		"id": "c7f1000500000026",
+		"type": "link in",
+		"name": "env: NR_FLOW_NAME of another flow",
+		"links": [],
+		"wires": [
+			[
+				"c7f1000500000027"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "c7f1000500000027",
+		"type": "change",
+		"name": "env NR_FLOW_NAME",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "NR_FLOW_NAME",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000028"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "c7f1000500000028",
+		"type": "link out",
+		"name": "return",
+		"mode": "return",
+		"links": [],
+		"wires": [],
+		"z": "c7f1000200000000",
+		"x": 830,
+		"y": 340
+	},
+	{
+		"id": "c7f1000500000029",
+		"type": "mcu_test",
+		"name": "env: NR_FLOW_NAME of another flow",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100050000002a"
+			],
+			[
+				"c7f100050000002d"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "c7f100050000002a",
+		"type": "link call",
+		"name": "env: NR_FLOW_NAME of another flow",
+		"links": [
+			"c7f1000500000026"
+		],
+		"linkType": "static",
+		"timeout": "5",
+		"wires": [
+			[
+				"c7f100050000002b"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 400
+	},
+	{
+		"id": "c7f100050000002b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "Cross-flow tests (second flow)",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 400
+	},
+	{
+		"id": "c7f100050000002c",
+		"type": "change",
+		"name": "env G",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "G",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f100050000002e"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "c7f100050000002d",
+		"type": "mcu_test",
+		"name": "env: global (global-config)",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100050000002c"
+			],
+			[
+				"c7f1000500000032"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "c7f100050000002e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "global",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 460
+	},
+	{
+		"id": "c7f100050000002f",
+		"type": "link in",
+		"name": "env: global on another flow",
+		"links": [],
+		"wires": [
+			[
+				"c7f1000500000030"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "c7f1000500000030",
+		"type": "change",
+		"name": "env G",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "G",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000031"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 390,
+		"y": 400
+	},
+	{
+		"id": "c7f1000500000031",
+		"type": "link out",
+		"name": "return",
+		"mode": "return",
+		"links": [],
+		"wires": [],
+		"z": "c7f1000200000000",
+		"x": 830,
+		"y": 400
+	},
+	{
+		"id": "c7f1000500000032",
+		"type": "mcu_test",
+		"name": "env: global on another flow",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000033"
+			],
+			[
+				"c7f1000500000036"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "c7f1000500000033",
+		"type": "link call",
+		"name": "env: global on another flow",
+		"links": [
+			"c7f100050000002f"
+		],
+		"linkType": "static",
+		"timeout": "5",
+		"wires": [
+			[
+				"c7f1000500000034"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 520
+	},
+	{
+		"id": "c7f1000500000034",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "global",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 520
+	},
+	{
+		"id": "c7f1000500000035",
+		"type": "change",
+		"name": "env SHARED",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "SHARED",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000037"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 580
+	},
+	{
+		"id": "c7f1000500000036",
+		"type": "mcu_test",
+		"name": "env: flow value overrides global",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000035"
+			],
+			[
+				"c7f100050000003b"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "c7f1000500000037",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "tab1",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 580
+	},
+	{
+		"id": "c7f1000500000038",
+		"type": "link in",
+		"name": "env: global when the flow does not define it",
+		"links": [],
+		"wires": [
+			[
+				"c7f1000500000039"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "c7f1000500000039",
+		"type": "change",
+		"name": "env SHARED",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "SHARED",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f100050000003a"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "c7f100050000003a",
+		"type": "link out",
+		"name": "return",
+		"mode": "return",
+		"links": [],
+		"wires": [],
+		"z": "c7f1000200000000",
+		"x": 830,
+		"y": 460
+	},
+	{
+		"id": "c7f100050000003b",
+		"type": "mcu_test",
+		"name": "env: global when the flow does not define it",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100050000003c"
+			],
+			[
+				"c7f1000500000042"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 640
+	},
+	{
+		"id": "c7f100050000003c",
+		"type": "link call",
+		"name": "env: global when the flow does not define it",
+		"links": [
+			"c7f1000500000038"
+		],
+		"linkType": "static",
+		"timeout": "5",
+		"wires": [
+			[
+				"c7f100050000003d"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 640
+	},
+	{
+		"id": "c7f100050000003d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "global",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 640
+	},
+	{
+		"id": "c7f100050000003e",
+		"type": "group",
+		"z": "c7f1000100000000",
+		"name": "outer group",
+		"style": {
+			"label": true
+		},
+		"nodes": [
+			"c7f100050000003f",
+			"c7f1000500000041",
+			"c7f1000500000044",
+			"c7f1000500000047",
+			"c7f100050000004a"
+		],
+		"env": [
+			{
+				"name": "GV",
+				"value": "outer",
+				"type": "str"
+			},
+			{
+				"name": "A",
+				"value": "group A",
+				"type": "str"
+			}
+		],
+		"x": 200,
+		"y": 670,
+		"w": 360,
+		"h": 500
+	},
+	{
+		"id": "c7f100050000003f",
+		"type": "group",
+		"z": "c7f1000100000000",
+		"name": "inner group",
+		"style": {
+			"label": true
+		},
+		"nodes": [
+			"c7f100050000004d",
+			"c7f1000500000050",
+			"c7f1000500000056"
+		],
+		"env": [
+			{
+				"name": "GV",
+				"value": "inner",
+				"type": "str"
+			}
+		],
+		"x": 300,
+		"y": 910,
+		"w": 180,
+		"h": 240,
+		"g": "c7f100050000003e"
+	},
+	{
+		"id": "c7f1000500000040",
+		"type": "group",
+		"z": "c7f1000100000000",
+		"name": "plain group",
+		"style": {
+			"label": true
+		},
+		"nodes": [
+			"c7f1000500000053",
+			"c7f1000500000059"
+		],
+		"env": [],
+		"x": 300,
+		"y": 1030,
+		"w": 180,
+		"h": 180
+	},
+	{
+		"id": "c7f1000500000041",
+		"type": "change",
+		"name": "env GV",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "GV",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000043"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 700,
+		"g": "c7f100050000003e"
+	},
+	{
+		"id": "c7f1000500000042",
+		"type": "mcu_test",
+		"name": "group: own value",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000041"
+			],
+			[
+				"c7f1000500000045"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "c7f1000500000043",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "outer",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 700
+	},
+	{
+		"id": "c7f1000500000044",
+		"type": "change",
+		"name": "env A",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "A",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000046"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 760,
+		"g": "c7f100050000003e"
+	},
+	{
+		"id": "c7f1000500000045",
+		"type": "mcu_test",
+		"name": "group: value overrides flow",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000044"
+			],
+			[
+				"c7f1000500000048"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 760
+	},
+	{
+		"id": "c7f1000500000046",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "group A",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 760
+	},
+	{
+		"id": "c7f1000500000047",
+		"type": "change",
+		"name": "env SHARED",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "SHARED",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000049"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 820,
+		"g": "c7f100050000003e"
+	},
+	{
+		"id": "c7f1000500000048",
+		"type": "mcu_test",
+		"name": "group: flow value when the group does not define it",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000047"
+			],
+			[
+				"c7f100050000004b"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "c7f1000500000049",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "tab1",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 820
+	},
+	{
+		"id": "c7f100050000004a",
+		"type": "change",
+		"name": "env G",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "G",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f100050000004c"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 880,
+		"g": "c7f100050000003e"
+	},
+	{
+		"id": "c7f100050000004b",
+		"type": "mcu_test",
+		"name": "group: global value",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100050000004a"
+			],
+			[
+				"c7f100050000004e"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 880
+	},
+	{
+		"id": "c7f100050000004c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "global",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 880
+	},
+	{
+		"id": "c7f100050000004d",
+		"type": "change",
+		"name": "env GV",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "GV",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f100050000004f"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 940,
+		"g": "c7f100050000003f"
+	},
+	{
+		"id": "c7f100050000004e",
+		"type": "mcu_test",
+		"name": "group: nested group overrides outer group",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100050000004d"
+			],
+			[
+				"c7f1000500000051"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "c7f100050000004f",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "inner",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 940
+	},
+	{
+		"id": "c7f1000500000050",
+		"type": "change",
+		"name": "env A",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "A",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000052"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1000,
+		"g": "c7f100050000003f"
+	},
+	{
+		"id": "c7f1000500000051",
+		"type": "mcu_test",
+		"name": "group: nested group inherits outer group",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000050"
+			],
+			[
+				"c7f1000500000054"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "c7f1000500000052",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "group A",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1000
+	},
+	{
+		"id": "c7f1000500000053",
+		"type": "change",
+		"name": "env NR_GROUP_NAME",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "NR_GROUP_NAME",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000055"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1060,
+		"g": "c7f1000500000040"
+	},
+	{
+		"id": "c7f1000500000054",
+		"type": "mcu_test",
+		"name": "group: NR_GROUP_NAME",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000053"
+			],
+			[
+				"c7f1000500000057"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "c7f1000500000055",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "plain group",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1060
+	},
+	{
+		"id": "c7f1000500000056",
+		"type": "change",
+		"name": "env NR_GROUP_NAME",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "NR_GROUP_NAME",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000500000058"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1120,
+		"g": "c7f100050000003f"
+	},
+	{
+		"id": "c7f1000500000057",
+		"type": "mcu_test",
+		"name": "group: NR_GROUP_NAME of nested group",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000056"
+			],
+			[
+				"c7f100050000005a"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1120
+	},
+	{
+		"id": "c7f1000500000058",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "inner group",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1120
+	},
+	{
+		"id": "c7f1000500000059",
+		"type": "change",
+		"name": "env A",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "A",
+				"tot": "env"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f100050000005b"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1180,
+		"g": "c7f1000500000040"
+	},
+	{
+		"id": "c7f100050000005a",
+		"type": "mcu_test",
+		"name": "group: no environment, flow value",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000059"
+			],
+			[
+				"c7f1000500000069"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "c7f100050000005b",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "tab1",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1180
+	},
+	{
+		"id": "c7f100050000005c",
+		"type": "group",
+		"z": "c7f1000300000000",
+		"name": "scoped group",
+		"style": {
+			"label": true
+		},
+		"nodes": [
+			"c7f100050000005d",
+			"c7f1000500000063",
+			"c7f1000500000064",
+			"c7f1000500000065",
+			"c7f1000500000066",
+			"c7f1000500000070"
+		],
+		"env": [],
+		"x": 80,
+		"y": 190,
+		"w": 840,
+		"h": 260
+	},
+	{
+		"id": "c7f100050000005d",
+		"type": "group",
+		"z": "c7f1000300000000",
+		"name": "nested in scoped group",
+		"style": {
+			"label": true
+		},
+		"nodes": [
+			"c7f1000500000078"
+		],
+		"env": [
+			{
+				"name": "X",
+				"value": "x",
+				"type": "str"
+			}
+		],
+		"x": 300,
+		"y": 370,
+		"w": 180,
+		"h": 60,
+		"g": "c7f100050000005c"
+	},
+	{
+		"id": "c7f100050000005e",
+		"type": "group",
+		"z": "c7f1000300000000",
+		"name": "other group",
+		"style": {
+			"label": true
+		},
+		"nodes": [
+			"c7f1000500000080"
+		],
+		"env": [],
+		"x": 300,
+		"y": 430,
+		"w": 180,
+		"h": 60
+	},
+	{
+		"id": "c7f100050000005f",
+		"type": "catch",
+		"name": "flow-wide catch",
+		"scope": null,
+		"uncaught": false,
+		"wires": [
+			[
+				"c7f1000500000060"
+			]
+		],
+		"z": "c7f1000300000000",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "c7f1000500000060",
+		"type": "function",
+		"name": "record",
+		"func": "const seen = global.get(\"seen\") ?? [];\nseen.push(\"catch flow\");\nglobal.set(\"seen\", seen);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000300000000",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "c7f1000500000061",
+		"type": "status",
+		"name": "flow-wide status",
+		"scope": null,
+		"wires": [
+			[
+				"c7f1000500000062"
+			]
+		],
+		"z": "c7f1000300000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "c7f1000500000062",
+		"type": "function",
+		"name": "record",
+		"func": "const seen = global.get(\"seen\") ?? [];\nseen.push(\"status flow\");\nglobal.set(\"seen\", seen);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000300000000",
+		"x": 830,
+		"y": 160
+	},
+	{
+		"id": "c7f1000500000063",
+		"type": "catch",
+		"name": "group catch",
+		"scope": "group",
+		"uncaught": false,
+		"wires": [
+			[
+				"c7f1000500000064"
+			]
+		],
+		"z": "c7f1000300000000",
+		"x": 170,
+		"y": 220,
+		"g": "c7f100050000005c"
+	},
+	{
+		"id": "c7f1000500000064",
+		"type": "function",
+		"name": "record",
+		"func": "const seen = global.get(\"seen\") ?? [];\nseen.push(\"catch group\");\nglobal.set(\"seen\", seen);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000300000000",
+		"x": 390,
+		"y": 220,
+		"g": "c7f100050000005c"
+	},
+	{
+		"id": "c7f1000500000065",
+		"type": "status",
+		"name": "group status",
+		"scope": "group",
+		"wires": [
+			[
+				"c7f1000500000066"
+			]
+		],
+		"z": "c7f1000300000000",
+		"x": 610,
+		"y": 220,
+		"g": "c7f100050000005c"
+	},
+	{
+		"id": "c7f1000500000066",
+		"type": "function",
+		"name": "record",
+		"func": "const seen = global.get(\"seen\") ?? [];\nseen.push(\"status group\");\nglobal.set(\"seen\", seen);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000300000000",
+		"x": 830,
+		"y": 220,
+		"g": "c7f100050000005c"
+	},
+	{
+		"id": "c7f1000500000067",
+		"type": "link in",
+		"name": "scope: node outside groups, flow-wide catch and status only",
+		"links": [
+			"c7f100050000006b"
+		],
+		"wires": [
+			[
+				"c7f1000500000068"
+			]
+		],
+		"z": "c7f1000300000000",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "c7f1000500000068",
+		"type": "function",
+		"name": "status and error",
+		"func": "node.status({fill: \"blue\", shape: \"dot\", text: \"reporting\"});\nnode.error(\"reported\", msg);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000300000000",
+		"x": 390,
+		"y": 280
+	},
+	{
+		"id": "c7f1000500000069",
+		"type": "mcu_test",
+		"name": "scope: node outside groups, flow-wide catch and status only",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100050000006a"
+			],
+			[
+				"c7f1000500000071"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1240
+	},
+	{
+		"id": "c7f100050000006a",
+		"type": "function",
+		"name": "reset seen",
+		"func": "global.set(\"seen\", []);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f100050000006b",
+				"c7f100050000006c"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1240
+	},
+	{
+		"id": "c7f100050000006b",
+		"type": "link out",
+		"name": "to scopes flow",
+		"mode": "link",
+		"links": [
+			"c7f1000500000067"
+		],
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1240
+	},
+	{
+		"id": "c7f100050000006c",
+		"type": "delay",
+		"name": "",
+		"pauseType": "delay",
+		"timeout": "300",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"c7f100050000006d"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 1240
+	},
+	{
+		"id": "c7f100050000006d",
+		"type": "function",
+		"name": "read seen",
+		"func": "msg.payload = (global.get(\"seen\") ?? []).slice().sort();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f100050000006e"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 1050,
+		"y": 1240
+	},
+	{
+		"id": "c7f100050000006e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"catch flow\", \"status flow\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 1270,
+		"y": 1240
+	},
+	{
+		"id": "c7f100050000006f",
+		"type": "link in",
+		"name": "scope: node in the group, group and flow-wide",
+		"links": [
+			"c7f1000500000073"
+		],
+		"wires": [
+			[
+				"c7f1000500000070"
+			]
+		],
+		"z": "c7f1000300000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "c7f1000500000070",
+		"type": "function",
+		"name": "status and error",
+		"func": "node.status({fill: \"blue\", shape: \"dot\", text: \"reporting\"});\nnode.error(\"reported\", msg);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000300000000",
+		"x": 390,
+		"y": 340,
+		"g": "c7f100050000005c"
+	},
+	{
+		"id": "c7f1000500000071",
+		"type": "mcu_test",
+		"name": "scope: node in the group, group and flow-wide",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000072"
+			],
+			[
+				"c7f1000500000079"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "c7f1000500000072",
+		"type": "function",
+		"name": "reset seen",
+		"func": "global.set(\"seen\", []);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f1000500000073",
+				"c7f1000500000074"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1300
+	},
+	{
+		"id": "c7f1000500000073",
+		"type": "link out",
+		"name": "to scopes flow",
+		"mode": "link",
+		"links": [
+			"c7f100050000006f"
+		],
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1300
+	},
+	{
+		"id": "c7f1000500000074",
+		"type": "delay",
+		"name": "",
+		"pauseType": "delay",
+		"timeout": "300",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"c7f1000500000075"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 1300
+	},
+	{
+		"id": "c7f1000500000075",
+		"type": "function",
+		"name": "read seen",
+		"func": "msg.payload = (global.get(\"seen\") ?? []).slice().sort();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f1000500000076"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 1050,
+		"y": 1300
+	},
+	{
+		"id": "c7f1000500000076",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"catch flow\", \"catch group\", \"status flow\", \"status group\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 1270,
+		"y": 1300
+	},
+	{
+		"id": "c7f1000500000077",
+		"type": "link in",
+		"name": "scope: node in a nested group, group and flow-wide",
+		"links": [
+			"c7f100050000007b"
+		],
+		"wires": [
+			[
+				"c7f1000500000078"
+			]
+		],
+		"z": "c7f1000300000000",
+		"x": 170,
+		"y": 400
+	},
+	{
+		"id": "c7f1000500000078",
+		"type": "function",
+		"name": "status and error",
+		"func": "node.status({fill: \"blue\", shape: \"dot\", text: \"reporting\"});\nnode.error(\"reported\", msg);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000300000000",
+		"x": 390,
+		"y": 400,
+		"g": "c7f100050000005d"
+	},
+	{
+		"id": "c7f1000500000079",
+		"type": "mcu_test",
+		"name": "scope: node in a nested group, group and flow-wide",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100050000007a"
+			],
+			[
+				"c7f1000500000081"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1360
+	},
+	{
+		"id": "c7f100050000007a",
+		"type": "function",
+		"name": "reset seen",
+		"func": "global.set(\"seen\", []);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f100050000007b",
+				"c7f100050000007c"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1360
+	},
+	{
+		"id": "c7f100050000007b",
+		"type": "link out",
+		"name": "to scopes flow",
+		"mode": "link",
+		"links": [
+			"c7f1000500000077"
+		],
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1360
+	},
+	{
+		"id": "c7f100050000007c",
+		"type": "delay",
+		"name": "",
+		"pauseType": "delay",
+		"timeout": "300",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"c7f100050000007d"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 1360
+	},
+	{
+		"id": "c7f100050000007d",
+		"type": "function",
+		"name": "read seen",
+		"func": "msg.payload = (global.get(\"seen\") ?? []).slice().sort();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f100050000007e"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 1050,
+		"y": 1360
+	},
+	{
+		"id": "c7f100050000007e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"catch flow\", \"catch group\", \"status flow\", \"status group\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 1270,
+		"y": 1360
+	},
+	{
+		"id": "c7f100050000007f",
+		"type": "link in",
+		"name": "scope: node in another group, flow-wide only",
+		"links": [
+			"c7f1000500000083"
+		],
+		"wires": [
+			[
+				"c7f1000500000080"
+			]
+		],
+		"z": "c7f1000300000000",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "c7f1000500000080",
+		"type": "function",
+		"name": "status and error",
+		"func": "node.status({fill: \"blue\", shape: \"dot\", text: \"reporting\"});\nnode.error(\"reported\", msg);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000300000000",
+		"x": 390,
+		"y": 460,
+		"g": "c7f100050000005e"
+	},
+	{
+		"id": "c7f1000500000081",
+		"type": "mcu_test",
+		"name": "scope: node in another group, flow-wide only",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000082"
+			],
+			[
+				"c7f1000500000087"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "c7f1000500000082",
+		"type": "function",
+		"name": "reset seen",
+		"func": "global.set(\"seen\", []);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f1000500000083",
+				"c7f1000500000084"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "c7f1000500000083",
+		"type": "link out",
+		"name": "to scopes flow",
+		"mode": "link",
+		"links": [
+			"c7f100050000007f"
+		],
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1420
+	},
+	{
+		"id": "c7f1000500000084",
+		"type": "delay",
+		"name": "",
+		"pauseType": "delay",
+		"timeout": "300",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"c7f1000500000085"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 1420
+	},
+	{
+		"id": "c7f1000500000085",
+		"type": "function",
+		"name": "read seen",
+		"func": "msg.payload = (global.get(\"seen\") ?? []).slice().sort();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f1000500000086"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 1050,
+		"y": 1420
+	},
+	{
+		"id": "c7f1000500000086",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"catch flow\", \"status flow\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 1270,
+		"y": 1420
+	},
+	{
+		"id": "c7f1000500000087",
+		"type": "mcu_test",
+		"name": "scope: error on this flow is caught here",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000088"
+			],
+			[
+				"c7f100050000008a"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1480
+	},
+	{
+		"id": "c7f1000500000088",
+		"type": "function",
+		"name": "reset seen",
+		"func": "global.set(\"seen\", []);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f1000500000089"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1480
+	},
+	{
+		"id": "c7f1000500000089",
+		"type": "function",
+		"name": "status and error",
+		"func": "node.status({fill: \"blue\", shape: \"dot\", text: \"reporting\"});\nnode.error(\"reported\", msg);\nreturn null;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1480
+	},
+	{
+		"id": "c7f100050000008a",
+		"type": "mcu_test",
+		"name": "scope: other flows did not see this flow's status or error",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100050000008b"
+			],
+			[
+				"c7f1000500000095"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1540
+	},
+	{
+		"id": "c7f100050000008b",
+		"type": "delay",
+		"name": "",
+		"pauseType": "delay",
+		"timeout": "300",
+		"timeoutUnits": "milliseconds",
+		"rate": "1",
+		"nbRateUnits": "1",
+		"rateUnits": "second",
+		"randomFirst": "1",
+		"randomLast": "5",
+		"randomUnits": "seconds",
+		"drop": false,
+		"allowrate": false,
+		"outputs": 1,
+		"wires": [
+			[
+				"c7f100050000008c"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1540
+	},
+	{
+		"id": "c7f100050000008c",
+		"type": "function",
+		"name": "read seen",
+		"func": "msg.payload = (global.get(\"seen\") ?? []).slice().sort();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f100050000008d"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1540
+	},
+	{
+		"id": "c7f100050000008d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 1540
+	},
+	{
+		"id": "c7f100050000008e",
+		"type": "websocket-listener",
+		"name": "cross-flow listener",
+		"path": "/ws/crossflow",
+		"wholemsg": "true"
+	},
+	{
+		"id": "c7f100050000008f",
+		"type": "websocket-client",
+		"name": "cross-flow client",
+		"path": "ws://127.0.0.1:18870/ws/crossflow",
+		"tls": "",
+		"wholemsg": "true",
+		"hb": "0",
+		"subprotocol": "",
+		"headers": []
+	},
+	{
+		"id": "c7f1000500000090",
+		"type": "link in",
+		"name": "listener on second flow",
+		"links": [
+			"c7f1000500000094"
+		],
+		"wires": [
+			[
+				"c7f1000500000097"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 1600
+	},
+	{
+		"id": "c7f1000500000091",
+		"type": "link in",
+		"name": "send with the client",
+		"links": [
+			"c7f1000500000096"
+		],
+		"wires": [
+			[
+				"c7f1000500000092"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 170,
+		"y": 520
+	},
+	{
+		"id": "c7f1000500000092",
+		"type": "websocket out",
+		"name": "client (second flow)",
+		"server": "",
+		"client": "c7f100050000008f",
+		"wires": [],
+		"z": "c7f1000200000000",
+		"x": 390,
+		"y": 520
+	},
+	{
+		"id": "c7f1000500000093",
+		"type": "websocket in",
+		"name": "listener (second flow)",
+		"server": "c7f100050000008e",
+		"client": "",
+		"wires": [
+			[
+				"c7f1000500000094"
+			]
+		],
+		"z": "c7f1000200000000",
+		"x": 610,
+		"y": 520
+	},
+	{
+		"id": "c7f1000500000094",
+		"type": "link out",
+		"name": "to first flow",
+		"mode": "link",
+		"links": [
+			"c7f1000500000090"
+		],
+		"wires": [],
+		"z": "c7f1000200000000",
+		"x": 830,
+		"y": 520
+	},
+	{
+		"id": "c7f1000500000095",
+		"type": "mcu_test",
+		"name": "config: listener and client shared by flows",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "shared",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000500000096"
+			],
+			[
+				"c7f10005000000a1"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1600
+	},
+	{
+		"id": "c7f1000500000096",
+		"type": "link out",
+		"name": "to second flow",
+		"mode": "link",
+		"links": [
+			"c7f1000500000091"
+		],
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1600
+	},
+	{
+		"id": "c7f1000500000097",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"shared\",\"shared\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 2,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 1050,
+		"y": 1600
+	},
+	{
+		"id": "c7f1000500000098",
+		"type": "websocket in",
+		"name": "listener (first flow)",
+		"server": "c7f100050000008e",
+		"client": "",
+		"wires": [
+			[
+				"c7f1000500000097"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1600
+	},
+	{
+		"id": "c7f1000500000099",
+		"type": "websocket in",
+		"name": "client (first flow)",
+		"server": "",
+		"client": "c7f100050000008f",
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 40
+	},
+	{
+		"id": "c7f100050000009a",
+		"type": "function",
+		"name": "record",
+		"func": "global.set(\"disabledRan\", true);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000400000000",
+		"x": 390,
+		"y": 100
+	},
+	{
+		"id": "c7f100050000009b",
+		"type": "inject",
+		"name": "runs if enabled",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "0.1",
+		"topic": "",
+		"payload": "",
+		"payloadType": "str",
+		"wires": [
+			[
+				"c7f100050000009a"
+			]
+		],
+		"z": "c7f1000400000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "c7f100050000009c",
+		"type": "link in",
+		"name": "link target in disabled flow",
+		"links": [
+			"c7f10005000000a4"
+		],
+		"wires": [
+			[
+				"c7f100050000009e"
+			]
+		],
+		"z": "c7f1000400000000",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "c7f100050000009d",
+		"type": "link in",
+		"name": "back from disabled flow",
+		"links": [
+			"c7f100050000009f"
+		],
+		"wires": [
+			[
+				"c7f10005000000a5"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 1660
+	},
+	{
+		"id": "c7f100050000009e",
+		"type": "change",
+		"name": "set",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "ran",
+				"tot": "str"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f100050000009f"
+			]
+		],
+		"z": "c7f1000400000000",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "c7f100050000009f",
+		"type": "link out",
+		"name": "back",
+		"mode": "link",
+		"links": [
+			"c7f100050000009d"
+		],
+		"wires": [],
+		"z": "c7f1000400000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "c7f10005000000a0",
+		"type": "function",
+		"name": "read",
+		"func": "msg.payload = global.get(\"disabledRan\") ?? false;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c7f10005000000a2"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1660
+	},
+	{
+		"id": "c7f10005000000a1",
+		"type": "mcu_test",
+		"name": "disabled flow: its nodes do not run",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f10005000000a0"
+			],
+			[
+				"c7f10005000000a3"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1660
+	},
+	{
+		"id": "c7f10005000000a2",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "false",
+		"expectedType": "bool",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1660
+	},
+	{
+		"id": "c7f10005000000a3",
+		"type": "mcu_test",
+		"name": "disabled flow: a link into it goes nowhere",
+		"expect": "nothing",
+		"expectMCU": "",
+		"timeout": 500,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f10005000000a4"
+			],
+			[
+				"c7f100060000000f"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1720
+	},
+	{
+		"id": "c7f10005000000a4",
+		"type": "link out",
+		"name": "to disabled flow",
+		"mode": "link",
+		"links": [
+			"c7f100050000009c"
+		],
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1720
+	},
+	{
+		"id": "c7f10005000000a5",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 1050,
+		"y": 1720
+	},
+	{
+		"id": "c7f10005000000a6",
+		"type": "catch",
+		"name": "",
+		"scope": null,
+		"uncaught": false,
+		"wires": [
+			[
+				"c7f10005000000a7"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 2500
+	},
+	{
+		"id": "c7f10005000000a7",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 1050,
+		"y": 2500
+	},
+	{
+		"id": "c7f10005000000a8",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 2500
+	},
+	{
+		"id": "c7f1000600000002",
+		"type": "change",
+		"name": "set",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "by ID",
+				"tot": "str"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000600000003"
+			]
+		],
+		"z": "c7f1000600000000",
+		"x": 390,
+		"y": 100
+	},
+	{
+		"id": "c7f1000600000003",
+		"type": "link out",
+		"name": "return",
+		"mode": "return",
+		"links": [],
+		"wires": [],
+		"z": "c7f1000600000000",
+		"x": 610,
+		"y": 100
+	},
+	{
+		"id": "c7f1000600000001",
+		"type": "link in",
+		"name": "dynamic: by ID",
+		"links": [],
+		"wires": [
+			[
+				"c7f1000600000002"
+			]
+		],
+		"z": "c7f1000600000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "c7f1000600000005",
+		"type": "change",
+		"name": "set",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "unique name",
+				"tot": "str"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000600000006"
+			]
+		],
+		"z": "c7f1000600000000",
+		"x": 390,
+		"y": 160
+	},
+	{
+		"id": "c7f1000600000006",
+		"type": "link out",
+		"name": "return",
+		"mode": "return",
+		"links": [],
+		"wires": [],
+		"z": "c7f1000600000000",
+		"x": 610,
+		"y": 160
+	},
+	{
+		"id": "c7f1000600000004",
+		"type": "link in",
+		"name": "dynamic: unique name",
+		"links": [],
+		"wires": [
+			[
+				"c7f1000600000005"
+			]
+		],
+		"z": "c7f1000600000000",
+		"x": 170,
+		"y": 160
+	},
+	{
+		"id": "c7f1000600000008",
+		"type": "change",
+		"name": "set",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "other flow",
+				"tot": "str"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000600000009"
+			]
+		],
+		"z": "c7f1000600000000",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "c7f1000600000009",
+		"type": "link out",
+		"name": "return",
+		"mode": "return",
+		"links": [],
+		"wires": [],
+		"z": "c7f1000600000000",
+		"x": 610,
+		"y": 220
+	},
+	{
+		"id": "c7f1000600000007",
+		"type": "link in",
+		"name": "dynamic: here and there",
+		"links": [],
+		"wires": [
+			[
+				"c7f1000600000008"
+			]
+		],
+		"z": "c7f1000600000000",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "c7f100060000000a",
+		"type": "link in",
+		"name": "dynamic: two flows",
+		"links": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000600000000",
+		"x": 170,
+		"y": 280
+	},
+	{
+		"id": "c7f100060000000b",
+		"type": "link in",
+		"name": "dynamic: never returns",
+		"links": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000600000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "c7f100060000000c",
+		"type": "link in",
+		"name": "dynamic: two flows",
+		"links": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000200000000",
+		"x": 170,
+		"y": 1000
+	},
+	{
+		"id": "c7f100060000000d",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "by ID",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1780
+	},
+	{
+		"id": "c7f100060000000e",
+		"type": "link call",
+		"name": "dynamic link: ID of a link in on another flow",
+		"links": [],
+		"linkType": "dynamic",
+		"timeout": "5",
+		"wires": [
+			[
+				"c7f100060000000d"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1780
+	},
+	{
+		"id": "c7f100060000000f",
+		"type": "mcu_test",
+		"name": "dynamic link: ID of a link in on another flow",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "target",
+				"v": "c7f1000600000001",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100060000000e"
+			],
+			[
+				"c7f1000600000012"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1780
+	},
+	{
+		"id": "c7f1000600000010",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "unique name",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1840
+	},
+	{
+		"id": "c7f1000600000011",
+		"type": "link call",
+		"name": "dynamic link: name of a link in on another flow",
+		"links": [],
+		"linkType": "dynamic",
+		"timeout": "5",
+		"wires": [
+			[
+				"c7f1000600000010"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1840
+	},
+	{
+		"id": "c7f1000600000012",
+		"type": "mcu_test",
+		"name": "dynamic link: name of a link in on another flow",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "target",
+				"v": "dynamic: unique name",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000600000011"
+			],
+			[
+				"c7f1000600000013"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1840
+	},
+	{
+		"id": "c7f1000600000013",
+		"type": "mcu_test",
+		"name": "dynamic link: the same name again",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "target",
+				"v": "dynamic: unique name",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000600000011"
+			],
+			[
+				"c7f1000600000019"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1900
+	},
+	{
+		"id": "c7f1000600000015",
+		"type": "change",
+		"name": "set",
+		"rules": [
+			{
+				"t": "set",
+				"p": "payload",
+				"pt": "msg",
+				"to": "this flow",
+				"tot": "str"
+			}
+		],
+		"action": "",
+		"property": "",
+		"from": "",
+		"to": "",
+		"reg": false,
+		"wires": [
+			[
+				"c7f1000600000016"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 1050,
+		"y": 1960
+	},
+	{
+		"id": "c7f1000600000016",
+		"type": "link out",
+		"name": "return",
+		"mode": "return",
+		"links": [],
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 1270,
+		"y": 1960
+	},
+	{
+		"id": "c7f1000600000014",
+		"type": "link in",
+		"name": "dynamic: here and there",
+		"links": [],
+		"wires": [
+			[
+				"c7f1000600000015"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 1960
+	},
+	{
+		"id": "c7f1000600000017",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "this flow",
+		"expectedType": "str",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c7f1000100000000",
+		"x": 610,
+		"y": 1960
+	},
+	{
+		"id": "c7f1000600000018",
+		"type": "link call",
+		"name": "dynamic link: a name on this flow and another, this flow's",
+		"links": [],
+		"linkType": "dynamic",
+		"timeout": "5",
+		"wires": [
+			[
+				"c7f1000600000017"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 1960
+	},
+	{
+		"id": "c7f1000600000019",
+		"type": "mcu_test",
+		"name": "dynamic link: a name on this flow and another, this flow's",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "target",
+				"v": "dynamic: here and there",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000600000018"
+			],
+			[
+				"c7f100060000001b"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 1960
+	},
+	{
+		"id": "c7f100060000001a",
+		"type": "link call",
+		"name": "dynamic link: a name on two other flows",
+		"links": [],
+		"linkType": "dynamic",
+		"timeout": "5",
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 2020
+	},
+	{
+		"id": "c7f100060000001b",
+		"type": "mcu_test",
+		"name": "dynamic link: a name on two other flows",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "target",
+				"v": "dynamic: two flows",
+				"vt": "str"
+			},
+			{
+				"p": "expectError",
+				"v": "Multiple link-in nodes named 'dynamic: two flows' found",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100060000001a"
+			],
+			[
+				"c7f100060000001f"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 2020
+	},
+	{
+		"id": "c7f100060000001c",
+		"type": "link in",
+		"name": "dynamic: twice on this flow",
+		"links": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 830,
+		"y": 2080
+	},
+	{
+		"id": "c7f100060000001d",
+		"type": "link in",
+		"name": "dynamic: twice on this flow",
+		"links": [],
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 1050,
+		"y": 2080
+	},
+	{
+		"id": "c7f100060000001e",
+		"type": "link call",
+		"name": "dynamic link: a name twice on this flow",
+		"links": [],
+		"linkType": "dynamic",
+		"timeout": "5",
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 2080
+	},
+	{
+		"id": "c7f100060000001f",
+		"type": "mcu_test",
+		"name": "dynamic link: a name twice on this flow",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "target",
+				"v": "dynamic: twice on this flow",
+				"vt": "str"
+			},
+			{
+				"p": "expectError",
+				"v": "Multiple link-in nodes named 'dynamic: twice on this flow' found",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100060000001e"
+			],
+			[
+				"c7f1000600000021"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 2080
+	},
+	{
+		"id": "c7f1000600000020",
+		"type": "link call",
+		"name": "dynamic link: an unknown name",
+		"links": [],
+		"linkType": "dynamic",
+		"timeout": "5",
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 2140
+	},
+	{
+		"id": "c7f1000600000021",
+		"type": "mcu_test",
+		"name": "dynamic link: an unknown name",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "target",
+				"v": "dynamic: no such link",
+				"vt": "str"
+			},
+			{
+				"p": "expectError",
+				"v": "target link-in node 'dynamic: no such link' not found",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000600000020"
+			],
+			[
+				"c7f1000600000023"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 2140
+	},
+	{
+		"id": "c7f1000600000022",
+		"type": "link call",
+		"name": "dynamic link: no msg.target",
+		"links": [],
+		"linkType": "dynamic",
+		"timeout": "5",
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 2200
+	},
+	{
+		"id": "c7f1000600000023",
+		"type": "mcu_test",
+		"name": "dynamic link: no msg.target",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "expectError",
+				"v": "target link-in node '' not found",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000600000022"
+			],
+			[
+				"c7f1000600000025"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 2200
+	},
+	{
+		"id": "c7f1000600000024",
+		"type": "link call",
+		"name": "dynamic link: ID of a node that is not a link in",
+		"links": [],
+		"linkType": "dynamic",
+		"timeout": "5",
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 2260
+	},
+	{
+		"id": "c7f1000600000025",
+		"type": "mcu_test",
+		"name": "dynamic link: ID of a node that is not a link in",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "target",
+				"v": "c7f1000600000002",
+				"vt": "str"
+			},
+			{
+				"p": "expectError",
+				"v": "target link-in node 'c7f1000600000002' not found",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000600000024"
+			],
+			[
+				"c7f1000600000027"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 2260
+	},
+	{
+		"id": "c7f1000600000026",
+		"type": "link call",
+		"name": "dynamic link: a link in on the disabled flow",
+		"links": [],
+		"linkType": "dynamic",
+		"timeout": "5",
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 2320
+	},
+	{
+		"id": "c7f1000600000027",
+		"type": "mcu_test",
+		"name": "dynamic link: a link in on the disabled flow",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "target",
+				"v": "link target in disabled flow",
+				"vt": "str"
+			},
+			{
+				"p": "expectError",
+				"v": "target link-in node 'link target in disabled flow' not found",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000600000026"
+			],
+			[
+				"c7f1000600000029"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 2320
+	},
+	{
+		"id": "c7f1000600000028",
+		"type": "link call",
+		"name": "dynamic link: timeout",
+		"links": [],
+		"linkType": "dynamic",
+		"timeout": "0.3",
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 2380
+	},
+	{
+		"id": "c7f1000600000029",
+		"type": "mcu_test",
+		"name": "dynamic link: timeout",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "target",
+				"v": "dynamic: never returns",
+				"vt": "str"
+			},
+			{
+				"p": "expectError",
+				"v": "timeout",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f1000600000028"
+			],
+			[
+				"c7f100060000002b"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 2380
+	},
+	{
+		"id": "c7f100060000002a",
+		"type": "link call",
+		"name": "link call: a static link to a missing link in",
+		"links": [
+			"c7f10006000000ff"
+		],
+		"linkType": "static",
+		"timeout": "5",
+		"wires": [
+			[]
+		],
+		"z": "c7f1000100000000",
+		"x": 390,
+		"y": 2440
+	},
+	{
+		"id": "c7f100060000002b",
+		"type": "mcu_test",
+		"name": "link call: a static link to a missing link in",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "expectError",
+				"v": "target link-in node 'c7f10006000000ff' not found",
+				"vt": "str"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c7f100060000002a"
+			],
+			[
+				"c7f10005000000a8"
+			]
+		],
+		"z": "c7f1000100000000",
+		"x": 170,
+		"y": 2440
+	}
+]

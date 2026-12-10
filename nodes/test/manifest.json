@@ -1,0 +1,8 @@
+{
+	"modules": {
+		"*": "./testnodes"
+	},
+	"preload": [
+		"testnodes"
+	]
+}

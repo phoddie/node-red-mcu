@@ -57,6 +57,10 @@
 	"mcu_serial_out": "$(NODEREDMCU)/nodes/mcu/serial/manifest.json",
 	"mcu_serial_port": "$(NODEREDMCU)/nodes/mcu/serial/manifest_uart.json",
 	"mcu_serial_request": "$(NODEREDMCU)/nodes/mcu/serial/manifest.json",
+	"mcu_test": "$(NODEREDMCU)/nodes/test/manifest.json",
+	"mcu_test_assert": "$(NODEREDMCU)/nodes/test/manifest.json",
+	"mcu_test_error": "$(NODEREDMCU)/nodes/test/manifest.json",
+	"mcu_test_summary": "$(NODEREDMCU)/nodes/test/manifest.json",
 	"sensor": "$(NODEREDMCU)/nodes/mcu/sensor/manifest.json",
 
 	"http request": "$(NODEREDMCU)/nodes/network/httprequest/manifest.json",

@@ -1,0 +1,249 @@
+<script type="text/javascript">
+(function() {
+	const manifest = {include: "$(NODEREDMCU)/nodes/test/manifest.json"};
+	const valueTypes = ["str", "num", "bool", "json", "bin", "env", "date"];
+
+	RED.nodes.registerType("mcu_test", {
+		category: "MCU test",
+		color: "#c7e9c0",
+		defaults: {
+			name: {value: "", required: true},
+			expect: {value: "output"},
+			expectMCU: {value: ""},
+			timeout: {value: 5000, required: true, validate: RED.validators.number()},
+			props: {value: [{p: "payload", v: "", vt: "str"}]},
+			moddable_manifest: {value: manifest}
+		},
+		inputs: 1,
+		outputs: 2,
+		outputLabels: ["test message", "next test"],
+		icon: "font-awesome/fa-flask",
+		label() {
+			return this.name || "test";
+		},
+		paletteLabel: "test",
+		oneditprepare() {
+			const list = $("#node-input-mcu_test-props").css("min-height", "120px").editableList({
+				addItem(container, i, prop) {
+					const row = $("<div/>", {style: "display: flex; align-items: center; gap: 4px;"}).appendTo(container);
+					$("<span/>").text("msg.").appendTo(row);
+					$("<input/>", {class: "mcu-test-prop-name", type: "text", style: "width: 30%;"}).val(prop.p ?? "").appendTo(row);
+					$("<span/>").text("=").appendTo(row);
+					const value = $("<input/>", {class: "mcu-test-prop-value", type: "text", style: "flex-grow: 1;"}).appendTo(row);
+					value.typedInput({types: valueTypes, default: prop.vt ?? "str"});
+					value.typedInput("value", prop.v ?? "");
+				},
+				removable: true,
+				sortable: true
+			});
+			for (const prop of this.props ?? [])
+				list.editableList("addItem", prop);
+		},
+		oneditsave() {
+			const props = [];
+			$("#node-input-mcu_test-props").editableList("items").each(function() {
+				const p = $(this).find(".mcu-test-prop-name").val().trim();
+				if (!p)
+					return;
+				const value = $(this).find(".mcu-test-prop-value");
+				props.push({p, v: value.typedInput("value"), vt: value.typedInput("type")});
+			});
+			this.props = props;
+		}
+	});
+
+	RED.nodes.registerType("mcu_test_assert", {
+		category: "MCU test",
+		color: "#c7e9c0",
+		defaults: {
+			name: {value: ""},
+			property: {value: "payload", required: true},
+			compare: {value: "equal"},
+			expected: {value: ""},
+			expectedType: {value: "str"},
+			sequence: {value: false},
+			count: {value: 1, validate: RED.validators.number(true)},		// blank (or missing, in older flows) is 1
+			moddable_manifest: {value: manifest}
+		},
+		inputs: 1,
+		outputs: 0,
+		icon: "font-awesome/fa-check",
+		label() {
+			if (this.name)
+				return this.name;
+			const property = `msg.${this.property}${this.sequence ? " (sequence)" : ((this.count > 1) ? ` (${this.count} messages)` : "")}`;
+			if ("any" === this.compare)
+				return `${property} arrives`;
+			return `${property} = ${this.expected}`;
+		},
+		paletteLabel: "assert",
+		oneditprepare() {
+			$("#node-input-property").typedInput({types: ["msg"]});
+			$("#node-input-expected").typedInput({types: [...valueTypes.filter(type => "date" !== type), "msg"], typeField: "#node-input-expectedType"});
+			$("#node-input-compare").on("change", function() {
+				$(".mcu-test-expected-row").toggle("any" !== $(this).val());
+			}).trigger("change");
+		}
+	});
+
+	RED.nodes.registerType("mcu_test_error", {
+		category: "MCU test",
+		color: "#c7e9c0",
+		defaults: {
+			name: {value: ""},
+			match: {value: ""},
+			moddable_manifest: {value: manifest}
+		},
+		inputs: 1,
+		outputs: 0,
+		icon: "font-awesome/fa-exclamation-triangle",
+		label() {
+			return this.name || (this.match ? `expect error "${this.match}"` : "expect error");
+		},
+		paletteLabel: "expect error"
+	});
+
+	RED.nodes.registerType("mcu_test_summary", {
+		category: "MCU test",
+		color: "#c7e9c0",
+		defaults: {
+			name: {value: ""},
+			exit: {value: false},
+			moddable_manifest: {value: manifest}
+		},
+		inputs: 1,
+		outputs: 1,
+		icon: "font-awesome/fa-list",
+		label() {
+			return this.name || "test summary";
+		},
+		paletteLabel: "test summary"
+	});
+})();
+</script>
+
+<script type="text/html" data-template-name="mcu_test">
+	<div class="form-row">
+		<label for="node-input-name"><i class="fa fa-tag"></i> Test</label>
+		<input type="text" id="node-input-name" placeholder="Test name">
+	</div>
+	<div class="form-row">
+		<label for="node-input-expect"><i class="fa fa-check"></i> Expect</label>
+		<select id="node-input-expect">
+			<option value="output">output (reported by assert)</option>
+			<option value="error">error (reported by expect error)</option>
+			<option value="nothing">nothing until timeout</option>
+		</select>
+	</div>
+	<div class="form-row">
+		<label for="node-input-expectMCU"><i class="fa fa-microchip"></i> On MCU</label>
+		<select id="node-input-expectMCU">
+			<option value="">same as Expect</option>
+			<option value="output">output (deliberate divergence)</option>
+			<option value="error">error (deliberate divergence)</option>
+			<option value="nothing">nothing until timeout (deliberate divergence)</option>
+		</select>
+	</div>
+	<div class="form-row">
+		<label for="node-input-timeout"><i class="fa fa-clock-o"></i> Timeout</label>
+		<input type="text" id="node-input-timeout" style="width: 100px;"> ms
+	</div>
+	<div class="form-row node-input-mcu_test-props-container-row">
+		<label><i class="fa fa-list"></i> Message</label>
+		<ol id="node-input-mcu_test-props"></ol>
+	</div>
+</script>
+
+<script type="text/html" data-template-name="mcu_test_assert">
+	<div class="form-row">
+		<label for="node-input-property"><i class="fa fa-ellipsis-h"></i> Property</label>
+		<input type="text" id="node-input-property" style="width: 70%;">
+	</div>
+	<div class="form-row">
+		<label for="node-input-compare"><i class="fa fa-balance-scale"></i> Compare</label>
+		<select id="node-input-compare">
+			<option value="equal">equals</option>
+			<option value="any">any value (message arrives)</option>
+		</select>
+	</div>
+	<div class="form-row mcu-test-expected-row">
+		<label for="node-input-expected"><i class="fa fa-bullseye"></i> Expected</label>
+		<input type="text" id="node-input-expected" style="width: 70%;">
+		<input type="hidden" id="node-input-expectedType">
+	</div>
+	<div class="form-row">
+		<label>&nbsp;</label>
+		<input type="checkbox" id="node-input-sequence" style="display: inline-block; width: auto; vertical-align: top;">
+		<label for="node-input-sequence" style="width: 70%;">Collect a msg.parts sequence first</label>
+	</div>
+	<div class="form-row">
+		<label for="node-input-count"><i class="fa fa-th-list"></i> Messages</label>
+		<input type="text" id="node-input-count" style="width: 60px;"> (more than 1 compares an array of values, in arrival order)
+	</div>
+	<div class="form-row">
+		<label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+		<input type="text" id="node-input-name" placeholder="Name">
+	</div>
+</script>
+
+<script type="text/html" data-template-name="mcu_test_error">
+	<div class="form-row">
+		<label for="node-input-match"><i class="fa fa-search"></i> Contains</label>
+		<input type="text" id="node-input-match" placeholder="any error">
+	</div>
+	<div class="form-row">
+		<label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+		<input type="text" id="node-input-name" placeholder="Name">
+	</div>
+</script>
+
+<script type="text/html" data-template-name="mcu_test_summary">
+	<div class="form-row">
+		<label>&nbsp;</label>
+		<input type="checkbox" id="node-input-exit" style="display: inline-block; width: auto; vertical-align: top;">
+		<label for="node-input-exit" style="width: 70%;">Exit the simulator when done</label>
+	</div>
+	<div class="form-row">
+		<label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+		<input type="text" id="node-input-name" placeholder="Name">
+	</div>
+</script>
+
+<script type="text/markdown" data-help-name="mcu_test">
+Starts a test, then waits for exactly one outcome before starting the next test.
+
+When a message arrives, the node sends a new message on its first output to the nodes under test. That message has `msg.test` (the test name), `msg._test` (this node's id, which the outcome nodes use to find the test), and the configured properties.
+
+The outcome is reported by an **assert** node (output) or an **expect error** node wired from a Catch node (error). If no outcome arrives within the timeout, the test fails, except when *Expect* is "nothing", in which case it passes.
+
+*On MCU* overrides *Expect* when running on Node-RED MCU Edition. Use it to record a deliberate divergence from Node-RED, for example a Node-RED feature that the MCU rejects with an error. Node-RED ignores it, so the same flow still checks Node-RED's behavior.
+
+When the test completes, a message is sent on the second output. Wire it to the next test, or to **test summary** after the last test.
+
+An outcome that arrives after the test completed (for example a second output) changes a passing result to a failure.
+
+This node is designed for use with [Node-RED MCU Edition](https://github.com/phoddie/node-red-mcu).
+</script>
+
+<script type="text/markdown" data-help-name="mcu_test_assert">
+Compares a message property to an expected value and reports the result to the test identified by `msg._test`.
+
+- **equals** compares deeply and strictly. Binary data (Buffer, Uint8Array, ArrayBuffer) compares by its bytes.
+- **any value** passes as soon as a message arrives.
+
+With *Messages* greater than 1, the node collects that many messages for the test and compares the array of their property values, in arrival order. Fewer messages time out the test. A message that arrives after the test completed fails it, whatever the setting.
+
+With *Collect a msg.parts sequence* checked, the node gathers a complete sequence (until `msg.parts.index + 1 === msg.parts.count`) and compares the result: binary parts are concatenated, anything else becomes an array.
+</script>
+
+<script type="text/markdown" data-help-name="mcu_test_error">
+Wire a Catch node to this node. Reports the caught error to the test identified by `msg._test`.
+
+If *Contains* is set, the error message must contain that text. Otherwise, if the message has `msg.expectError` (for example, set by the test), the error message must contain that instead. An error for a test that does not expect one fails that test. An error without `msg._test` is counted as unattributed in the summary.
+</script>
+
+<script type="text/markdown" data-help-name="mcu_test_summary">
+Wire the *next test* output of the last test to this node. Prints the number of tests that passed, failed, and did not run, and any outcomes that arrived without `msg._test`.
+
+On Node-RED MCU Edition, it also traces one line tagged `NR_TEST` with the complete results as JSON, for tools that run tests automatically. With *Exit the simulator when done* checked, the simulator exits after reporting.
+</script>

@@ -50,3 +50,9 @@ Only the Bluetooth LE code for the transport selected is included in the build.
 - [ ] Flows using the nodes of node-red-node-serialport. Replace them with these nodes
 
 Implemented using [ECMA-419 Serial IO](https://419.ecma-international.org/#io-classes-serial), and ECMA-419 [Bluetooth LE Central](https://419.ecma-international.org/#bluetoothle-central) and [Bluetooth LE Peripheral](https://419.ecma-international.org/#bluetoothle-peripheral).
+
+When editing pins on the Serial Port configuration node, there is an optional port field. Its behavior depends on the host platform. For most uses, leave the port field empty to select the host's default behavior.
+- On ESP32, `port` corresponds to the "UART port number" in the [UART API](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/uart.html#universal-asynchronous-receiver-transmitter-uart). The default is to automatically select an available port.
+- Zephyr cannot specify a serial connection by pins. Therefore, you must use the bus option instead to specify the UART's devicetree name.
+- On Gecko Series 2, the port corresponds to the `EUSART` number. It defaults to 1.
+- Raspberry Pi Pico, nRF52, ESP8266, macOS, Windows, and Linux all ignore the port.

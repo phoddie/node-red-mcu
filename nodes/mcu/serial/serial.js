@@ -25,6 +25,7 @@
 		- binary data is a Uint8Array (Buffer), strings are decoded as UTF-8
 		- smaller input buffer (bufMaxSize)
 		- input is copied in runs of bytes, rather than one byte at a time
+		- an error opening the port is the status of the nodes that use the port
 */
 
 import {Node, configFlowID} from "nodered";
@@ -131,6 +132,14 @@ function getConfig(node, n) {
 	return serialConfig;
 }
 
+// Node-RED MCU Edition: an error opening the port (invalid pin, port in use) is shown as the status of each node that uses the port.
+// The port may have already failed to open when a node gets it.
+function showPortError(node) {
+	const show = (error) => node.status({fill:"red",shape:"ring",text:error});
+	node.port.on('error', show);
+	if (node.port.error) { show(node.port.error); }
+}
+
 // receives msgs and sends them to the serial port
 class SerialOutNode extends Node {
 	onStart(n) {
@@ -158,6 +167,7 @@ class SerialOutNode extends Node {
 			node.port.on('stopped', function() {
 				node.status({fill:"grey",shape:"ring",text:"stopped"});
 			});
+			showPortError(node);
 		}
 		setCallback(node);
 	}
@@ -223,6 +233,7 @@ class SerialInNode extends Node {
 			node.port.on('stopped', function() {
 				node.status({fill:"grey",shape:"ring",text:"stopped"});
 			});
+			showPortError(node);
 		}
 		setCallback(node)
 	}
@@ -274,6 +285,7 @@ class SerialRequestNode extends Node {
 			node.port.on('stopped', function() {
 				node.status({fill:"grey",shape:"ring",text:"stopped"});
 			});
+			showPortError(node);
 		}
 		setCallback(node);
 	}
@@ -336,6 +348,7 @@ class SerialControlNode extends Node {
 			node.port.on('ready', function() {
 				node.status({fill:"green",shape:"dot",text:node.serialConfig.serialbaud+","+node.serialConfig.databits+","+(node.serialConfig.parity.toUpperCase().substr(0,1))+","+node.serialConfig.stopbits});
 			});
+			showPortError(node);
 		}
 	}
 	onMessage(msg, done) {
@@ -370,6 +383,7 @@ class SerialControlNode extends Node {
 			currentConfig[p] = node.serialConfig[p];
 		});
 		currentConfig.enabled = node.serialConfig.enabled;
+		if (node.port.error) { stat = {fill:"red",shape:"ring",text:node.port.error}; }		// the port did not open
 		node.status(stat);
 		node.send({payload:currentConfig});
 		done();
@@ -432,6 +446,7 @@ var serialPool = (function() {
 					_emitter: new Emitter(),
 					serial: null,
 					path: port,
+					error: null,		// why the port did not open
 					_closing: false,
 					tout: null,
 					queue: [],
@@ -645,6 +660,7 @@ var serialPool = (function() {
 							baud,
 							onReady() {
 								olderr = "";
+								obj.error = null;
 								log("[serialconfig:"+serialConfig.id+"] serial port "+port+" opened at "+baud+" baud 8N1");
 								if (obj.tout) { clearTimeout(obj.tout); obj.tout = null; }
 								obj._emitter.emit('ready');
@@ -655,6 +671,7 @@ var serialPool = (function() {
 							},
 							onError(err) {
 								log("[serialconfig:"+serialConfig.id+"] serial port "+port+" error: "+err);
+								obj.error = null;
 								obj._emitter.emit('closed');
 								obj.serial?.close();
 								obj.serial = null;
@@ -669,6 +686,11 @@ var serialPool = (function() {
 						if (err.toString() !== olderr) {
 							olderr = err.toString();
 							log("[serialconfig:"+serialConfig.id+"] serial port "+port+" error: "+olderr);
+						}
+						var error = err.message || olderr;
+						if (error !== obj.error) {		// once, not at each retry
+							obj.error = error;
+							obj._emitter.emit('error', error);
 						}
 						obj.tout = setTimeout(function() {
 							setupSerial();
@@ -686,6 +708,7 @@ var serialPool = (function() {
 					clearTimeout(connections[id].tout);
 				}
 				connections[id]._closing = true;
+				connections[id].error = null;
 				try {
 					connections[id].serial?.close();
 					connections[id]._emitter.emit('stopped');

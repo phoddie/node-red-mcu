@@ -36,7 +36,7 @@ import Timer from "timer";
 class BLENode extends Node {
 	error(error, msg, status) {		// msg: the message being handled, so the error goes to Catch nodes
 		super.error(error, msg);
-		this.status({fill: "red", shape: "dot", text: status ?? String(error)});
+		this.status({fill: "red", shape: "ring", text: status ?? String(error)});
 	}
 }
 
@@ -148,7 +148,7 @@ class BLEDevice extends BLENode {
 	onMessage(msg) {
 		const peripheral = msg.peripheral; 
 		if (!peripheral)
-			return void this.status({fill: "red", shape: "dot", text: "invalid peripheral id"});
+			return void this.status({fill: "red", shape: "ring", text: "invalid peripheral id"});
 
 		if (this.#client)
 			return;

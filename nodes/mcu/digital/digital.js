@@ -45,7 +45,7 @@ class DigitalInNode extends Node {
 		let io = cache.get(pinName(config.pin));
 		if (io) {
 			if ((io.mode !== config.mode) || (io.edge !== edge) || (io.invert !== invert))
-				return void this.status({fill: "red", shape: "dot", text: "mismatch"});
+				return void this.status({fill: "red", shape: "ring", text: "mismatch"});
 			io.readers.push(this);
 		}
 		else {
@@ -113,7 +113,7 @@ class DigitalOutNode extends Node {
 
 		if (io) {
 			if (io.mode !== config.mode)
-				return void this.status({fill: "red", shape: "dot", text: "mismatch"});
+				return void this.status({fill: "red", shape: "ring", text: "mismatch"});
 			this.#io = io;
 		}
 		else {

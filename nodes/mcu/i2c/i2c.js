@@ -40,8 +40,8 @@ function getI2C(options, done) {
 	cache = null;
 
 	if (options.bus) {
-		const o = globalThis.device.i2c?.[options.bus];
-		if (!o) return; 
+		const o = device.i2c?.[options.bus];
+		if (!o) throw new Error(`no bus "${options.bus}"`); 
 
 		cache = new (o.io)({
 			...o,
@@ -50,8 +50,8 @@ function getI2C(options, done) {
 		});
 	}
 	else {
-		const I2C = globalThis.device?.io?.I2C;
-		if (!I2C) return;
+		const I2C = device.io?.I2C;
+		if (!I2C) throw new Error(`no I2C`);
 		
 		cache = new I2C(options);
 	}
@@ -94,8 +94,6 @@ class I2CInNode extends Node {
 			if (undefined === options.address)
 				throw new Error("address not set");
 			const i2c = getI2C(options);
-			if (!i2c)
-				return void done();
 
 			const bytes = this.#bytes ?? parseInt(msg.bytes);
 			if (!(bytes > 0))
@@ -118,7 +116,7 @@ class I2CInNode extends Node {
 		}
 		catch (e) {
 			done(e);
-			this.status({fill: "red", shape: "ring", text: "node-red:common.status.error"});
+			this.status({fill: "red", shape: "ring", text: e?.message || "node-red:common.status.error"});
 		}
 	}
 
@@ -167,8 +165,6 @@ class I2COutNode extends Node {
 			if (undefined === options.address)
 				throw new Error("address not set");
 			const i2c = getI2C(options);
-			if (!i2c)
-				return void done();
 
 			let payload = this.#getter(msg), data;
 			switch (typeof payload) {
@@ -218,7 +214,7 @@ class I2COutNode extends Node {
 		}
 		catch (e) {
 			done(e);
-			this.status({fill: "red", shape: "ring", text: "node-red:common.status.error"});
+			this.status({fill: "red", shape: "ring", text: e?.message || "node-red:common.status.error"});
 		}
 	}
 

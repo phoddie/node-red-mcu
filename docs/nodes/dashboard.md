@@ -223,7 +223,7 @@ The Chart node is available on the ESP32 family and in the simulator.
 - [X] `msg.payload` is passed to the template that draws the node
 - [ ] HTML
 
-The Template node of the Dashboard displays HTML. There is no HTML on the MCU. Instead, the node is drawn by the template its Class selects. Without one, the node is empty. See [Templates](../guide/dashboard.md#templates).
+The Template node of the Dashboard allows desktop Node-RED dashboards to integrate HTML. There is no HTML on the MCU. On Node-RED MCU Edition the Template node selects a JavaScript class to draw instead of using HTML. It there's no corresponding class, the node is empty. See [Templates](../guide/dashboard.md#templates) for more details and an example.
 
 ## Spacer
 

@@ -42,7 +42,7 @@ The [Dashboard node reference](../nodes/dashboard.md) shows each supported node 
 
 ## Templates
 
-Each Dashboard node has a Class property. In Node-RED, it is a CSS class to style the node. There is no CSS on the MCU. Instead, Class is the name of a Piu template registered by the project, used to draw the node.
+The Template node of the Dashboard allows desktop Node-RED dashboards to integrate HTML. There is no HTML on the MCU. On Node-RED MCU Edition the Template node selects a JavaScript class to draw instead of using HTML. It selects the class based on the  Class property in the Template node's editor. In Node-RED desktop, the Class is a CSS class to style the node. on the MCU, Class is the name of a Piu template registered by the project, used to draw the node.
 
 ```js
 import { registerTemplate } from "ui_nodes";
@@ -50,11 +50,11 @@ import { registerTemplate } from "ui_nodes";
 registerTemplate("piu-switch-power", PowerSwitch);
 ```
 
-The `switch` example gives a switch, slider, and colour picker the look of a light switch this way.
+The [`switch` example](../../examples/dashboard/switch/) gives a switch, slider, and colour picker the look of a light switch this way.
 
-The Template node of the Dashboard displays HTML in Node-RED. There's no HTML browser on the MCU, so a Template node is always drawn by a template selected by its Class. The `weather` example uses one to display a weather icon.
+The Template node of the Dashboard displays HTML in Node-RED. There's no HTML browser on the MCU, so a Template node is always drawn by a template selected by its Class. The [`weather` example](../../examples/dashboard/weather) uses a Template to display a weather icon.
 
-Writing templates requires knowledge of Piu and building from the [command line](./mcconfig.md).
+Writing templates requires knowledge of [Piu](https://moddable.com/documentation/piu/piu) and building from the [command line](./mcconfig.md).
 
 ## Examples
 

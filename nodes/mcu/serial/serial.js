@@ -15,7 +15,7 @@
  **/
 
 /*
-	based on node-red-node-serialport 2.0.3 (25-serial.js)
+	based on node-red-node-serialport 2.1.1 (25-serial.js)
 	modified for Node-RED MCU Edition:
 		- nodes are subclasses of Node; the node types are mcu_serial_port, mcu_serial_in, mcu_serial_out, mcu_serial_request, and mcu_serial_control
 		- the serial port is a transport (UART, BLE peripheral, or BLE central) created by a function nodered2mcu generates from the configuration
@@ -26,6 +26,9 @@
 		- smaller input buffer (bufMaxSize)
 		- input is copied in runs of bytes, rather than one byte at a time
 		- an error opening the port is the status of the nodes that use the port
+		- serial out and serial control add their listeners once for each time the port opens, as serial in and serial request do
+		- msg.baudrate changes the configured baud rate: serial control reports it, and the port reopens with it
+		- no close handlers: nodes are not closed
 */
 
 import {Node, configFlowID} from "nodered";
@@ -149,15 +152,16 @@ class SerialOutNode extends Node {
 			return;
 
 		var node = this;
-		node.port = serialPool.get(this.serialConfig);
 		var serialConfig = this.serialConfig;
 
 		this.serialConfig.on('start', function() {
-			node.port = serialPool.get(serialConfig);
 			setCallback(node);
 		});
 
 		function setCallback(node) {
+			var port = serialPool.get(serialConfig);
+			if (node.port === port) { return; }
+			node.port = port;
 			node.port.on('ready', function() {
 				node.status({fill:"green",shape:"dot",text:"node-red:common.status.connected"});
 			});
@@ -218,8 +222,10 @@ class SerialInNode extends Node {
 		});
 
 		function setCallback(node) {
+			var port = serialPool.get(node.serialConfig);
+			if (node.port === port) { return; }
 			node.status({fill:"grey",shape:"dot",text:"node-red:common.status.not-connected"});
-			node.port = serialPool.get(node.serialConfig);
+			node.port = port;
 
 			node.port.on('data', function(msgout) {
 				node.send(msgout);
@@ -253,16 +259,17 @@ class SerialRequestNode extends Node {
 			return;
 
 		var node = this;
-		node.port = serialPool.get(this.serialConfig);
 
 		let serialConfig = this.serialConfig;
 		serialConfig.on('start', function() {
-			node.port = serialPool.get(serialConfig);
 			setCallback(node);
 		});
 
 		// Serial In
 		function setCallback(node) {
+			var port = serialPool.get(node.serialConfig);
+			if (node.port === port) { return; }
+			node.port = port;
 			node.port.on('data', function (msgout, sender) {
 				// serial request will only process incoming data pertaining to its own request (i.e. when it's at the head of the queue)
 				if (sender !== node) { return; }
@@ -334,14 +341,15 @@ class SerialControlNode extends Node {
 			return;
 
 		var node = this;
-		node.port = serialPool.get(node.serialConfig);
 		setCallback(node);
 		this.serialConfig.on('start', function() {
-			node.port = serialPool.get(node.serialConfig);
 			setCallback(node);
 		});
 
 		function setCallback(node) {
+			var port = serialPool.get(node.serialConfig);
+			if (node.port === port) { return; }
+			node.port = port;
 			node.port.on('stopped', function() {
 				node.status({fill:"grey",shape:"ring",text:"stopped"});
 			});
@@ -360,12 +368,12 @@ class SerialControlNode extends Node {
 		if (!node.port)
 			return void done();
 		if (msg.hasOwnProperty("flush") && msg.flush === true) { node.port.serial?.flush(); }
-		if (configProps.some((p) => { return msg.payload.hasOwnProperty(p) })) {
+		if (configProps.some((p) => { return msg.payload?.hasOwnProperty(p) })) {
 			msg.payload.enabled = msg.payload.hasOwnProperty('enabled') ? msg.payload.enabled : true;
 			node.serialConfig.changePort(msg.payload);
 		}
 		var stat = {fill:"green",shape:"dot",text:node.serialConfig.serialbaud+","+node.serialConfig.databits+","+(node.serialConfig.parity.toUpperCase().substr(0,1))+","+node.serialConfig.stopbits}
-		if (msg.payload.hasOwnProperty("enabled")) {
+		if (msg.payload?.hasOwnProperty("enabled")) {
 			node.serialConfig.enabled = msg.payload.enabled;
 			if (msg.payload.enabled === true || msg.payload.enabled === "true") {
 				node.serialConfig.emit('start');
@@ -478,6 +486,7 @@ var serialPool = (function() {
 					update: function(m,cb) {
 						if (this._closing || !this.serial) { return void cb?.("Port is not open"); }
 						this.serial.update(m,cb);
+						if (m.baudRate) { baud = serialConfig.serialbaud = m.baudRate; }		// Node-RED MCU Edition: msg.baudrate changes the configuration too
 					},
 					enqueue: function(msg,sender,cb) {
 						var payload = this.encodePayload(msg.payload);

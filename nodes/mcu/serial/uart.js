@@ -72,6 +72,9 @@ class UARTTransport {
 			onWritable(count) {
 				this.target.#writable = count;
 				this.target.#drain();
+			},
+			onError() {
+				onError?.("disconnected");
 			}
 		});
 	}

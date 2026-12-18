@@ -50,7 +50,7 @@ function getI2C(options, done) {
 		});
 	}
 	else {
-		const I2C = device.io?.I2C;
+		const I2C = device?.io?.I2C;
 		if (!I2C) throw new Error(`no I2C`);
 		
 		cache = new I2C(options);

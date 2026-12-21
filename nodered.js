@@ -76,7 +76,7 @@ class RED {
 				return s;
 			if ("object" === type) {
 				if (s instanceof Uint8Array)
-					return s.toString();
+					return Buffer.prototype.toString.call(s);
 				return JSON.stringify(s);
 			}
 			return "" + s;
@@ -1451,6 +1451,22 @@ globalThis["<xsbug:script>"] = function(mystery, path, line, script) {
 	node?.onCommand(options);
 }
 
+function bufferEncoding(encoding) {
+	if (("string" !== typeof encoding) || !encoding)
+		return "utf8";
+	encoding = encoding.toLowerCase(); 
+	switch (encoding) {
+		case "utf-8":
+			return "utf8";
+		case "utf8":
+		case "hex":
+		case "base64":
+		case "base64url":
+			return encoding;
+	}
+	throw new TypeError("Unknown encoding: " + encoding);
+}
+
 // placeholder for compatibility
 class Buffer extends Uint8Array {
 	indexOf(search, byteOffset) {
@@ -1460,7 +1476,26 @@ class Buffer extends Uint8Array {
         return native("xs_buffer_prototype_lastIndexOf").call(this, search, byteOffset);
     }
 
-//	static from()		//@@ not the same!
+	static from(value, encodingOrOffset, length) {
+		if ("string" === typeof value) {
+			switch (bufferEncoding(encodingOrOffset)) {
+				case "utf8":
+					return new Buffer(ArrayBuffer.fromString(value));
+				case "hex":		// Node.js stops at text that is not hex; this throws
+					return new Buffer(Uint8Array.fromHex(value).buffer);
+				case "base64":		// as Node.js, either alphabet for either encoding
+				case "base64url":
+					return new Buffer(Uint8Array.fromBase64(value, {alphabet: (value.includes("-") || value.includes("_")) ? "base64url" : "base64"}).buffer);
+			}
+		}
+		if (value instanceof ArrayBuffer)
+			return new Buffer(value, encodingOrOffset, length);		// shares the memory
+		if (("Buffer" === value?.type) && Array.isArray(value.data))		// a Buffer that has been through JSON
+			value = value.data;
+		if (("object" !== typeof value) || (undefined === value?.length))
+			throw new TypeError("The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object.");
+		return super.from(value);		// Buffer, TypedArray, Array: copies
+	}
 	static isBuffer(value) {
 		return value instanceof Buffer;
 	}
@@ -1487,6 +1522,20 @@ class Buffer extends Uint8Array {
 		}
 
 		return result;
+	}
+	toString(encoding, start = 0, end = this.length) {
+		encoding = bufferEncoding(encoding);
+		const bytes = Uint8Array.prototype.subarray.call(this, Math.max(start, 0), Math.max(end, 0));
+		switch (encoding) {
+			case "utf8":
+				return String.fromArrayBuffer(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+			case "hex":
+				return bytes.toHex();
+			case "base64":
+				return bytes.toBase64();
+			case "base64url":
+				return bytes.toBase64({alphabet: "base64url", omitPadding: true});
+		}
 	}
 	readUInt8(offset = 0) {
 		if ((offset < 0) || (offset >= this.length))

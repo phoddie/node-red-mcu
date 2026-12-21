@@ -333,8 +333,8 @@ class TCPOut extends Node {
 		if (payload instanceof Uint8Array)
 			return payload;
 		if (this.#config.base64 && ("string" === typeof payload))
-			return Uint8Array.fromBase64(payload);
-		return new Uint8Array(ArrayBuffer.fromString("" + payload));
+			return Buffer.from(payload, "base64");
+		return Buffer.from("" + payload);
 	}
 
 	static type = "tcp out";

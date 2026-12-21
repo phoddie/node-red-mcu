@@ -12174,7 +12174,7 @@
 		],
 		"z": "c02e7e5200000000",
 		"x": 390,
-		"y": 2080
+		"y": 2920
 	},
 	{
 		"id": "c02e7e5300000203",
@@ -14126,7 +14126,7 @@
 				"c0ff000020"
 			],
 			[
-				"c02e7e5300000202"
+				"c0ffb0f001t"
 			]
 		],
 		"z": "c02e7e5200000000",
@@ -14329,5 +14329,706 @@
 				"c0ff000011"
 			]
 		]
+	},
+	{
+		"id": "c0ffb0f001t",
+		"type": "mcu_test",
+		"name": "buffer: from a string is UTF-8",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0ffb0f001f"
+			],
+			[
+				"c0ffb0f002t"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 170,
+		"y": 2140
+	},
+	{
+		"id": "c0ffb0f001f",
+		"type": "function",
+		"name": "buffer",
+		"func": "const b = Buffer.from(\"h\\u00e9llo\");\nmsg.payload = [b.toString(\"hex\"), b.length, Buffer.isBuffer(b), b.toString(), Buffer.from(\"AB\", \"utf8\").toString(\"hex\"), Buffer.from(\"AB\", \"UTF-8\").toString(\"hex\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0ffb0f001a"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2140
+	},
+	{
+		"id": "c0ffb0f001a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"68c3a96c6c6f\",6,true,\"h\u00e9llo\",\"4142\",\"4142\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2140
+	},
+	{
+		"id": "c0ffb0f002t",
+		"type": "mcu_test",
+		"name": "buffer: from hex, base64, and base64url text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0ffb0f002f"
+			],
+			[
+				"c0ffb0f004t"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 170,
+		"y": 2200
+	},
+	{
+		"id": "c0ffb0f002f",
+		"type": "function",
+		"name": "buffer",
+		"func": "msg.payload = [\n\tBuffer.from(\"48656c6c6f\", \"hex\").toString(),\n\tBuffer.from(\"48656C6C6F\", \"HEX\").toString(),\n\tBuffer.from(\"SGVsbG8=\", \"base64\").toString(),\n\tBuffer.from(\"SGVsbG8\", \"base64\").toString(),\n\tBuffer.from(\"+/8=\", \"base64\").toString(\"hex\"),\n\tBuffer.from(\"-_8\", \"base64url\").toString(\"hex\"),\n\tBuffer.from(\"-_8\", \"base64\").toString(\"hex\"),\n\tBuffer.from(\"+/8=\", \"base64url\").toString(\"hex\")\n];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0ffb0f002a"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2200
+	},
+	{
+		"id": "c0ffb0f002a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"Hello\",\"Hello\",\"Hello\",\"Hello\",\"fbff\",\"fbff\",\"fbff\",\"fbff\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2200
+	},
+	{
+		"id": "c0ffb0f004t",
+		"type": "mcu_test",
+		"name": "buffer: from an ArrayBuffer shares its memory",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0ffb0f004f"
+			],
+			[
+				"c0ffb0f005t"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 170,
+		"y": 2320
+	},
+	{
+		"id": "c0ffb0f004f",
+		"type": "function",
+		"name": "buffer",
+		"func": "const ab = Uint8Array.of(1, 2, 3, 4).buffer;\nconst b = Buffer.from(ab);\nb[0] = 9;\nmsg.payload = [new Uint8Array(ab)[0], b.length, Buffer.isBuffer(b), Buffer.from(ab, 1, 2).toString(\"hex\"), Buffer.from(ab, 2).toString(\"hex\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0ffb0f004a"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2320
+	},
+	{
+		"id": "c0ffb0f004a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[9,4,true,\"0203\",\"0304\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2320
+	},
+	{
+		"id": "c0ffb0f005t",
+		"type": "mcu_test",
+		"name": "buffer: from a Uint8Array, a Buffer, or an array copies",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0ffb0f005f"
+			],
+			[
+				"c0ffb0f006t"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 170,
+		"y": 2380
+	},
+	{
+		"id": "c0ffb0f005f",
+		"type": "function",
+		"name": "buffer",
+		"func": "const u = Uint8Array.of(1, 2);\nconst b = Buffer.from(u);\nb[0] = 9;\nconst c = Buffer.from(b);\nc[1] = 7;\nmsg.payload = [u[0], b.toString(\"hex\"), c.toString(\"hex\"), Buffer.isBuffer(b), Buffer.isBuffer(c), Buffer.from([65, 66, 257]).toString(\"hex\"), Buffer.from([]).length];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0ffb0f005a"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2380
+	},
+	{
+		"id": "c0ffb0f005a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[1,\"0902\",\"0907\",true,true,\"414201\",0]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2380
+	},
+	{
+		"id": "c0ffb0f006t",
+		"type": "mcu_test",
+		"name": "buffer: from a Buffer that has been through JSON",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0ffb0f006f"
+			],
+			[
+				"c0ffb0f007t"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 170,
+		"y": 2440
+	},
+	{
+		"id": "c0ffb0f006f",
+		"type": "function",
+		"name": "buffer",
+		"func": "const b = Buffer.from({type: \"Buffer\", data: [72, 105]});\nmsg.payload = [b.toString(), Buffer.isBuffer(b)];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0ffb0f006a"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2440
+	},
+	{
+		"id": "c0ffb0f006a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"Hi\",true]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2440
+	},
+	{
+		"id": "c0ffb0f007t",
+		"type": "mcu_test",
+		"name": "buffer: toString encodings",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0ffb0f007f"
+			],
+			[
+				"c0ffb0f008t"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 170,
+		"y": 2500
+	},
+	{
+		"id": "c0ffb0f007f",
+		"type": "function",
+		"name": "buffer",
+		"func": "const b = Buffer.from([0x48, 0x69, 0xfb, 0xff]);\nmsg.payload = [b.toString(\"hex\"), b.toString(\"base64\"), b.toString(\"base64url\"), b.toString(\"HEX\"), Buffer.from([1]).toString(\"base64url\")];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0ffb0f007a"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2500
+	},
+	{
+		"id": "c0ffb0f007a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"4869fbff\",\"SGn7/w==\",\"SGn7_w\",\"4869fbff\",\"AQ\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2500
+	},
+	{
+		"id": "c0ffb0f008t",
+		"type": "mcu_test",
+		"name": "buffer: toString of a range, and as a string",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0ffb0f008f"
+			],
+			[
+				"c0ffb0f009t"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 170,
+		"y": 2560
+	},
+	{
+		"id": "c0ffb0f008f",
+		"type": "function",
+		"name": "buffer",
+		"func": "const b = Buffer.from(\"Hello\");\nmsg.payload = [b.toString(\"utf8\", 1, 3), b.toString(undefined, 3), b.toString(\"hex\", 0, 1), b.toString(\"utf8\", -2, 2), b.toString(\"utf8\", 4, 99), String(b), \"\" + b, `${b}`, b.subarray(1, 3).toString(), b.slice(3).toString()];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0ffb0f008a"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2560
+	},
+	{
+		"id": "c0ffb0f008a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"el\",\"lo\",\"48\",\"He\",\"o\",\"Hello\",\"Hello\",\"Hello\",\"el\",\"lo\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2560
+	},
+	{
+		"id": "c0ffb0f009t",
+		"type": "mcu_test",
+		"name": "buffer: toString of multi-byte UTF-8",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0ffb0f009f"
+			],
+			[
+				"c0ffb0f00at"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 170,
+		"y": 2620
+	},
+	{
+		"id": "c0ffb0f009f",
+		"type": "function",
+		"name": "buffer",
+		"func": "msg.payload = [\n\tBuffer.from([0xc3, 0xa9]).toString(),\n\tBuffer.from([0xe2, 0x82, 0xac]).toString(),\n\tBuffer.from([0xf0, 0x9f, 0x98, 0x80]).toString() === \"\\u{1F600}\"\n];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0ffb0f009a"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2620
+	},
+	{
+		"id": "c0ffb0f009a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"\u00e9\",\"\u20ac\",true]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2620
+	},
+	{
+		"id": "c0ffb0f00at",
+		"type": "mcu_test",
+		"name": "buffer: an unknown encoding or source is a TypeError",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0ffb0f00af"
+			],
+			[
+				"c0ffb0f00bt"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 170,
+		"y": 2680
+	},
+	{
+		"id": "c0ffb0f00af",
+		"type": "function",
+		"name": "buffer",
+		"func": "const names = [];\nfor (const f of [() => Buffer.from(\"a\", \"nope\"), () => Buffer.from(5), () => Buffer.from(null), () => Buffer.from({a: 1}), () => Buffer.from(\"a\").toString(\"nope\")]) {\n\ttry {\n\t\tf();\n\t\tnames.push(\"none\");\n\t}\n\tcatch (e) {\n\t\tnames.push(e.name);\n\t}\n}\nmsg.payload = names;\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0ffb0f00aa"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2680
+	},
+	{
+		"id": "c0ffb0f00aa",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"TypeError\",\"TypeError\",\"TypeError\",\"TypeError\",\"TypeError\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2680
+	},
+	{
+		"id": "c0ffb0f00bt",
+		"type": "mcu_test",
+		"name": "buffer: RED.util.ensureString of a Buffer is its text",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0ffb0f00bf"
+			],
+			[
+				"c0ffb0f0f0t"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 170,
+		"y": 2740
+	},
+	{
+		"id": "c0ffb0f00bf",
+		"type": "function",
+		"name": "buffer",
+		"func": "msg.payload = [RED.util.ensureString(Buffer.from(\"h\\u00e9llo\")), RED.util.ensureString({a: 1}), RED.util.ensureString(12)];\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0ffb0f00ba"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2740
+	},
+	{
+		"id": "c0ffb0f00ba",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"h\u00e9llo\",\"{\\\"a\\\":1}\",\"12\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2740
+	},
+	{
+		"id": "c0ffb0f0f0t",
+		"type": "mcu_test",
+		"name": "buffer: toString of bytes that are not UTF-8 (MCU: an error)",
+		"expect": "output",
+		"expectMCU": "error",
+		"timeout": 1000,
+		"props": [],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"c0ffb0f0f0f"
+			],
+			[
+				"c02e7e5300000202"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 170,
+		"y": 2800
+	},
+	{
+		"id": "c0ffb0f0f0f",
+		"type": "function",
+		"name": "buffer",
+		"func": "msg.payload = Buffer.from([0x41, 0xff, 0x42]).toString();\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"c0ffb0f0f0a"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2800
+	},
+	{
+		"id": "c0ffb0f0f0a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "\"A\ufffdB\"",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2800
+	},
+	{
+		"id": "c0ffb0f0f0c",
+		"type": "catch",
+		"name": "catch it",
+		"scope": [
+			"c0ffb0f0f0f"
+		],
+		"uncaught": false,
+		"wires": [
+			[
+				"c0ffb0f0f0e"
+			]
+		],
+		"z": "c02e7e5200000000",
+		"x": 390,
+		"y": 2860
+	},
+	{
+		"id": "c0ffb0f0f0e",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "c02e7e5200000000",
+		"x": 610,
+		"y": 2860
 	}
 ]

@@ -63,7 +63,7 @@ function toBytes(value) {
 		return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
 	if (value instanceof ArrayBuffer)
 		return new Uint8Array(value);
-	return new Uint8Array(ArrayBuffer.fromString(value));
+	return Buffer.from(value);
 }
 
 class Emitter {		// the subset of EventEmitter used here
@@ -439,15 +439,15 @@ var serialPool = (function() {
 			var splitc; // split character
 			// Parse the split character onto a 1-char buffer we can immediately compare against
 			if (newline.substr(0,2) == "0x") {
-				splitc = Uint8Array.of(parseInt(newline));
+				splitc = Buffer.from([newline]);
 			}
 			else {
-				splitc = toBytes(unescape(newline));
+				splitc = Buffer.from(unescape(newline));
 			}
 			if (addchar === true) { addchar = splitc; }
 			else {
 				addchar = unescape(addchar);
-				if (addchar.substr(0,2) == "0x") { addchar = Uint8Array.of(parseInt(addchar)); }
+				if (addchar.substr(0,2) == "0x") { addchar = Buffer.from([addchar]); }
 			}
 			connections[id] = (function() {
 				var obj = {
@@ -552,7 +552,7 @@ var serialPool = (function() {
 				var onData = function(d) {
 					function emitData(data) {		// data is a view of buf
 						if (active === true) {
-							var m = (binoutput !== "bin") ? decode(data) : new Buffer(data);		// copy
+							var m = (binoutput !== "bin") ? decode(data) : Buffer.from(data);		// copy
 							var last_sender = null;
 							if (obj.queue.length) { last_sender = obj.queue[0].sender; }
 							var msgout = obj.dequeue() || {};

@@ -129,9 +129,9 @@ class UDPOut extends Node {
 		else {
 			let payload = msg.payload;
 			if (this.#base64)
-				payload = Uint8Array.fromBase64(""+ payload);
+				payload = Buffer.from("" + payload, "base64");
 			else if (!(payload instanceof Uint8Array))
-				payload = ArrayBuffer.fromString("" + payload);
+				payload = Buffer.from("" + payload);
 
 			try {
 				this.#socket.write(payload, ip, Number(port));

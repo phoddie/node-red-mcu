@@ -36,6 +36,7 @@ In Node-RED, nodes are installed while it runs. On the MCU, the firmware contain
 - Code runs in strict mode
 - The built-in objects of JavaScript, such as `Object.prototype`, are frozen. Code that modifies them fails
 - Some nodes output binary data as an `ArrayBuffer` or `Uint8Array` rather than a `Buffer`
+- Nodes that take a `Buffer` also accept a `Uint8Array` as binary data. Node-RED requires a `Buffer`: depending on the node, it sends a `Uint8Array` as JSON or as text
 - The Debug node displays binary data as a string in the form `"Uint8Array:2 bytes:48A6"`
 
 ## Resources

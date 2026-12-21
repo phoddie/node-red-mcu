@@ -42,6 +42,7 @@ Only the Bluetooth LE code for the transport selected is included in the build.
 - [X] Wait for a start character
 - [X] Output strings or binary buffers
 - [X] Add a character to output messages
+- [X] Serial Out and Serial Request send a `Buffer`, `Uint8Array`, or `ArrayBuffer` as binary data. See [Differences from Node-RED](../guide/differences.md#javascript)
 - [X] Request: each reply goes to the request waiting for it, in order; timeout; `msg.count`
 - [X] Control: query, enable, disable, change baud rate
 - [ ] Data bits, parity, and stop bits (always 8 data bits, no parity, 1 stop bit)

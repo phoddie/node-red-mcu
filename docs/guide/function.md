@@ -54,10 +54,10 @@ The Moddable SDK [Guides](https://moddable.com/guides/) are short examples of co
 
 ## Binary Data
 
-Node-RED uses the Node.js `Buffer` for binary data. Node-RED MCU Edition provides `Buffer` for compatibility. Some nodes of the MCU output an `ArrayBuffer` or `Uint8Array` instead. Code that works on both wraps the payload.
+Node-RED uses the Node.js `Buffer` for binary data. `Buffer` is a binary data container that predates the standard `Uint8Array`. In Node.js, a `Buffer` is now a `Uint8Array` with more methods. Node-RED MCU Edition provides limited support for `Buffer` for compatibility. Most nodes output a `Uint8Array`, and a few an `ArrayBuffer`. You can write scripts that work on both by wrapping the payload with `Buffer.from`. See [Differences from Node-RED](./differences.md#javascript).
 
 ```js
-const buffer = new Buffer(msg.payload);
+const buffer = Buffer.from(msg.payload);
 ```
 
 ## Efficiency

@@ -6,7 +6,7 @@ Test flows that run on both desktop Node-RED (the reference) and Node-RED MCU Ed
 | :--- | :--- |
 | `files` | File Write, File Read |
 | `context` | node, flow, and global context; memory and "file" stores |
-| `core` | nodes built into `nodered.js`: inject, function, switch, change, range, rbe, json, link, catch, status, complete, debug (its status and completion) |
+| `core` | nodes built into `nodered.js`: inject, function, switch, change, range, rbe, json, link, catch, status, complete, debug (its status and completion); `Buffer.from` and Buffer `toString` |
 | `function` | delay, trigger, template |
 | `sequence` | split, join, sort, batch |
 | `csv` | CSV node in RFC 4180 mode (the default for new nodes since Node-RED 4) and in legacy mode: CSV to object (headers, quoting, line endings, empty cells, numbers, skipped lines, split files, array sequences) and object to CSV (templates, header rows, `msg.columns`, `msg.reset`) |

@@ -2,6 +2,8 @@
 
 The nodes of the sequence section of the Node-RED palette. They work with message sequences, as explained in Node-RED's [Working with messages](https://nodered.org/docs/user-guide/messages#message-sequences). Each node is documented in the Help tab of the Node-RED editor's sidebar. FlowFuse's [Node-RED core nodes](https://flowfuse.com/docs/node-red/core-nodes/sequence/) documentation has more detail and examples for each.
 
+Binary data may be a `Uint8Array` as well as a `Buffer`. See [Differences from Node-RED](../guide/differences.md#javascript).
+
 Implemented features are checked.
 
 ## Split

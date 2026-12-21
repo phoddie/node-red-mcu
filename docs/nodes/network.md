@@ -4,6 +4,8 @@ The nodes of the network section of the Node-RED palette, and the OpenWeatherMap
 
 [Network](../guide/network.md) explains Wi-Fi, time, and TLS certificates on the MCU.
 
+Binary data may be a `Uint8Array` as well as a `Buffer`. See [Differences from Node-RED](../guide/differences.md#javascript).
+
 Implemented features are checked.
 
 ## MQTT In

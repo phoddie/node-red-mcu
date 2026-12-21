@@ -4,6 +4,8 @@ The nodes of the storage section of the Node-RED palette. Each node is documente
 
 Files are stored in the file system of the MCU. The Moddable SDK guide [Files](https://moddable.com/guides/files/index) explains file systems on an MCU.
 
+Binary data may be a `Uint8Array` as well as a `Buffer`. See [Differences from Node-RED](../guide/differences.md#javascript).
+
 Implemented features are checked.
 
 ## File Write

@@ -50,9 +50,9 @@ import { registerTemplate } from "ui_nodes";
 registerTemplate("piu-switch-power", PowerSwitch);
 ```
 
-The [`switch` example](../../examples/dashboard/switch/) gives a switch, slider, and colour picker the look of a light switch this way.
+The [`switch` example](https://github.com/phoddie/node-red-mcu/tree/main/examples/dashboard/switch) gives a switch, slider, and colour picker the look of a light switch this way.
 
-The Template node of the Dashboard displays HTML in Node-RED. There's no HTML browser on the MCU, so a Template node is always drawn by a template selected by its Class. The [`weather` example](../../examples/dashboard/weather) uses a Template to display a weather icon.
+The Template node of the Dashboard displays HTML in Node-RED. There's no HTML browser on the MCU, so a Template node is always drawn by a template selected by its Class. The [`weather` example](https://github.com/phoddie/node-red-mcu/tree/main/examples/dashboard/weather) uses a Template to display a weather icon.
 
 Writing templates requires knowledge of [Piu](https://moddable.com/documentation/piu/piu) and building from the [command line](./mcconfig.md).
 

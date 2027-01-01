@@ -17,7 +17,7 @@ But, these MCUs are able to run the same standard JavaScript language used by No
 
 - Create flows in the Node-RED editor. Build and install them right from the editor with the [MCU plugin](https://github.com/ralphwetzel/node-red-mcu-plugin)
 - Use the Node-RED core nodes, including MQTT, HTTP, WebSocket, TCP, UDP, and files
-- Use the hardware with nodes for digital, analog, PWM, I²C, serial, NeoPixels, Bluetooth LE, clocks, and sensors
+- Access device hardware with nodes for digital, analog, PWM, I²C, serial, NeoPixels, Bluetooth LE, sensors, and real-time clocks
 - Run on ESP32, ESP8266, Raspberry Pi Pico, nRF52, and Gecko Series 2 MCUs, on boards supported by the Moddable SDK's Zephyr port, and on computers in the Moddable SDK simulator
 - Requires no changes to Node-RED
 
@@ -27,7 +27,7 @@ Read extensive documentation at [moddable.com/noderedmcu](https://www.moddable.c
 | | |
 | :--- | :--- |
 | [Getting Started](https://www.moddable.com/noderedmcu/getting-started/) | Install, build your first flow, and run it on a device |
-| [User Guide](https://www.moddable.com/noderedmcu/guide/) | Everything you need to onw about  running flows on an MCU |
+| [User Guide](https://www.moddable.com/noderedmcu/guide/) | Everything you need to know about running flows on an MCU |
 | [Nodes](https://www.moddable.com/noderedmcu/nodes/) | Supported nodes and their features |
 | [Hardware](https://www.moddable.com/noderedmcu/hardware/) | Supported hardware: microcontrollers, boards, sensors, and clocks |
 | [Internals](https://www.moddable.com/noderedmcu/internals/) | How Node-RED MCU Edition works, how to create new nodes, and how to test |

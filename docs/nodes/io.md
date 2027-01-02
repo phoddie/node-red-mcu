@@ -1,6 +1,6 @@
 # I/O Nodes
 
-The I/O nodes connect flows to the pins of the MCU: digital, analog, PWM, pulse measurement, and I²C. They are in the `@moddable-node-red/mcu` package and appear in the MCU section of the Node-RED editor's palette.
+The I/O nodes connect flows to the pins of the MCU: digital, analog, PWM, pulse measurement, and I²C. They are in the [`@moddable-node-red/mcu`](https://www.npmjs.com/package/@moddable-node-red/mcu) package and appear in the MCU section of the Node-RED editor's palette.
 
 Each node includes built-in documentation describing its inputs, outputs, and configuration options. This page summarizes them.
 
@@ -34,7 +34,7 @@ Sends a message when a digital input changes.
 
 Implemented with [ECMA-419 Digital class](https://419.ecma-international.org/#io-classes-digital).
 
-If the "rpi-gpio in" node from node-red-node-pi-gpio is used in flows, it is translated to a Digital In node.
+If the "rpi-gpio in" node from [node-red-node-pi-gpio](https://flows.nodered.org/node/node-red-node-pi-gpio) is used in flows, it is translated to a Digital In node.
 
 ## Digital Out
 
@@ -54,7 +54,7 @@ Sets a digital output.
 
 Implemented with [ECMA-419 Digital class](https://419.ecma-international.org/#io-classes-digital).
 
-If the "rpi-gpio out" node from node-red-node-pi-gpio is used in digital output mode in flows, it is translated to a Digital Out node.
+If the "rpi-gpio out" node from [node-red-node-pi-gpio](https://flows.nodered.org/node/node-red-node-pi-gpio) is used in digital output mode in flows, it is translated to a Digital Out node.
 
 ## PWM Out
 
@@ -73,7 +73,7 @@ Sets a PWM output, e.g. to dim an LED.
 
 Implemented with [ECMA-419 PWM class](https://419.ecma-international.org/#io-classes-pulse-width-modulation).
 
-If the "rpi-gpio out" node from node-red-node-pi-gpio is used in PWM mode in flows, it is translated to a PWM Out node.
+If the "rpi-gpio out" node from [node-red-node-pi-gpio](https://flows.nodered.org/node/node-red-node-pi-gpio) is used in PWM mode in flows, it is translated to a PWM Out node.
 
 ## Analog
 

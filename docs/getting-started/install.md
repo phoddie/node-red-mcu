@@ -57,7 +57,7 @@ Restart Node-RED. Its log shows the versions found.
 The MCU nodes give flows access to the hardware of the MCU: digital, analog, PWM, I²C, serial, NeoPixels, clocks, and sensors. Install them from the Node-RED editor.
 
 1. From the Node-RED menu (top-right corner), select Manage palette
-1. On the Install tab, search for `@moddable-node-red/mcu`
+1. On the Install tab, search for [`@moddable-node-red/mcu`](https://www.npmjs.com/package/@moddable-node-red/mcu)
 1. Select Install
 
 Or install them from the command line.
@@ -71,7 +71,7 @@ The MCU nodes appear in the MCU section of the palette.
 
 <img src="../images/palette-mcu.png" width="208" alt="MCU section of the Node-RED palette"/>
 
-The Restart node (`@moddable-node-red/mcu_restart`) and the OTA Update node (`@moddable-node-red/ota-update`) are separate packages, installed the same way.
+The Restart node ([`@moddable-node-red/mcu_restart`](https://www.npmjs.com/package/@moddable-node-red/mcu_restart)) and the OTA Update node ([`@moddable-node-red/ota-update`](https://www.npmjs.com/package/@moddable-node-red/ota-update)) are separate packages, installed the same way.
 
 ## Next
 

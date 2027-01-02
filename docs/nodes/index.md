@@ -30,7 +30,7 @@ Not implemented: Exec, TCP Request, Watch, and subflows.
 
 ## MCU Nodes
 
-Nodes for the hardware of the MCU. Most are in the `@moddable-node-red/mcu` package and appear in the MCU section of the Node-RED editor's palette.
+Nodes for the hardware of the MCU. Most are in the [`@moddable-node-red/mcu`](https://www.npmjs.com/package/@moddable-node-red/mcu) package and appear in the MCU section of the Node-RED editor's palette.
 
 <img src="../images/palette-mcu.png" width="208" alt="MCU section of the Node-RED palette"/>
 

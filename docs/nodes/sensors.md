@@ -6,7 +6,7 @@ The Sensor node reads from any sensor with an ECMA-419 driver. [Sensors](../hard
 
 <img class="node" src="../images/nodes/sensor.png" width="112" alt="sensor node"/>
 
-The Sensor node is in the `@moddable-node-red/mcu` package and appears in the MCU section of the palette.
+The Sensor node is in the [`@moddable-node-red/mcu`](https://www.npmjs.com/package/@moddable-node-red/mcu) package and appears in the MCU section of the palette.
 
 Reads a sample from a sensor when a message is received.
 
@@ -49,4 +49,4 @@ When running in full Node-RED, the Sensor node generates simulated sensor values
 - [ ] Use `topic` to select single sensor
 - [ ] `id` property in output matches Node-RED
 
-Implemented using "rpi-ds18b20" node from node-red-contrib-ds18b20-sensor, with OneWire bus module and DS18X20 temperature sensor module. The OneWire bus is available on ESP8266 and ESP32. The simulator uses simulated temperature sensors. Building for platforms without OneWire support fails.
+Implemented using "rpi-ds18b20" node from [node-red-contrib-ds18b20-sensor](https://flows.nodered.org/node/node-red-contrib-ds18b20-sensor), with OneWire bus module and DS18X20 temperature sensor module. The OneWire bus is available on ESP8266 and ESP32. The simulator uses simulated temperature sensors. Building for platforms without OneWire support fails.

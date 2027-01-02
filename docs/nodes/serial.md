@@ -1,6 +1,6 @@
 # Serial Nodes
 
-The serial nodes communicate over a serial port: a UART, or a Bluetooth LE connection using the Nordic UART Service. They are part of the `@moddable-node-red/mcu` package and appear in the MCU section of the palette.
+The serial nodes communicate over a serial port: a UART, or a Bluetooth LE connection using the Nordic UART Service. They are part of the [`@moddable-node-red/mcu`](https://www.npmjs.com/package/@moddable-node-red/mcu) package and appear in the MCU section of the palette.
 
 They are adapted from [node-red-node-serialport](https://flows.nodered.org/node/node-red-node-serialport), the serial nodes of Node-RED. The nodes, their properties, and their messages are the same, so what you know about those nodes applies here. The differences are in the serial port: it is a UART or a Bluetooth LE connection, and some of its options are not available.
 

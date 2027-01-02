@@ -1,6 +1,6 @@
 # Audio Node
 
-The Audio Out node plays audio through the audio output of the MCU. It is in the `@moddable-node-red/audioout` package.
+The Audio Out node plays audio through the audio output of the MCU. It is in the [`@moddable-node-red/audioout`](https://www.npmjs.com/package/@moddable-node-red/audioout) package.
 
 ## Audio Out
 

@@ -6,7 +6,7 @@ The OTA Update node installs new firmware on the MCU, over the network or from m
 
 <img class="node" src="../images/nodes/ota-update.png" width="152" alt="ota-update node"/>
 
-Installs firmware updates over the network or from messages. The node is in the `@moddable-node-red/ota-update` package.
+Installs firmware updates over the network or from messages. The node is in the [`@moddable-node-red/ota-update`](https://www.npmjs.com/package/@moddable-node-red/ota-update) package.
 
 - [X] Pull: download a firmware image with HTTP GET
 - [X] Push: receive a firmware image with HTTP PUT
@@ -21,7 +21,7 @@ Implemented using [ECMA-419 Update](https://419.ecma-international.org/#storage-
 
 <img class="node" src="../images/nodes/mcu-restart.png" width="110" alt="restart node"/>
 
-When any message is received, the "On Stop" code of Function nodes runs and then the MCU is restarted. The node is in the `@moddable-node-red/mcu_restart` package.
+When any message is received, the "On Stop" code of Function nodes runs and then the MCU is restarted. The node is in the [`@moddable-node-red/mcu_restart`](https://www.npmjs.com/package/@moddable-node-red/mcu_restart) package.
 
 - [X] Restart the MCU on any message
 

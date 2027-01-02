@@ -6,7 +6,7 @@ The OTA Update node installs firmware updates. There are three modes of operatio
 - **Push**. MCU receives firmware update through an HTTP PUT.
 - **Messages**. MCU receives firmware update in messages from other nodes, for example a file read from an SD card or data received over Bluetooth LE.
 
-The node is in the `@moddable-node-red/ota-update` package. It is implemented for the ESP32 family, for Zephyr boards with MCUboot, ESP8266, and Gecko Series 2.
+The node is in the [`@moddable-node-red/ota-update`](https://www.npmjs.com/package/@moddable-node-red/ota-update) package. It is implemented for the ESP32 family, for Zephyr boards with MCUboot, ESP8266, and Gecko Series 2.
 
 ## Preparing an OTA Update
 

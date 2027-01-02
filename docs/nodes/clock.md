@@ -2,7 +2,7 @@
 
 The Clock node reads, sets, and configures a real-time clock (RTC). An RTC keeps the time while the MCU is off, and without a network. [Clocks](../hardware/clocks.md) lists the clocks with built-in support, and [Boards](../hardware/boards.md) lists the boards with a clock built in.
 
-The node is in the `@moddable-node-red/mcu` package and appears in the MCU section of the palette.
+The node is in the [`@moddable-node-red/mcu`](https://www.npmjs.com/package/@moddable-node-red/mcu) package and appears in the MCU section of the palette.
 
 ## Clock
 

@@ -1,6 +1,6 @@
 # NeoPixels Node
 
-The Neopixels node drives a string of NeoPixel or WS2812 LEDs. It is in the `@moddable-node-red/mcu` package and appears in the MCU section of the palette.
+The Neopixels node drives a string of NeoPixel or WS2812 LEDs. It is in the [`@moddable-node-red/mcu`](https://www.npmjs.com/package/@moddable-node-red/mcu) package and appears in the MCU section of the palette.
 
 The node is based on the [Raspberry Pi NeoPixels node](https://flows.nodered.org/node/node-red-node-pi-neopixel) and accepts the same messages.
 

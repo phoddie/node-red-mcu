@@ -36,7 +36,7 @@ Nodes for the hardware of the MCU. Most are in the `@moddable-node-red/mcu` pack
 
 | Section | Nodes |
 | :--- | :--- |
-| [I/O](./io.md) | [Digital In](./io.md#digital-in), [Digital Out](./io.md#digital-out), [PWM Out](./io.md#pwm-out), [Analog](./io.md#analog), [Pulse Width](./io.md#pulse-width), [Pulse Count](./io.md#pulse-count), [I²C In](./io.md#i²c-in), [I²C Out](./io.md#i²c-out) |
+| [I/O](./io.md) | [Digital In](./io.md#digital-in), [Digital Out](./io.md#digital-out), [PWM Out](./io.md#pwm-out), [Analog](./io.md#analog), [Pulse Width](./io.md#pulse-width), [Pulse Count](./io.md#pulse-count), [I²C In](./io.md#i2c-in), [I²C Out](./io.md#i2c-out) |
 | [Serial](./serial.md) | Serial In, Serial Out, Serial Request, Serial Control |
 | [Bluetooth LE](./ble.md) | BLE Scanner, BLE Device, BLE In, BLE Out |
 | [Sensors](./sensors.md) | [Sensor](./sensors.md#sensor), [DS18B20](./sensors.md#ds18b20) |

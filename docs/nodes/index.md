@@ -24,7 +24,7 @@ What each node does is documented by Node-RED, in the Help tab of the editor's s
 | [Parser](./parser.md) | [CSV](./parser.md#csv), [HTML](./parser.md#html), [JSON](./parser.md#json), [XML](./parser.md#xml), [YAML](./parser.md#yaml) |
 | [Storage](./storage.md) | [File Write](./storage.md#file-write), [File Read](./storage.md#file-read) |
 | [Dashboard](./dashboard.md) | Button, Dropdown, Switch, Slider, Numeric, Text input, Colour picker, Text, Gauge, Chart, Notification, Template |
-| [Library](./library.md) | [Random](./library.md#random), [Raspberry Pi nodes](./library.md#raspberry-pi-nodes) |
+| [Library](./library.md) | [Random](./library.md#random), [Display Property](./library.md#display-property), [Raspberry Pi nodes](./library.md#raspberry-pi-nodes) |
 
 Not implemented: Exec, TCP Request, Watch, and subflows.
 

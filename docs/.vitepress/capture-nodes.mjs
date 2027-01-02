@@ -6,7 +6,8 @@
 	Setup
 		- Node-RED running with the nodes below installed, in addition to the core nodes:
 			@moddable-node-red/mcu (nodes/mcu), mcu_restart (nodes/restart), ota-update (nodes/ota-update), audioout (nodes/audioout),
-			node-red-node-openweathermap, node-red-contrib-ds18b20-sensor, node-red-node-random, node-red-dashboard
+			node-red-node-openweathermap, node-red-contrib-ds18b20-sensor, node-red-node-random, node-red-contrib-display-property,
+			node-red-dashboard
 		- Chrome
 		- npm install --no-save puppeteer-core
 
@@ -44,7 +45,7 @@ const types = [
 	'mcu_neopixels', 'mcu_clock', 'sensor', 'rpi-ds18b20', 'audioout', 'ota-update', 'mcu_restart',
 	'mcu_serial_in', 'mcu_serial_out', 'mcu_serial_request', 'mcu_serial_control',
 	// library
-	'random',
+	'random', 'display property',
 	// dashboard
 	'ui_button', 'ui_dropdown', 'ui_switch', 'ui_slider', 'ui_numeric', 'ui_text_input', 'ui_colour_picker', 'ui_text', 'ui_gauge', 'ui_chart', 'ui_toast', 'ui_template'
 ]

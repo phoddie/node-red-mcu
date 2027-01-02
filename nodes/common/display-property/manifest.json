@@ -1,0 +1,8 @@
+{
+	"modules": {
+		"display-property": "./display-property"
+	},
+	"preload": [
+		"display-property"
+	]
+}

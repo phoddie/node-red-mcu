@@ -10,6 +10,17 @@ Other nodes from the library may also run. See [Third-Party Nodes](./third-party
 
 The [random](https://flows.nodered.org/node/node-red-node-random) node is supported.
 
+## Display Property
+
+<img class="node" src="../images/nodes/display-property.png" width="172" alt="display property node"/>
+
+The [display property](https://flows.nodered.org/node/node-red-contrib-display-property) node shows a message property as its status.
+
+- [X] Everything...
+- [ ] ...except a nested property (`payload.temperature`) in `msg.property`
+
+**Note:** The display property node is the implementation from the library (version 1.1.0) with a small change to take advantage of the `nodered2mcu` preprocessor. This is possible by using the [Compatibility Node](../internals/creating-nodes.md#compatibility-node).
+
 ## Raspberry Pi Nodes
 
 Node-RED MCU Edition also provides limited support for some Raspberry Pi I/O nodes, including rpi-gpio and rpi-neopixels. These are provided for projects that need to run on both MCUs and Raspberry Pi. They are implemented using the MCU nodes. For projects intended to be used only with Node-RED MCU Edition, the MCU nodes are preferred.

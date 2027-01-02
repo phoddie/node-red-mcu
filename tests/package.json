@@ -11,6 +11,7 @@
 	"devDependencies": {
 		"aedes": "^1.2.0",
 		"node-red": "^5.0.9",
+		"node-red-contrib-display-property": "^1.1.0",
 		"node-red-node-openweathermap": "^1.0.1",
 		"node-red-node-serialport": "^2.0.3",
 		"ws": "^8.22.2"

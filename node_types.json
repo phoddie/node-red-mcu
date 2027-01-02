@@ -20,6 +20,8 @@
 
 	"audioout": "$(NODEREDMCU)/nodes/audioout/manifest.json",
 
+	"display property": "$(NODEREDMCU)/nodes/common/display-property/manifest.json",
+
 	"ui_base": "$(NODEREDMCU)/nodes/dashboard/manifest.json",
 	"ui_button": "$(NODEREDMCU)/nodes/dashboard/manifest.json",
 	"ui_chart": "$(NODEREDMCU)/nodes/dashboard/manifest.json",

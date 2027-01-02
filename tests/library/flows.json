@@ -1,0 +1,2630 @@
+[
+	{
+		"id": "6c69627200000000",
+		"type": "tab",
+		"label": "Library node tests",
+		"disabled": false,
+		"info": "Tests of nodes from the Node-RED library. display property (node-red-contrib-display-property 1.1.0): the status it shows for a configured property and for msg.property, with date and time, and the message it passes on. Expected values are what Node-RED 5 produces."
+	},
+	{
+		"id": "6c69627201000002",
+		"type": "mcu_test",
+		"name": "status: string",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"hello\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000003"
+			],
+			[
+				"6c69627201000008"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 100
+	},
+	{
+		"id": "6c69627201000003",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000001"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 100
+	},
+	{
+		"id": "6c69627201000001",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 100
+	},
+	{
+		"id": "6c69627201000004",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"\\\"hello\\\"\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 160
+	},
+	{
+		"id": "6c69627201000005",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000004"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 160
+	},
+	{
+		"id": "6c69627201000006",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000001"
+		],
+		"wires": [
+			[
+				"6c69627201000005"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 160
+	},
+	{
+		"id": "6c69627201000008",
+		"type": "mcu_test",
+		"name": "status: number",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "42",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000009"
+			],
+			[
+				"6c6962720100000e"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 220
+	},
+	{
+		"id": "6c69627201000009",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000007"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 220
+	},
+	{
+		"id": "6c69627201000007",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 220
+	},
+	{
+		"id": "6c6962720100000a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"42\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 280
+	},
+	{
+		"id": "6c6962720100000b",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100000a"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 280
+	},
+	{
+		"id": "6c6962720100000c",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000007"
+		],
+		"wires": [
+			[
+				"6c6962720100000b"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 280
+	},
+	{
+		"id": "6c6962720100000e",
+		"type": "mcu_test",
+		"name": "status: object",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\": 1, \"b\": [true, null]}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c6962720100000f"
+			],
+			[
+				"6c69627201000014"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 340
+	},
+	{
+		"id": "6c6962720100000f",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100000d"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 340
+	},
+	{
+		"id": "6c6962720100000d",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 340
+	},
+	{
+		"id": "6c69627201000010",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"{\\\"a\\\":1,\\\"b\\\":[true,null]}\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 400
+	},
+	{
+		"id": "6c69627201000011",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000010"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 400
+	},
+	{
+		"id": "6c69627201000012",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c6962720100000d"
+		],
+		"wires": [
+			[
+				"6c69627201000011"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 400
+	},
+	{
+		"id": "6c69627201000014",
+		"type": "mcu_test",
+		"name": "status: null",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "null",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000015"
+			],
+			[
+				"6c6962720100001a"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 460
+	},
+	{
+		"id": "6c69627201000015",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000013"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 460
+	},
+	{
+		"id": "6c69627201000013",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 460
+	},
+	{
+		"id": "6c69627201000016",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"null\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 520
+	},
+	{
+		"id": "6c69627201000017",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000016"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 520
+	},
+	{
+		"id": "6c69627201000018",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000013"
+		],
+		"wires": [
+			[
+				"6c69627201000017"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 520
+	},
+	{
+		"id": "6c6962720100001a",
+		"type": "mcu_test",
+		"name": "status: another property",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "1",
+				"vt": "json"
+			},
+			{
+				"p": "topic",
+				"v": "\"kitchen\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c6962720100001b"
+			],
+			[
+				"6c69627201000020"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 580
+	},
+	{
+		"id": "6c6962720100001b",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000019"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 580
+	},
+	{
+		"id": "6c69627201000019",
+		"type": "display property",
+		"name": "",
+		"property": "topic",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 580
+	},
+	{
+		"id": "6c6962720100001c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"\\\"kitchen\\\"\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 640
+	},
+	{
+		"id": "6c6962720100001d",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100001c"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 640
+	},
+	{
+		"id": "6c6962720100001e",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000019"
+		],
+		"wires": [
+			[
+				"6c6962720100001d"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 640
+	},
+	{
+		"id": "6c69627201000020",
+		"type": "mcu_test",
+		"name": "status: nested property",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"temperature\": 21.5}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000021"
+			],
+			[
+				"6c69627201000026"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 700
+	},
+	{
+		"id": "6c69627201000021",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100001f"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 700
+	},
+	{
+		"id": "6c6962720100001f",
+		"type": "display property",
+		"name": "",
+		"property": "payload.temperature",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 700
+	},
+	{
+		"id": "6c69627201000022",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"21.5\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 760
+	},
+	{
+		"id": "6c69627201000023",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000022"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 760
+	},
+	{
+		"id": "6c69627201000024",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c6962720100001f"
+		],
+		"wires": [
+			[
+				"6c69627201000023"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 760
+	},
+	{
+		"id": "6c69627201000026",
+		"type": "mcu_test",
+		"name": "status: nested property, two levels",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"room\": {\"temperature\": -3}}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000027"
+			],
+			[
+				"6c6962720100002c"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 820
+	},
+	{
+		"id": "6c69627201000027",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000025"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 820
+	},
+	{
+		"id": "6c69627201000025",
+		"type": "display property",
+		"name": "",
+		"property": "payload.room.temperature",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 820
+	},
+	{
+		"id": "6c69627201000028",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"-3\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 880
+	},
+	{
+		"id": "6c69627201000029",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000028"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 880
+	},
+	{
+		"id": "6c6962720100002a",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000025"
+		],
+		"wires": [
+			[
+				"6c69627201000029"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 880
+	},
+	{
+		"id": "6c6962720100002c",
+		"type": "mcu_test",
+		"name": "status: array element",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"readings\": [3, 4]}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c6962720100002d"
+			],
+			[
+				"6c69627201000032"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 940
+	},
+	{
+		"id": "6c6962720100002d",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100002b"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 940
+	},
+	{
+		"id": "6c6962720100002b",
+		"type": "display property",
+		"name": "",
+		"property": "payload.readings[1]",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 940
+	},
+	{
+		"id": "6c6962720100002e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"4\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 1000
+	},
+	{
+		"id": "6c6962720100002f",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100002e"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1000
+	},
+	{
+		"id": "6c69627201000030",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c6962720100002b"
+		],
+		"wires": [
+			[
+				"6c6962720100002f"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 1000
+	},
+	{
+		"id": "6c69627201000032",
+		"type": "mcu_test",
+		"name": "status: property with msg. in front (configuration from 1.0.x)",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "1",
+				"vt": "json"
+			},
+			{
+				"p": "topic",
+				"v": "\"hall\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000033"
+			],
+			[
+				"6c69627201000038"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 1060
+	},
+	{
+		"id": "6c69627201000033",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000031"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 1060
+	},
+	{
+		"id": "6c69627201000031",
+		"type": "display property",
+		"name": "",
+		"property": "msg.topic",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1060
+	},
+	{
+		"id": "6c69627201000034",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"\\\"hall\\\"\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 1120
+	},
+	{
+		"id": "6c69627201000035",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000034"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1120
+	},
+	{
+		"id": "6c69627201000036",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000031"
+		],
+		"wires": [
+			[
+				"6c69627201000035"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 1120
+	},
+	{
+		"id": "6c69627201000038",
+		"type": "mcu_test",
+		"name": "status: empty property is payload",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"default\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000039"
+			],
+			[
+				"6c6962720100003e"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 1180
+	},
+	{
+		"id": "6c69627201000039",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000037"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 1180
+	},
+	{
+		"id": "6c69627201000037",
+		"type": "display property",
+		"name": "",
+		"property": "",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1180
+	},
+	{
+		"id": "6c6962720100003a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"\\\"default\\\"\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 1240
+	},
+	{
+		"id": "6c6962720100003b",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100003a"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1240
+	},
+	{
+		"id": "6c6962720100003c",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000037"
+		],
+		"wires": [
+			[
+				"6c6962720100003b"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 1240
+	},
+	{
+		"id": "6c6962720100003e",
+		"type": "mcu_test",
+		"name": "status: property that does not exist",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "1",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c6962720100003f"
+			],
+			[
+				"6c69627201000044"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 1300
+	},
+	{
+		"id": "6c6962720100003f",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100003d"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 1300
+	},
+	{
+		"id": "6c6962720100003d",
+		"type": "display property",
+		"name": "",
+		"property": "missing",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1300
+	},
+	{
+		"id": "6c69627201000040",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"\\\"property does not exist\\\"\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 1360
+	},
+	{
+		"id": "6c69627201000041",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000040"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1360
+	},
+	{
+		"id": "6c69627201000042",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c6962720100003d"
+		],
+		"wires": [
+			[
+				"6c69627201000041"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 1360
+	},
+	{
+		"id": "6c69627201000044",
+		"type": "mcu_test",
+		"name": "status: nested property that does not exist",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000045"
+			],
+			[
+				"6c6962720100004a"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 1420
+	},
+	{
+		"id": "6c69627201000045",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000043"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 1420
+	},
+	{
+		"id": "6c69627201000043",
+		"type": "display property",
+		"name": "",
+		"property": "payload.missing",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1420
+	},
+	{
+		"id": "6c69627201000046",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"\\\"property does not exist\\\"\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 1480
+	},
+	{
+		"id": "6c69627201000047",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000046"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1480
+	},
+	{
+		"id": "6c69627201000048",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000043"
+		],
+		"wires": [
+			[
+				"6c69627201000047"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 1480
+	},
+	{
+		"id": "6c6962720100004a",
+		"type": "mcu_test",
+		"name": "status: msg.property overrides the configured property",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "1",
+				"vt": "json"
+			},
+			{
+				"p": "topic",
+				"v": "\"from topic\"",
+				"vt": "json"
+			},
+			{
+				"p": "property",
+				"v": "\"topic\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c6962720100004b"
+			],
+			[
+				"6c69627201000050"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 1540
+	},
+	{
+		"id": "6c6962720100004b",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000049"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 1540
+	},
+	{
+		"id": "6c69627201000049",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1540
+	},
+	{
+		"id": "6c6962720100004c",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"\\\"from topic\\\"\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 1600
+	},
+	{
+		"id": "6c6962720100004d",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100004c"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1600
+	},
+	{
+		"id": "6c6962720100004e",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000049"
+		],
+		"wires": [
+			[
+				"6c6962720100004d"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 1600
+	},
+	{
+		"id": "6c69627201000050",
+		"type": "mcu_test",
+		"name": "status: msg.property with msg. in front",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "1",
+				"vt": "json"
+			},
+			{
+				"p": "topic",
+				"v": "\"again\"",
+				"vt": "json"
+			},
+			{
+				"p": "property",
+				"v": "\"msg.topic\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000051"
+			],
+			[
+				"6c69627201000056"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 1660
+	},
+	{
+		"id": "6c69627201000051",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100004f"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 1660
+	},
+	{
+		"id": "6c6962720100004f",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1660
+	},
+	{
+		"id": "6c69627201000052",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"\\\"again\\\"\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 1720
+	},
+	{
+		"id": "6c69627201000053",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000052"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1720
+	},
+	{
+		"id": "6c69627201000054",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c6962720100004f"
+		],
+		"wires": [
+			[
+				"6c69627201000053"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 1720
+	},
+	{
+		"id": "6c69627201000056",
+		"type": "mcu_test",
+		"name": "status: empty msg.property is ignored",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"kept\"",
+				"vt": "json"
+			},
+			{
+				"p": "property",
+				"v": "\"\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000057"
+			],
+			[
+				"6c6962720100005c"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 1780
+	},
+	{
+		"id": "6c69627201000057",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000055"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 1780
+	},
+	{
+		"id": "6c69627201000055",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1780
+	},
+	{
+		"id": "6c69627201000058",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"\\\"kept\\\"\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 1840
+	},
+	{
+		"id": "6c69627201000059",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000058"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1840
+	},
+	{
+		"id": "6c6962720100005a",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000055"
+		],
+		"wires": [
+			[
+				"6c69627201000059"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 1840
+	},
+	{
+		"id": "6c6962720100005c",
+		"type": "mcu_test",
+		"name": "status: msg.property that is not a string is ignored",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"kept\"",
+				"vt": "json"
+			},
+			{
+				"p": "property",
+				"v": "5",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c6962720100005d"
+			],
+			[
+				"6c69627201000062"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 1900
+	},
+	{
+		"id": "6c6962720100005d",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100005b"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 1900
+	},
+	{
+		"id": "6c6962720100005b",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1900
+	},
+	{
+		"id": "6c6962720100005e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"\\\"kept\\\"\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 1960
+	},
+	{
+		"id": "6c6962720100005f",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100005e"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 1960
+	},
+	{
+		"id": "6c69627201000060",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c6962720100005b"
+		],
+		"wires": [
+			[
+				"6c6962720100005f"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 1960
+	},
+	{
+		"id": "6c69627201000062",
+		"type": "mcu_test",
+		"name": "status: time",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "\"hello\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000063"
+			],
+			[
+				"6c69627201000068"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 2020
+	},
+	{
+		"id": "6c69627201000063",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000061"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 2020
+	},
+	{
+		"id": "6c69627201000061",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": false,
+		"showTime": true,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 2020
+	},
+	{
+		"id": "6c69627201000064",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", true]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 2080
+	},
+	{
+		"id": "6c69627201000065",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, /^\\d\\d:\\d\\d:\\d\\d: \"hello\"$/.test(msg.status.text)]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000064"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 2080
+	},
+	{
+		"id": "6c69627201000066",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000061"
+		],
+		"wires": [
+			[
+				"6c69627201000065"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 2080
+	},
+	{
+		"id": "6c69627201000068",
+		"type": "mcu_test",
+		"name": "status: date",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "42",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000069"
+			],
+			[
+				"6c6962720100006e"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 2140
+	},
+	{
+		"id": "6c69627201000069",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000067"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 2140
+	},
+	{
+		"id": "6c69627201000067",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": true,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 2140
+	},
+	{
+		"id": "6c6962720100006a",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", true]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 2200
+	},
+	{
+		"id": "6c6962720100006b",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, /^\\d{4}-\\d\\d-\\d\\d: 42$/.test(msg.status.text)]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100006a"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 2200
+	},
+	{
+		"id": "6c6962720100006c",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c69627201000067"
+		],
+		"wires": [
+			[
+				"6c6962720100006b"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 2200
+	},
+	{
+		"id": "6c6962720100006e",
+		"type": "mcu_test",
+		"name": "status: date and time",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "42",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c6962720100006f"
+			],
+			[
+				"6c69627201000074"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 2260
+	},
+	{
+		"id": "6c6962720100006f",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100006d"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 2260
+	},
+	{
+		"id": "6c6962720100006d",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": true,
+		"showTime": true,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 2260
+	},
+	{
+		"id": "6c69627201000070",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", true]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 2320
+	},
+	{
+		"id": "6c69627201000071",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, /^\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d: 42$/.test(msg.status.text)]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c69627201000070"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 2320
+	},
+	{
+		"id": "6c69627201000072",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c6962720100006d"
+		],
+		"wires": [
+			[
+				"6c69627201000071"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 2320
+	},
+	{
+		"id": "6c69627201000074",
+		"type": "mcu_test",
+		"name": "output: the message passes through",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"a\": [1, 2]}",
+				"vt": "json"
+			},
+			{
+				"p": "topic",
+				"v": "\"t\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000073"
+			],
+			[
+				"6c69627201000077"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 2380
+	},
+	{
+		"id": "6c69627201000073",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[
+				"6c69627201000075"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 2380
+	},
+	{
+		"id": "6c69627201000075",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "{\"a\": [1, 2]}",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 610,
+		"y": 2380
+	},
+	{
+		"id": "6c69627201000077",
+		"type": "mcu_test",
+		"name": "output: the message passes through when the property does not exist",
+		"expect": "output",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "7",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000076"
+			],
+			[
+				"6c6962720100007a"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 2440
+	},
+	{
+		"id": "6c69627201000076",
+		"type": "display property",
+		"name": "",
+		"property": "missing",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[
+				"6c69627201000078"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 2440
+	},
+	{
+		"id": "6c69627201000078",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "7",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 610,
+		"y": 2440
+	},
+	{
+		"id": "6c6962720100007a",
+		"type": "mcu_test",
+		"name": "error: nested property with no parent",
+		"expect": "error",
+		"expectMCU": "",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{}",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c69627201000079"
+			],
+			[
+				"6c6962720100007c"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 2500
+	},
+	{
+		"id": "6c69627201000079",
+		"type": "display property",
+		"name": "",
+		"property": "payload.room.temperature",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 2500
+	},
+	{
+		"id": "6c6962720100007c",
+		"type": "mcu_test",
+		"name": "differs: msg.property with a nested property",
+		"expect": "output",
+		"expectMCU": "error",
+		"timeout": 2000,
+		"props": [
+			{
+				"p": "payload",
+				"v": "{\"temperature\": 21.5}",
+				"vt": "json"
+			},
+			{
+				"p": "property",
+				"v": "\"payload.temperature\"",
+				"vt": "json"
+			}
+		],
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[
+				"6c6962720100007d"
+			],
+			[
+				"6c69627201000083"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 2560
+	},
+	{
+		"id": "6c6962720100007d",
+		"type": "function",
+		"name": "remember test",
+		"func": "flow.set(\"libraryTest\", msg._test);\nreturn msg;\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100007b"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 2560
+	},
+	{
+		"id": "6c6962720100007b",
+		"type": "display property",
+		"name": "",
+		"property": "payload",
+		"showDate": false,
+		"showTime": false,
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 2560
+	},
+	{
+		"id": "6c6962720100007e",
+		"type": "mcu_test_assert",
+		"name": "",
+		"property": "payload",
+		"compare": "equal",
+		"expected": "[\"grey\", \"dot\", \"21.5\"]",
+		"expectedType": "json",
+		"sequence": false,
+		"count": 1,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 810,
+		"y": 2620
+	},
+	{
+		"id": "6c6962720100007f",
+		"type": "function",
+		"name": "restore msg._test",
+		"func": "// status messages are new messages: restore the test id\nconst _test = flow.get(\"libraryTest\");\nif (!_test)\n\treturn null;\nreturn {_test, payload: [msg.status.fill, msg.status.shape, msg.status.text]};\n",
+		"outputs": 1,
+		"timeout": 0,
+		"noerr": 0,
+		"initialize": "",
+		"finalize": "",
+		"libs": [],
+		"wires": [
+			[
+				"6c6962720100007e"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 590,
+		"y": 2620
+	},
+	{
+		"id": "6c69627201000080",
+		"type": "status",
+		"name": "status of display property",
+		"scope": [
+			"6c6962720100007b"
+		],
+		"wires": [
+			[
+				"6c6962720100007f"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 370,
+		"y": 2620
+	},
+	{
+		"id": "6c69627201000081",
+		"type": "mcu_test_error",
+		"name": "",
+		"match": "",
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [],
+		"z": "6c69627200000000",
+		"x": 610,
+		"y": 2700
+	},
+	{
+		"id": "6c69627201000082",
+		"type": "catch",
+		"name": "",
+		"scope": null,
+		"uncaught": false,
+		"wires": [
+			[
+				"6c69627201000081"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 2700
+	},
+	{
+		"id": "6c69627201000083",
+		"type": "mcu_test_summary",
+		"name": "",
+		"exit": false,
+		"moddable_manifest": {
+			"include": "$(NODEREDMCU)/nodes/test/manifest.json"
+		},
+		"wires": [
+			[]
+		],
+		"z": "6c69627200000000",
+		"x": 390,
+		"y": 2760
+	},
+	{
+		"id": "6c69627201000084",
+		"type": "inject",
+		"name": "run tests",
+		"props": [],
+		"repeat": "",
+		"crontab": "",
+		"once": true,
+		"onceDelay": "1",
+		"topic": "",
+		"wires": [
+			[
+				"6c69627201000002"
+			]
+		],
+		"z": "6c69627200000000",
+		"x": 170,
+		"y": 2760
+	}
+]
